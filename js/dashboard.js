@@ -220,7 +220,12 @@ function renderDashboardLinks() {
 
 function renderDashboardReviewAction() {
   const count = monthReviewMonths().length;
+  const pending = monthToClose();
+  const closeAction = pending !== currentMonth()
+    ? `<button class="btn btn-primary btn-sm dashboard-review-action" onclick="openMonthCarryover('${pending}')" title="Vormonat hat noch keinen Rückblick">${formatMonth(pending).split(' ')[0]} abschliessen</button>`
+    : '';
   return `
+    ${closeAction}
     <button class="btn btn-secondary btn-sm dashboard-review-action" onclick="openMonthReviewsArchive()" title="Frühere Monatsrückblicke ansehen">
       <span>Monatsrückblicke</span>
       <span class="dashboard-review-count">${count}</span>

@@ -9463,7 +9463,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.93';
+const APP_VERSION = '1.0.94';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -11142,6 +11142,14 @@ function monthItems(items, month) {
 
 function monthReview(month) {
   return (data.monthReviews || []).find(review => review.month === month) || null;
+}
+
+// Welcher Monat ist "abzuschliessen"? Am Monatsanfang ist das der Vormonat,
+// solange er noch keinen Rückblick hat. Danach der laufende Monat.
+function monthToClose() {
+  const previous = prevMonth(currentMonth());
+  const review = monthReview(previous);
+  return review && review.summary ? currentMonth() : previous;
 }
 
 function upsertMonthReview(month, summary) {
@@ -15661,7 +15669,12 @@ function renderDashboardLinks() {
 
 function renderDashboardReviewAction() {
   const count = monthReviewMonths().length;
+  const pending = monthToClose();
+  const closeAction = pending !== currentMonth()
+    ? `<button class="btn btn-primary btn-sm dashboard-review-action" onclick="openMonthCarryover('${pending}')" title="Vormonat hat noch keinen Rückblick">${formatMonth(pending).split(' ')[0]} abschliessen</button>`
+    : '';
   return `
+    ${closeAction}
     <button class="btn btn-secondary btn-sm dashboard-review-action" onclick="openMonthReviewsArchive()" title="Frühere Monatsrückblicke ansehen">
       <span>Monatsrückblicke</span>
       <span class="dashboard-review-count">${count}</span>
@@ -17341,7 +17354,7 @@ function openMonthReviewsArchive(month) {
       `}
       <div class="month-review-archive-actions">
         <button class="btn btn-secondary" onclick="closeOverlay()">Schliessen</button>
-        <button class="btn btn-primary" onclick="openMonthCarryover('${currentMonth()}')">Aktuellen Monat abschliessen</button>
+        <button class="btn btn-primary" onclick="openMonthCarryover('${monthToClose()}')">${formatMonth(monthToClose())} abschliessen</button>
       </div>
     </div>
   `;

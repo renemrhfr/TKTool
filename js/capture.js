@@ -1087,7 +1087,7 @@ function openMonthReviewsArchive(month) {
       `}
       <div class="month-review-archive-actions">
         <button class="btn btn-secondary" onclick="closeOverlay()">Schliessen</button>
-        <button class="btn btn-primary" onclick="openMonthCarryover('${currentMonth()}')">Aktuellen Monat abschliessen</button>
+        <button class="btn btn-primary" onclick="openMonthCarryover('${monthToClose()}')">${formatMonth(monthToClose())} abschliessen</button>
       </div>
     </div>
   `;

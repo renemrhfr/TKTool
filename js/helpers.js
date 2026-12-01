@@ -301,6 +301,14 @@ function monthReview(month) {
   return (data.monthReviews || []).find(review => review.month === month) || null;
 }
 
+// Welcher Monat ist "abzuschliessen"? Am Monatsanfang ist das der Vormonat,
+// solange er noch keinen Rückblick hat. Danach der laufende Monat.
+function monthToClose() {
+  const previous = prevMonth(currentMonth());
+  const review = monthReview(previous);
+  return review && review.summary ? currentMonth() : previous;
+}
+
 function upsertMonthReview(month, summary) {
   if (!data.monthReviews) data.monthReviews = [];
   const existing = monthReview(month);
