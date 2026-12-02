@@ -397,7 +397,11 @@ function personInitials(person) {
   return parts.slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
 }
 
+// Farben zum Auswaehlen am Teammitglied. Ohne Wahl kommt eine aus dem Namen.
+const PERSON_COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#06b6d4', '#64748b'];
+
 function personAccentColor(person) {
+  if (person && /^#[0-9a-f]{6}$/i.test(person.color || '')) return person.color;
   const palette = ['var(--blue)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--purple)', 'var(--danger)'];
   const source = String(person?.id || person?.name || 'x');
   let hash = 0;

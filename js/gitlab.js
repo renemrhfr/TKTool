@@ -73,7 +73,7 @@ function gitlabQueryUrl() {
   const groups = gitlabQueryGroups();
   if (!groups.length) return '';
   const since = new Date(Date.now() - GITLAB_MERGED_DAYS * 86400000).toISOString().slice(0, 10);
-  const fields = 'iid title webUrl draft createdAt mergedAt targetBranch'
+  const fields = 'iid title webUrl draft createdAt mergedAt targetBranch sourceBranch'
     + ' author{username name} mergeUser{username name} approvedBy{nodes{username}}'
     + ' project{path} headPipeline{status}';
   const list = args => `mergeRequests(${args},includeSubgroups:true,first:100){pageInfo{hasNextPage} nodes{${fields}}}`;
@@ -107,6 +107,7 @@ function gitlabMrFromNode(node) {
     url: String(node.webUrl || ''),
     draft: !!node.draft,
     targetBranch: String(node.targetBranch || ''),
+    sourceBranch: String(node.sourceBranch || ''),
     createdAt: String(node.createdAt || ''),
     mergedAt: node.mergedAt ? String(node.mergedAt) : '',
     author: gitlabUser(node.author),

@@ -140,6 +140,26 @@ as a badge that turns yellow five workdays before the freeze and red when
 the freeze has passed and the work is still open. People can be flagged for
 support duty per month (`supportMonate`), shown as a SUP badge.
 
+Below the timeline a **Besetzung** row has one cell per workday with a
+coloured dot for everyone who is away; the cell turns yellow from 30 % of the
+team away and red from half. One click folds out a row per person with
+absences and support months on the same axis, like the old planner, so
+"who is here all of December" is answered at a glance. Each person has a
+configurable colour (person form), used for the avatar, the dots and the
+absence bars; without a choice it is derived from the id.
+
+**Merge requests** hang on the Auftrag card as a small chip (approved, without
+approval, draft, red pipeline; yellow once it waits `GITLAB_STALE_DAYS`
+without approval). The match is the Jira key in the MR title or source branch
+(`feature/pol-401-sso` works), so no name mapping is needed for that. MRs
+without a key show up as "MR ohne Ticket" at the bottom of the author's
+column — that needs the author's GitLab username, because people are named
+differently in GitLab and Jira. The field `gitlabUsername` on the person is
+set in the person form or in one go via "GitLab-User zuordnen" in the
+Teamboard toolbar, which appears when open MRs come from unmapped authors and
+suggests matches by name. Older profiles fall back to the username in their
+GitLab MR link.
+
 ### Jira and GitLab freshness
 
 Top right on the Übersicht, next to Monatsrückblicke, one button each for

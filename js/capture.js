@@ -642,9 +642,24 @@ function openPersonForm(id, personType) {
           <div class="form-hint">findest du über <span class="form-hint-code">/rest/api/3/user/search?query=mail@firma.at</span> im Browser</div>
         </div>
         <div class="form-group">
+          <label class="form-label">Farbe</label>
+          <div class="color-swatches" id="personColorSwatches">
+            ${PERSON_COLORS.map(c => `<button type="button" class="color-swatch ${p && p.color === c ? 'is-selected' : ''}" style="background:${c}" onclick="pickPersonColor('${c}')" title="${c}"></button>`).join('')}
+            <button type="button" class="color-swatch color-swatch-auto ${!p || !p.color ? 'is-selected' : ''}" onclick="pickPersonColor('')" title="automatisch">auto</button>
+          </div>
+          <input type="hidden" id="personColor" value="${p ? esc(p.color || '') : ''}">
+          <div class="form-hint">für Avatar und Abwesenheiten im Teamboard</div>
+        </div>
+        <div class="form-group">
           <label class="form-label">GitLab MR URL</label>
           <input class="form-input" id="personGitlabUrl" placeholder="https://..." value="${p ? esc(p.gitlabMrUrl || '') : ''}">
         </div>
+        ${typeof renderGitlabUserSelect === 'function' && (gitlabKnownAuthors().length || (p && p.gitlabUsername)) ? `
+        <div class="form-group">
+          <label class="form-label">GitLab-User</label>
+          ${renderGitlabUserSelect('personGitlabUser', p ? p : { name: '' })}
+          <div class="form-hint">verknüpft die Merge Requests mit dieser Person (in GitLab heißen alle anders)</div>
+        </div>` : ''}
       `}
       <div style="display:flex;gap:8px">
         <button class="btn btn-primary" style="flex:1" onclick="savePerson('${id || ''}')">${p ? 'Speichern' : 'Anlegen'}</button>
@@ -653,6 +668,13 @@ function openPersonForm(id, personType) {
     </div>
   `;
   openOverlay();
+}
+
+function pickPersonColor(color) {
+  document.getElementById('personColor').value = color;
+  document.querySelectorAll('#personColorSwatches .color-swatch').forEach(el => {
+    el.classList.toggle('is-selected', color ? el.title === color : el.classList.contains('color-swatch-auto'));
+  });
 }
 
 function savePerson(id) {
@@ -670,6 +692,9 @@ function savePerson(id) {
         p.jiraUrl = normalizeExternalUrl(document.getElementById('personJiraUrl').value);
         p.jiraAccountId = document.getElementById('personJiraAccountId').value.trim();
         p.gitlabMrUrl = normalizeExternalUrl(document.getElementById('personGitlabUrl').value);
+        const glUser = document.getElementById('personGitlabUser');
+        if (glUser) p.gitlabUsername = glUser.value;
+        p.color = document.getElementById('personColor').value;
       }
     }
   } else {
@@ -681,6 +706,10 @@ function savePerson(id) {
       person.jiraUrl = normalizeExternalUrl(document.getElementById('personJiraUrl').value);
       person.jiraAccountId = document.getElementById('personJiraAccountId').value.trim();
       person.gitlabMrUrl = normalizeExternalUrl(document.getElementById('personGitlabUrl').value);
+      const glUser = document.getElementById('personGitlabUser');
+      if (glUser && glUser.value) person.gitlabUsername = glUser.value;
+      const color = document.getElementById('personColor').value;
+      if (color) person.color = color;
     }
     data.persons.push(person);
   }

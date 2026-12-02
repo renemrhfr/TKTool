@@ -300,6 +300,7 @@ function renderWorkCard(item, options = {}) {
     ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}${item.since ? ` · ${item.days} Tage in Arbeit` : ''}`
     : item.state === 'waiting' ? `wartet · ${item.waitingStatus}`
     : workAgeLabel(item);
+  const mrs = workItemMrs(item);
   const open = item.subtasks.length ? `<span class="tb-open">${item.subtasks.length} offen</span>` : '';
   const tag = href ? 'a' : 'div';
   const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
@@ -314,6 +315,7 @@ function renderWorkCard(item, options = {}) {
       <span class="tb-card-key">${esc(item.key)} ${open}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
       ${item.fixVersions.length ? `<span class="tb-card-versions">${renderVersionBadges(item)}</span>` : ''}
+      ${mrs.length ? `<span class="tb-card-mrs">${mrs.map(renderMrChip).join('')}</span>` : ''}
       ${age ? `<span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc(age)}</span>` : ''}
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
@@ -322,7 +324,7 @@ function renderWorkCard(item, options = {}) {
 // --- Marker-Leiste ----------------------------------------------------
 // Eine schmale Zeitachse ueber acht Wochen: Wochen mit KW und Montag,
 // Werktage als kleine Striche, heute, Freeze und Release als Pillen,
-// Abwesenheiten als grauer Strich darunter. Mit den Pfeilen blaettert man
+// darunter die Besetzung (aufklappbar pro Person). Mit den Pfeilen blaettert man
 // vier Wochen weiter — damit man sieht, dass der Freeze erst in sechs
 // Wochen ist. Rechts steht in Klartext, wie weit die naechsten weg sind,
 // auch wenn sie ausserhalb des sichtbaren Ausschnitts liegen.
@@ -357,18 +359,6 @@ function renderMarkerStrip() {
   }).join('');
   const ticks = days.map((iso, i) => `<i class="tbs-tick ${i % 5 === 0 ? 'is-week' : ''}" style="left:${pos(iso)}%"></i>`).join('');
 
-  // Abwesenheiten: zusammenhaengende Tage, an denen jemand fehlt.
-  const absent = days.map(iso => team.filter(p => personAbsenceOnDate(p.id, iso)).map(p => p.name.split(' ')[0]));
-  const away = [];
-  absent.forEach((names, i) => {
-    if (!names.length) return;
-    const key = names.join(', ');
-    const prev = away[away.length - 1];
-    if (prev && prev.end === i - 1 && prev.key === key) prev.end = i;
-    else away.push({ start: i, end: i, key });
-  });
-  const awayBars = away.map(a => `<i class="tbs-away" style="left:${(a.start / days.length) * 100}%;width:${((a.end - a.start + 1) / days.length) * 100}%" title="Abwesend: ${esc(a.key)} (${formatDateShort(days[a.start])}–${formatDateShort(days[a.end])})"></i>`).join('');
-
   // Liegen zwei Marker eng beieinander, rutscht der zweite eine Zeile hoch.
   let lastPos = -100, row = 0;
   const pills = markers.map(m => {
@@ -401,11 +391,86 @@ function renderMarkerStrip() {
         </div>
         <div class="tbs-summary">${summary || '<span>Keine kommenden Marker</span>'}</div>
       </div>
-      <div class="tbs-track">
+      <div class="tbs-track tbs-lane ${markers.length ? '' : 'is-bare'}">
         ${pills}
-        <i class="tbs-line"></i>${ticks}${todayLine}${awayBars}
+        <i class="tbs-line"></i>${ticks}${todayLine}
         ${weeks}
       </div>
+      ${renderStaffingRows(days, team)}
+    </div>`;
+}
+
+// --- Besetzung: wer ist an welchem Tag da --------------------------------
+// Eine Zeile mit der Zahl der Anwesenden pro Werktag; aufgeklappt eine Zeile
+// pro Person mit Abwesenheiten und Support-Monat, wie frueher im Planner.
+const TB_STAFF_WARN = 0.3;   // ab 30 % weg: gelb
+const TB_STAFF_DANGER = 0.5; // ab der Haelfte weg: rot
+
+function toggleTeamboardStaffing() {
+  viewState.tbStaffOpen = !viewState.tbStaffOpen;
+  render();
+}
+
+function staffingTone(away, total) {
+  if (!total || !away) return '';
+  const share = away / total;
+  return share >= TB_STAFF_DANGER ? 'is-danger' : share >= TB_STAFF_WARN ? 'is-warn' : '';
+}
+
+function personAbsenceSpans(person, days) {
+  const first = days[0], last = days[days.length - 1];
+  return data.blocks
+    .filter(b => b.personId === person.id && b.typ === 'abwesenheit' && b.start && b.end && b.start <= last && b.end >= first)
+    .map(b => {
+      const idx = days.map((iso, i) => (iso >= b.start && iso <= b.end ? i : -1)).filter(i => i >= 0);
+      return idx.length ? { block: b, start: idx[0], end: idx[idx.length - 1] } : null;
+    })
+    .filter(Boolean);
+}
+
+function personSupportSpans(person, days) {
+  const spans = [];
+  days.forEach((iso, i) => {
+    if (!personSupportInMonth(person, iso.slice(0, 7))) return;
+    const prev = spans[spans.length - 1];
+    if (prev && prev.end === i - 1 && prev.month === iso.slice(0, 7)) prev.end = i;
+    else spans.push({ start: i, end: i, month: iso.slice(0, 7) });
+  });
+  return spans;
+}
+
+function renderStaffingRows(days, team) {
+  if (!team.length) return '';
+  const today = todayStr();
+  const n = days.length;
+  const left = i => (i / n) * 100;
+  const width = (a, b) => ((b - a + 1) / n) * 100;
+  const cells = days.map((iso, i) => {
+    const away = team.filter(p => personAbsenceOnDate(p.id, iso));
+    const here = team.length - away.length;
+    const tone = staffingTone(away.length, team.length);
+    const tip = `${formatWeekdayShort(iso)} ${formatDate(iso)}: ${here} von ${team.length} da${away.length ? ` · weg: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : ''}`;
+    const dots = away.map(p => `<i style="background:${personAccentColor(p)}"></i>`).join('');
+    return `<span class="tbs-cell ${tone} ${iso === today ? 'is-today' : ''} ${i % 5 === 0 ? 'is-week' : ''}" style="left:${left(i)}%;width:${width(i, i)}%" title="${esc(tip)}">${dots}</span>`;
+  }).join('');
+  const open = !!viewState.tbStaffOpen;
+  const rows = open ? team.slice().sort(comparePersonsByName).map(person => {
+    const sup = personSupportSpans(person, days).map(s =>
+      `<span class="tbs-sup" style="left:${left(s.start)}%;width:${width(s.start, s.end)}%" title="${esc(`${person.name}: Support ${formatMonth(s.month)}`)}">Support</span>`).join('');
+    const abs = personAbsenceSpans(person, days).map(a => {
+      const b = a.block;
+      const label = b.label || 'Abwesend';
+      return `<button type="button" class="tbs-abs" style="--pc:${personAccentColor(person)};left:${left(a.start)}%;width:${width(a.start, a.end)}%" onclick="openBlockForm('${b.id}')" title="${esc(`${person.name}: ${label} ${formatDate(b.start)} – ${formatDate(b.end)}`)}"><span>${esc(label)}</span></button>`;
+    }).join('');
+    return `<div class="tbs-row"><button type="button" class="tbs-label tbs-person" onclick="openAbsenceForm('${person.id}')" title="Abwesenheit für ${esc(person.name)} eintragen"><i class="tbs-pdot" style="background:${personAccentColor(person)}"></i>${esc(person.name.split(' ')[0])}</button><div class="tbs-lane tbs-lane-row">${sup}${abs}</div></div>`;
+  }).join('') : '';
+  return `
+    <div class="tbs-staff ${open ? 'is-open' : ''}">
+      <div class="tbs-row">
+        <button type="button" class="tbs-label tbs-toggle" onclick="toggleTeamboardStaffing()" title="${open ? 'Personen zuklappen' : 'Abwesenheiten pro Person zeigen'}">${open ? '&#9662;' : '&#9656;'} Besetzung</button>
+        <div class="tbs-lane tbs-lane-row">${cells}</div>
+      </div>
+      ${rows}
     </div>`;
 }
 
@@ -465,7 +530,16 @@ function renderTeamboardColumn(person) {
       ${section('In Arbeit', work.active, absence ? 'pausiert' : 'nichts in Arbeit')}
       ${work.waiting.length ? section('Wartet · Review/QA', work.waiting) : ''}
       ${section('Als Nächstes', work.next, 'nichts zugewiesen')}
+      ${renderLooseMrs(person, work)}
     </div>`;
+}
+
+function renderLooseMrs(person, work) {
+  const loose = personLooseMrs(person, work);
+  if (!loose.length) return '';
+  return `
+    <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
+    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr)}</div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -474,6 +548,7 @@ function renderTeamboard() {
   return `
     <div class="tb-toolbar">
       <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira</span>
+      ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
     ${renderMarkerStrip()}
@@ -522,11 +597,86 @@ function renderPersonWorkPanel(person, options = {}) {
     </div>`;
 }
 
-// Offene MRs einer Person, ueber den GitLab-Usernamen aus dem MR-Link am
-// Profil oder den Vornamen als Fallback.
+// --- GitLab: Personen zuordnen und MRs an Auftraege haengen -------------
+// In GitLab heissen die Leute anders als in Jira. Zuordnung ueber das Feld
+// gitlabUsername am Teammitglied; aeltere Profile haben nur den MR-Link,
+// aus dem der Username gelesen wird.
 function personGitlabUsername(person) {
+  if (person.gitlabUsername) return person.gitlabUsername;
   const match = String(person.gitlabMrUrl || '').match(/(?:author|assignee)_username=([^&]+)/);
   return match ? decodeURIComponent(match[1]) : '';
+}
+
+// Alle Autoren aus dem GitLab-Import, fuer die Auswahl.
+function gitlabKnownAuthors() {
+  if (!gitlabSyncData) return [];
+  const map = new Map();
+  for (const mr of [...(gitlabSyncData.open || []), ...(gitlabSyncData.merged || [])]) {
+    if (mr.author && mr.author.username) map.set(mr.author.username, mr.author.name || mr.author.username);
+  }
+  return [...map].map(([username, name]) => ({ username, name })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
+function normalizePersonName(value) {
+  return String(value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim();
+}
+
+// Vorschlag fuer die Auswahl: gleicher Name, sonst gleicher Vorname, wenn eindeutig.
+function suggestGitlabUsername(person, authors = gitlabKnownAuthors()) {
+  const full = normalizePersonName(person.name);
+  const exact = authors.find(a => normalizePersonName(a.name) === full);
+  if (exact) return exact.username;
+  const firstName = full.split(' ')[0];
+  const byFirst = authors.filter(a => normalizePersonName(a.name).split(' ')[0] === firstName);
+  return byFirst.length === 1 ? byFirst[0].username : '';
+}
+
+function renderGitlabUserSelect(id, person) {
+  const authors = gitlabKnownAuthors();
+  const current = person ? personGitlabUsername(person) : '';
+  const suggested = !current && person ? suggestGitlabUsername(person, authors) : '';
+  const value = current || suggested;
+  const options = authors.slice();
+  if (current && !options.some(a => a.username === current)) options.unshift({ username: current, name: current });
+  return `<select class="form-input" id="${id}">
+    <option value="">— nicht zugeordnet —</option>
+    ${options.map(a => `<option value="${esc(a.username)}" ${a.username === value ? 'selected' : ''}>${esc(a.name)} (@${esc(a.username)})${a.username === suggested ? ' · Vorschlag' : ''}</option>`).join('')}
+  </select>`;
+}
+
+// Teammitglieder ohne GitLab-User, obwohl es MRs von unbekannten Autoren gibt.
+function gitlabUnmappedCount() {
+  if (!gitlabSyncData) return 0;
+  const team = data.persons.filter(p => p.type !== 'kontakt');
+  const mapped = new Set(team.map(personGitlabUsername).filter(Boolean));
+  const unknownAuthors = new Set(gitlabOpenVisible().map(mr => mr.author && mr.author.username).filter(u => u && !mapped.has(u)));
+  return unknownAuthors.size ? Math.min(unknownAuthors.size, team.filter(p => !personGitlabUsername(p)).length) : 0;
+}
+
+function openGitlabMappingForm() {
+  const team = data.persons.filter(p => p.type !== 'kontakt').slice().sort(comparePersonsByName);
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">GitLab-User zuordnen</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p class="form-hint" style="margin-bottom:12px">In GitLab heißen die Leute anders als in Jira. Hier verknüpfst du sie einmal, dann hängen die Merge Requests an der richtigen Spalte. Vorschläge kommen aus gleichen Namen.</p>
+      ${team.map(p => `<div class="form-group gl-map-row"><label class="form-label">${esc(p.name)}</label>${renderGitlabUserSelect(`glmap_${p.id}`, p)}</div>`).join('')}
+      <button class="btn btn-primary" style="width:100%" onclick="saveGitlabMapping()">Speichern</button>
+    </div>`;
+  openOverlay();
+}
+
+function saveGitlabMapping() {
+  for (const p of data.persons.filter(p => p.type !== 'kontakt')) {
+    const el = document.getElementById(`glmap_${p.id}`);
+    if (el) p.gitlabUsername = el.value;
+  }
+  saveData(data);
+  closeOverlay();
+  toast('GitLab-User zugeordnet');
+  render();
 }
 
 function personOpenMrs(person) {
@@ -534,6 +684,38 @@ function personOpenMrs(person) {
   if (!user) return [];
   return gitlabOpenVisible().filter(mr => mr.author && mr.author.username === user)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+// Jira-Keys im Titel oder Branch-Namen, z.B. "POL-401 SSO" oder "feature/pol-401-sso".
+function gitlabMrKeys(mr) {
+  const text = `${mr.title || ''} ${mr.sourceBranch || ''}`.toUpperCase();
+  return new Set(text.match(/[A-Z][A-Z0-9]+-\d+/g) || []);
+}
+
+// Offene MRs zu einem Auftrag: Key des Auftrags oder eines seiner Tickets.
+function workItemMrs(item) {
+  if (typeof gitlabOpenVisible !== 'function' || !gitlabSyncData) return [];
+  const keys = new Set([item.key, ...item.tickets.map(t => t.key)]);
+  return gitlabOpenVisible().filter(mr => [...gitlabMrKeys(mr)].some(k => keys.has(k)));
+}
+
+function renderMrChip(mr) {
+  const approvals = gitlabApprovalCount(mr);
+  const stale = !mr.draft && !approvals && Date.parse(mr.createdAt) <= Date.now() - GITLAB_STALE_DAYS * 86400000;
+  const tone = mr.draft ? 'is-draft' : approvals ? 'is-ok' : stale ? 'is-warn' : '';
+  const state = mr.draft ? 'Draft' : approvals ? `${approvals} approval${approvals === 1 ? '' : 's'}` : 'ohne approval';
+  const pipe = mr.pipeline === 'failed' ? ' · Pipeline rot' : '';
+  const url = esc(mr.url).replace(/"/g, '&quot;');
+  return `<span class="tb-mr ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
+    onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
+    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}</span>`;
+}
+
+// MRs einer Person, die zu keinem ihrer Auftraege passen.
+function personLooseMrs(person, work) {
+  const items = work ? [...work.active, ...work.waiting, ...work.next] : [];
+  const keys = new Set(items.flatMap(i => [i.key, ...i.tickets.map(t => t.key)]));
+  return personOpenMrs(person).filter(mr => ![...gitlabMrKeys(mr)].some(k => keys.has(k)));
 }
 
 function renderPersonMrCard(mr) {

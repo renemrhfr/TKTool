@@ -7948,7 +7948,10 @@ body[data-theme] .dashboard-sync:hover {
 .tbs-btn.is-active { color: var(--today-text); border-color: var(--today-line); }
 .tbs-range { font-size: 12px; color: var(--text-muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .tbs-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
-.tbs-track { position: relative; height: 74px; margin: 2px 4px 0; }
+.tbs { --tbs-label: 84px; }
+.tbs-track { position: relative; height: 74px; margin: 2px 4px 0 calc(var(--tbs-label) + 4px); }
+.tbs-track.is-bare { height: 48px; }
+.tbs-track.is-bare > * { translate: 0 -26px; }
 .tbs-line { position: absolute; left: 0; right: 0; top: 44px; height: 2px; background: var(--border); }
 .tbs-tick { position: absolute; top: 41px; width: 1px; height: 8px; background: var(--border); }
 .tbs-tick.is-week { top: 36px; height: 18px; background: color-mix(in srgb, var(--text-muted) 45%, var(--border)); }
@@ -7957,12 +7960,47 @@ body[data-theme] .dashboard-sync:hover {
 .tbs-mon { font-variant-numeric: tabular-nums; }
 .tbs-today { position: absolute; top: 30px; width: 2px; height: 22px; background: var(--today-line); transform: translateX(-1px); }
 .tbs-today span { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--today-text); white-space: nowrap; }
-.tbs-away { position: absolute; top: 50px; height: 3px; border-radius: 2px; background: var(--text-muted); opacity: .4; }
+.tbs-staff { border-top: 1px solid var(--border); margin-top: 2px; padding-top: 5px; }
+.tbs-row { display: flex; align-items: center; margin: 0 4px 3px; }
+.tbs-label { width: var(--tbs-label); flex: none; text-align: left; border: none; background: none; padding: 0 6px 0 0; font: inherit; font-size: 12px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbs-label:hover { color: var(--text); }
+.tbs-toggle { font-weight: 700; }
+.tbs-lane-row { position: relative; flex: 1; height: 20px; }
+.tbs-cell { position: absolute; top: 2px; bottom: 2px; display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; align-content: center; padding: 0 2px; font-size: 10.5px; font-weight: 700; color: var(--text-secondary); background: color-mix(in srgb, var(--success, #10b981) 14%, var(--surface)); border-left: 1px solid var(--surface); border-radius: 3px; font-variant-numeric: tabular-nums; }
+.tbs-cell i { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1px var(--surface); }
+.tbs-pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.tbs-cell.is-week { border-left: 2px solid var(--surface); }
+.tbs-cell.is-warn { background: color-mix(in srgb, var(--warning, #f59e0b) 22%, var(--surface)); color: var(--text); }
+.tbs-cell.is-danger { background: color-mix(in srgb, var(--danger) 25%, var(--surface)); color: var(--text); }
+.tbs-cell.is-today { outline: 2px solid var(--today-line); outline-offset: -1px; }
+.tbs-staff.is-open .tbs-row + .tbs-row .tbs-lane-row { background: repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px), var(--border) calc(12.5% - 1px), var(--border) 12.5%); }
+.tbs-abs { position: absolute; top: 3px; bottom: 3px; border: none; padding: 0 5px; border-radius: 4px; background: var(--pc, var(--text-muted)); color: #fff; font: inherit; font-size: 10.5px; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; min-width: 4px; }
+.tbs-abs span { overflow: hidden; text-overflow: ellipsis; display: block; }
+.tbs-abs:hover { filter: brightness(.9); }
+.tbs-sup { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; background: color-mix(in srgb, var(--warning, #f59e0b) 18%, transparent); border: 1px dashed color-mix(in srgb, var(--warning, #f59e0b) 60%, transparent); font-size: 10px; color: var(--text-muted); padding-left: 5px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
 .tbs-marker { position: absolute; top: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; border: none; background: none; padding: 0; cursor: pointer; z-index: 1; }
 .tbs-marker.is-raised { top: 0; }
 .tbs-marker.is-raised .tbs-pill { margin-bottom: 18px; }
 .tbs-pill { font-size: 11px; font-weight: 700; color: #fff; background: var(--mc); border-radius: 7px; padding: 1px 7px; white-space: nowrap; }
 .tbs-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mc); border: 2px solid var(--surface); margin-top: 3px; }
+
+.color-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; }
+.color-swatch.is-selected { box-shadow: 0 0 0 2px var(--text); }
+.color-swatch-auto { width: auto; border-radius: 12px; padding: 0 8px; font-size: 11px; background: var(--surface); color: var(--text-secondary); }
+.tb-card-mrs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tb-mr { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; border-radius: 6px; padding: 1px 6px; background: var(--surface-hover); color: var(--text-secondary); border: 1px solid var(--border); cursor: pointer; white-space: nowrap; }
+.tb-mr:hover { border-color: var(--text-muted); }
+.tb-mr.is-ok { color: var(--success, #10b981); border-color: color-mix(in srgb, var(--success, #10b981) 45%, var(--border)); }
+.tb-mr.is-warn { color: var(--warning, #b45309); border-color: color-mix(in srgb, var(--warning, #f59e0b) 55%, var(--border)); background: color-mix(in srgb, var(--warning, #f59e0b) 10%, var(--surface)); }
+.tb-mr.is-draft { font-style: italic; }
+.tb-mr.is-failed b { color: var(--danger); }
+.tb-loose-mr { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 12px; padding: 5px 8px; margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; }
+.tb-loose-mr .tb-mr { white-space: normal; }
+.tb-loose-title { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tb-gl-map { margin-left: auto; border: 1px dashed var(--border); background: var(--surface); color: var(--text-secondary); border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.tb-gl-map:hover { color: var(--text); border-color: var(--text-muted); }
+.tb-gl-map + .filter-btn { margin-left: 0; }
 
 .tb-board { display: grid; grid-template-columns: repeat(var(--tb-cols, 6), minmax(170px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
 .tb-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 12px; min-width: 0; }
@@ -9575,7 +9613,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.96';
+const APP_VERSION = '1.0.97';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -11375,7 +11413,11 @@ function personInitials(person) {
   return parts.slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
 }
 
+// Farben zum Auswaehlen am Teammitglied. Ohne Wahl kommt eine aus dem Namen.
+const PERSON_COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#06b6d4', '#64748b'];
+
 function personAccentColor(person) {
+  if (person && /^#[0-9a-f]{6}$/i.test(person.color || '')) return person.color;
   const palette = ['var(--blue)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--purple)', 'var(--danger)'];
   const source = String(person?.id || person?.name || 'x');
   let hash = 0;
@@ -13304,7 +13346,7 @@ function gitlabQueryUrl() {
   const groups = gitlabQueryGroups();
   if (!groups.length) return '';
   const since = new Date(Date.now() - GITLAB_MERGED_DAYS * 86400000).toISOString().slice(0, 10);
-  const fields = 'iid title webUrl draft createdAt mergedAt targetBranch'
+  const fields = 'iid title webUrl draft createdAt mergedAt targetBranch sourceBranch'
     + ' author{username name} mergeUser{username name} approvedBy{nodes{username}}'
     + ' project{path} headPipeline{status}';
   const list = args => `mergeRequests(${args},includeSubgroups:true,first:100){pageInfo{hasNextPage} nodes{${fields}}}`;
@@ -13338,6 +13380,7 @@ function gitlabMrFromNode(node) {
     url: String(node.webUrl || ''),
     draft: !!node.draft,
     targetBranch: String(node.targetBranch || ''),
+    sourceBranch: String(node.sourceBranch || ''),
     createdAt: String(node.createdAt || ''),
     mergedAt: node.mergedAt ? String(node.mergedAt) : '',
     author: gitlabUser(node.author),
@@ -17259,9 +17302,24 @@ function openPersonForm(id, personType) {
           <div class="form-hint">findest du über <span class="form-hint-code">/rest/api/3/user/search?query=mail@firma.at</span> im Browser</div>
         </div>
         <div class="form-group">
+          <label class="form-label">Farbe</label>
+          <div class="color-swatches" id="personColorSwatches">
+            ${PERSON_COLORS.map(c => `<button type="button" class="color-swatch ${p && p.color === c ? 'is-selected' : ''}" style="background:${c}" onclick="pickPersonColor('${c}')" title="${c}"></button>`).join('')}
+            <button type="button" class="color-swatch color-swatch-auto ${!p || !p.color ? 'is-selected' : ''}" onclick="pickPersonColor('')" title="automatisch">auto</button>
+          </div>
+          <input type="hidden" id="personColor" value="${p ? esc(p.color || '') : ''}">
+          <div class="form-hint">für Avatar und Abwesenheiten im Teamboard</div>
+        </div>
+        <div class="form-group">
           <label class="form-label">GitLab MR URL</label>
           <input class="form-input" id="personGitlabUrl" placeholder="https://..." value="${p ? esc(p.gitlabMrUrl || '') : ''}">
         </div>
+        ${typeof renderGitlabUserSelect === 'function' && (gitlabKnownAuthors().length || (p && p.gitlabUsername)) ? `
+        <div class="form-group">
+          <label class="form-label">GitLab-User</label>
+          ${renderGitlabUserSelect('personGitlabUser', p ? p : { name: '' })}
+          <div class="form-hint">verknüpft die Merge Requests mit dieser Person (in GitLab heißen alle anders)</div>
+        </div>` : ''}
       `}
       <div style="display:flex;gap:8px">
         <button class="btn btn-primary" style="flex:1" onclick="savePerson('${id || ''}')">${p ? 'Speichern' : 'Anlegen'}</button>
@@ -17270,6 +17328,13 @@ function openPersonForm(id, personType) {
     </div>
   `;
   openOverlay();
+}
+
+function pickPersonColor(color) {
+  document.getElementById('personColor').value = color;
+  document.querySelectorAll('#personColorSwatches .color-swatch').forEach(el => {
+    el.classList.toggle('is-selected', color ? el.title === color : el.classList.contains('color-swatch-auto'));
+  });
 }
 
 function savePerson(id) {
@@ -17287,6 +17352,9 @@ function savePerson(id) {
         p.jiraUrl = normalizeExternalUrl(document.getElementById('personJiraUrl').value);
         p.jiraAccountId = document.getElementById('personJiraAccountId').value.trim();
         p.gitlabMrUrl = normalizeExternalUrl(document.getElementById('personGitlabUrl').value);
+        const glUser = document.getElementById('personGitlabUser');
+        if (glUser) p.gitlabUsername = glUser.value;
+        p.color = document.getElementById('personColor').value;
       }
     }
   } else {
@@ -17298,6 +17366,10 @@ function savePerson(id) {
       person.jiraUrl = normalizeExternalUrl(document.getElementById('personJiraUrl').value);
       person.jiraAccountId = document.getElementById('personJiraAccountId').value.trim();
       person.gitlabMrUrl = normalizeExternalUrl(document.getElementById('personGitlabUrl').value);
+      const glUser = document.getElementById('personGitlabUser');
+      if (glUser && glUser.value) person.gitlabUsername = glUser.value;
+      const color = document.getElementById('personColor').value;
+      if (color) person.color = color;
     }
     data.persons.push(person);
   }
@@ -20711,6 +20783,7 @@ function renderWorkCard(item, options = {}) {
     ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}${item.since ? ` · ${item.days} Tage in Arbeit` : ''}`
     : item.state === 'waiting' ? `wartet · ${item.waitingStatus}`
     : workAgeLabel(item);
+  const mrs = workItemMrs(item);
   const open = item.subtasks.length ? `<span class="tb-open">${item.subtasks.length} offen</span>` : '';
   const tag = href ? 'a' : 'div';
   const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
@@ -20725,6 +20798,7 @@ function renderWorkCard(item, options = {}) {
       <span class="tb-card-key">${esc(item.key)} ${open}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
       ${item.fixVersions.length ? `<span class="tb-card-versions">${renderVersionBadges(item)}</span>` : ''}
+      ${mrs.length ? `<span class="tb-card-mrs">${mrs.map(renderMrChip).join('')}</span>` : ''}
       ${age ? `<span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc(age)}</span>` : ''}
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
@@ -20733,7 +20807,7 @@ function renderWorkCard(item, options = {}) {
 // --- Marker-Leiste ----------------------------------------------------
 // Eine schmale Zeitachse ueber acht Wochen: Wochen mit KW und Montag,
 // Werktage als kleine Striche, heute, Freeze und Release als Pillen,
-// Abwesenheiten als grauer Strich darunter. Mit den Pfeilen blaettert man
+// darunter die Besetzung (aufklappbar pro Person). Mit den Pfeilen blaettert man
 // vier Wochen weiter — damit man sieht, dass der Freeze erst in sechs
 // Wochen ist. Rechts steht in Klartext, wie weit die naechsten weg sind,
 // auch wenn sie ausserhalb des sichtbaren Ausschnitts liegen.
@@ -20768,18 +20842,6 @@ function renderMarkerStrip() {
   }).join('');
   const ticks = days.map((iso, i) => `<i class="tbs-tick ${i % 5 === 0 ? 'is-week' : ''}" style="left:${pos(iso)}%"></i>`).join('');
 
-  // Abwesenheiten: zusammenhaengende Tage, an denen jemand fehlt.
-  const absent = days.map(iso => team.filter(p => personAbsenceOnDate(p.id, iso)).map(p => p.name.split(' ')[0]));
-  const away = [];
-  absent.forEach((names, i) => {
-    if (!names.length) return;
-    const key = names.join(', ');
-    const prev = away[away.length - 1];
-    if (prev && prev.end === i - 1 && prev.key === key) prev.end = i;
-    else away.push({ start: i, end: i, key });
-  });
-  const awayBars = away.map(a => `<i class="tbs-away" style="left:${(a.start / days.length) * 100}%;width:${((a.end - a.start + 1) / days.length) * 100}%" title="Abwesend: ${esc(a.key)} (${formatDateShort(days[a.start])}–${formatDateShort(days[a.end])})"></i>`).join('');
-
   // Liegen zwei Marker eng beieinander, rutscht der zweite eine Zeile hoch.
   let lastPos = -100, row = 0;
   const pills = markers.map(m => {
@@ -20812,11 +20874,86 @@ function renderMarkerStrip() {
         </div>
         <div class="tbs-summary">${summary || '<span>Keine kommenden Marker</span>'}</div>
       </div>
-      <div class="tbs-track">
+      <div class="tbs-track tbs-lane ${markers.length ? '' : 'is-bare'}">
         ${pills}
-        <i class="tbs-line"></i>${ticks}${todayLine}${awayBars}
+        <i class="tbs-line"></i>${ticks}${todayLine}
         ${weeks}
       </div>
+      ${renderStaffingRows(days, team)}
+    </div>`;
+}
+
+// --- Besetzung: wer ist an welchem Tag da --------------------------------
+// Eine Zeile mit der Zahl der Anwesenden pro Werktag; aufgeklappt eine Zeile
+// pro Person mit Abwesenheiten und Support-Monat, wie frueher im Planner.
+const TB_STAFF_WARN = 0.3;   // ab 30 % weg: gelb
+const TB_STAFF_DANGER = 0.5; // ab der Haelfte weg: rot
+
+function toggleTeamboardStaffing() {
+  viewState.tbStaffOpen = !viewState.tbStaffOpen;
+  render();
+}
+
+function staffingTone(away, total) {
+  if (!total || !away) return '';
+  const share = away / total;
+  return share >= TB_STAFF_DANGER ? 'is-danger' : share >= TB_STAFF_WARN ? 'is-warn' : '';
+}
+
+function personAbsenceSpans(person, days) {
+  const first = days[0], last = days[days.length - 1];
+  return data.blocks
+    .filter(b => b.personId === person.id && b.typ === 'abwesenheit' && b.start && b.end && b.start <= last && b.end >= first)
+    .map(b => {
+      const idx = days.map((iso, i) => (iso >= b.start && iso <= b.end ? i : -1)).filter(i => i >= 0);
+      return idx.length ? { block: b, start: idx[0], end: idx[idx.length - 1] } : null;
+    })
+    .filter(Boolean);
+}
+
+function personSupportSpans(person, days) {
+  const spans = [];
+  days.forEach((iso, i) => {
+    if (!personSupportInMonth(person, iso.slice(0, 7))) return;
+    const prev = spans[spans.length - 1];
+    if (prev && prev.end === i - 1 && prev.month === iso.slice(0, 7)) prev.end = i;
+    else spans.push({ start: i, end: i, month: iso.slice(0, 7) });
+  });
+  return spans;
+}
+
+function renderStaffingRows(days, team) {
+  if (!team.length) return '';
+  const today = todayStr();
+  const n = days.length;
+  const left = i => (i / n) * 100;
+  const width = (a, b) => ((b - a + 1) / n) * 100;
+  const cells = days.map((iso, i) => {
+    const away = team.filter(p => personAbsenceOnDate(p.id, iso));
+    const here = team.length - away.length;
+    const tone = staffingTone(away.length, team.length);
+    const tip = `${formatWeekdayShort(iso)} ${formatDate(iso)}: ${here} von ${team.length} da${away.length ? ` · weg: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : ''}`;
+    const dots = away.map(p => `<i style="background:${personAccentColor(p)}"></i>`).join('');
+    return `<span class="tbs-cell ${tone} ${iso === today ? 'is-today' : ''} ${i % 5 === 0 ? 'is-week' : ''}" style="left:${left(i)}%;width:${width(i, i)}%" title="${esc(tip)}">${dots}</span>`;
+  }).join('');
+  const open = !!viewState.tbStaffOpen;
+  const rows = open ? team.slice().sort(comparePersonsByName).map(person => {
+    const sup = personSupportSpans(person, days).map(s =>
+      `<span class="tbs-sup" style="left:${left(s.start)}%;width:${width(s.start, s.end)}%" title="${esc(`${person.name}: Support ${formatMonth(s.month)}`)}">Support</span>`).join('');
+    const abs = personAbsenceSpans(person, days).map(a => {
+      const b = a.block;
+      const label = b.label || 'Abwesend';
+      return `<button type="button" class="tbs-abs" style="--pc:${personAccentColor(person)};left:${left(a.start)}%;width:${width(a.start, a.end)}%" onclick="openBlockForm('${b.id}')" title="${esc(`${person.name}: ${label} ${formatDate(b.start)} – ${formatDate(b.end)}`)}"><span>${esc(label)}</span></button>`;
+    }).join('');
+    return `<div class="tbs-row"><button type="button" class="tbs-label tbs-person" onclick="openAbsenceForm('${person.id}')" title="Abwesenheit für ${esc(person.name)} eintragen"><i class="tbs-pdot" style="background:${personAccentColor(person)}"></i>${esc(person.name.split(' ')[0])}</button><div class="tbs-lane tbs-lane-row">${sup}${abs}</div></div>`;
+  }).join('') : '';
+  return `
+    <div class="tbs-staff ${open ? 'is-open' : ''}">
+      <div class="tbs-row">
+        <button type="button" class="tbs-label tbs-toggle" onclick="toggleTeamboardStaffing()" title="${open ? 'Personen zuklappen' : 'Abwesenheiten pro Person zeigen'}">${open ? '&#9662;' : '&#9656;'} Besetzung</button>
+        <div class="tbs-lane tbs-lane-row">${cells}</div>
+      </div>
+      ${rows}
     </div>`;
 }
 
@@ -20876,7 +21013,16 @@ function renderTeamboardColumn(person) {
       ${section('In Arbeit', work.active, absence ? 'pausiert' : 'nichts in Arbeit')}
       ${work.waiting.length ? section('Wartet · Review/QA', work.waiting) : ''}
       ${section('Als Nächstes', work.next, 'nichts zugewiesen')}
+      ${renderLooseMrs(person, work)}
     </div>`;
+}
+
+function renderLooseMrs(person, work) {
+  const loose = personLooseMrs(person, work);
+  if (!loose.length) return '';
+  return `
+    <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
+    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr)}</div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -20885,6 +21031,7 @@ function renderTeamboard() {
   return `
     <div class="tb-toolbar">
       <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira</span>
+      ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
     ${renderMarkerStrip()}
@@ -20933,11 +21080,86 @@ function renderPersonWorkPanel(person, options = {}) {
     </div>`;
 }
 
-// Offene MRs einer Person, ueber den GitLab-Usernamen aus dem MR-Link am
-// Profil oder den Vornamen als Fallback.
+// --- GitLab: Personen zuordnen und MRs an Auftraege haengen -------------
+// In GitLab heissen die Leute anders als in Jira. Zuordnung ueber das Feld
+// gitlabUsername am Teammitglied; aeltere Profile haben nur den MR-Link,
+// aus dem der Username gelesen wird.
 function personGitlabUsername(person) {
+  if (person.gitlabUsername) return person.gitlabUsername;
   const match = String(person.gitlabMrUrl || '').match(/(?:author|assignee)_username=([^&]+)/);
   return match ? decodeURIComponent(match[1]) : '';
+}
+
+// Alle Autoren aus dem GitLab-Import, fuer die Auswahl.
+function gitlabKnownAuthors() {
+  if (!gitlabSyncData) return [];
+  const map = new Map();
+  for (const mr of [...(gitlabSyncData.open || []), ...(gitlabSyncData.merged || [])]) {
+    if (mr.author && mr.author.username) map.set(mr.author.username, mr.author.name || mr.author.username);
+  }
+  return [...map].map(([username, name]) => ({ username, name })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
+function normalizePersonName(value) {
+  return String(value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim();
+}
+
+// Vorschlag fuer die Auswahl: gleicher Name, sonst gleicher Vorname, wenn eindeutig.
+function suggestGitlabUsername(person, authors = gitlabKnownAuthors()) {
+  const full = normalizePersonName(person.name);
+  const exact = authors.find(a => normalizePersonName(a.name) === full);
+  if (exact) return exact.username;
+  const firstName = full.split(' ')[0];
+  const byFirst = authors.filter(a => normalizePersonName(a.name).split(' ')[0] === firstName);
+  return byFirst.length === 1 ? byFirst[0].username : '';
+}
+
+function renderGitlabUserSelect(id, person) {
+  const authors = gitlabKnownAuthors();
+  const current = person ? personGitlabUsername(person) : '';
+  const suggested = !current && person ? suggestGitlabUsername(person, authors) : '';
+  const value = current || suggested;
+  const options = authors.slice();
+  if (current && !options.some(a => a.username === current)) options.unshift({ username: current, name: current });
+  return `<select class="form-input" id="${id}">
+    <option value="">— nicht zugeordnet —</option>
+    ${options.map(a => `<option value="${esc(a.username)}" ${a.username === value ? 'selected' : ''}>${esc(a.name)} (@${esc(a.username)})${a.username === suggested ? ' · Vorschlag' : ''}</option>`).join('')}
+  </select>`;
+}
+
+// Teammitglieder ohne GitLab-User, obwohl es MRs von unbekannten Autoren gibt.
+function gitlabUnmappedCount() {
+  if (!gitlabSyncData) return 0;
+  const team = data.persons.filter(p => p.type !== 'kontakt');
+  const mapped = new Set(team.map(personGitlabUsername).filter(Boolean));
+  const unknownAuthors = new Set(gitlabOpenVisible().map(mr => mr.author && mr.author.username).filter(u => u && !mapped.has(u)));
+  return unknownAuthors.size ? Math.min(unknownAuthors.size, team.filter(p => !personGitlabUsername(p)).length) : 0;
+}
+
+function openGitlabMappingForm() {
+  const team = data.persons.filter(p => p.type !== 'kontakt').slice().sort(comparePersonsByName);
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">GitLab-User zuordnen</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p class="form-hint" style="margin-bottom:12px">In GitLab heißen die Leute anders als in Jira. Hier verknüpfst du sie einmal, dann hängen die Merge Requests an der richtigen Spalte. Vorschläge kommen aus gleichen Namen.</p>
+      ${team.map(p => `<div class="form-group gl-map-row"><label class="form-label">${esc(p.name)}</label>${renderGitlabUserSelect(`glmap_${p.id}`, p)}</div>`).join('')}
+      <button class="btn btn-primary" style="width:100%" onclick="saveGitlabMapping()">Speichern</button>
+    </div>`;
+  openOverlay();
+}
+
+function saveGitlabMapping() {
+  for (const p of data.persons.filter(p => p.type !== 'kontakt')) {
+    const el = document.getElementById(`glmap_${p.id}`);
+    if (el) p.gitlabUsername = el.value;
+  }
+  saveData(data);
+  closeOverlay();
+  toast('GitLab-User zugeordnet');
+  render();
 }
 
 function personOpenMrs(person) {
@@ -20945,6 +21167,38 @@ function personOpenMrs(person) {
   if (!user) return [];
   return gitlabOpenVisible().filter(mr => mr.author && mr.author.username === user)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+// Jira-Keys im Titel oder Branch-Namen, z.B. "POL-401 SSO" oder "feature/pol-401-sso".
+function gitlabMrKeys(mr) {
+  const text = `${mr.title || ''} ${mr.sourceBranch || ''}`.toUpperCase();
+  return new Set(text.match(/[A-Z][A-Z0-9]+-\d+/g) || []);
+}
+
+// Offene MRs zu einem Auftrag: Key des Auftrags oder eines seiner Tickets.
+function workItemMrs(item) {
+  if (typeof gitlabOpenVisible !== 'function' || !gitlabSyncData) return [];
+  const keys = new Set([item.key, ...item.tickets.map(t => t.key)]);
+  return gitlabOpenVisible().filter(mr => [...gitlabMrKeys(mr)].some(k => keys.has(k)));
+}
+
+function renderMrChip(mr) {
+  const approvals = gitlabApprovalCount(mr);
+  const stale = !mr.draft && !approvals && Date.parse(mr.createdAt) <= Date.now() - GITLAB_STALE_DAYS * 86400000;
+  const tone = mr.draft ? 'is-draft' : approvals ? 'is-ok' : stale ? 'is-warn' : '';
+  const state = mr.draft ? 'Draft' : approvals ? `${approvals} approval${approvals === 1 ? '' : 's'}` : 'ohne approval';
+  const pipe = mr.pipeline === 'failed' ? ' · Pipeline rot' : '';
+  const url = esc(mr.url).replace(/"/g, '&quot;');
+  return `<span class="tb-mr ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
+    onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
+    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}</span>`;
+}
+
+// MRs einer Person, die zu keinem ihrer Auftraege passen.
+function personLooseMrs(person, work) {
+  const items = work ? [...work.active, ...work.waiting, ...work.next] : [];
+  const keys = new Set(items.flatMap(i => [i.key, ...i.tickets.map(t => t.key)]));
+  return personOpenMrs(person).filter(mr => ![...gitlabMrKeys(mr)].some(k => keys.has(k)));
 }
 
 function renderPersonMrCard(mr) {

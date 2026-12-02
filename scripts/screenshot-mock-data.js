@@ -185,6 +185,8 @@ function buildMockData(TODAY) {
   block('felix', 'OPS-70', wd(-10), wd(-2), { label: 'Log-Retention auf 30 Tage' });
   block('sophie', 'POL-430', wd(7), wd(14));
   away('sophie', 'Urlaub', wd(22), wd(26));
+  away('jonas', 'Urlaub', wd(19), wd(25));
+  away('miriam', 'Urlaub', wd(31), wd(35));
 
   const markers = [
     { id: id('m'), label: 'Release 26.4', date: wd(10), color: '#3b82f6', kind: 'release', version: '26.4' },
@@ -278,9 +280,14 @@ function buildMockData(TODAY) {
   // --- GitLab --------------------------------------------------------
   // Offene MRs und was zuletzt gemerged wurde; zwei davon ohne Approval.
   const at = (n, time) => `${day(n)}T${time}:00.000Z`;
+  // In GitLab heissen alle anders als in Jira; zugeordnet ueber gitlabUsername.
+  const glUser = { lena: 'lhofer', david: 'dsteiner', sophie: 'swagner', felix: 'fgruber', jonas: 'jberger', miriam: 'mnovak' };
+  const colors = { lena: '#14b8a6', david: '#3b82f6', sophie: '#ec4899', felix: '#f97316', jonas: '#8b5cf6', miriam: '#22c55e' };
+  persons.forEach(p => { if (colors[p.id.slice(2)]) p.color = colors[p.id.slice(2)]; });
+  persons.forEach(p => { if (glUser[p.id.slice(2)]) p.gitlabUsername = glUser[p.id.slice(2)]; });
   const gl = user => user === 'dependabot'
     ? { username: 'dependabot', name: 'dependabot' }
-    : { username: user, name: persons.find(p => p.id === 'p_' + user).name };
+    : { username: glUser[user], name: persons.find(p => p.id === 'p_' + user).name };
   const mr = (project, iid, title, author, createdAt, extra = {}) => ({
     iid: String(iid), project, title, url: `https://gitlab.example.com/tk/${project}/-/merge_requests/${iid}`,
     draft: false, targetBranch: 'develop', createdAt, mergedAt: '', author: gl(author), mergedBy: null,
@@ -292,17 +299,18 @@ function buildMockData(TODAY) {
     generatedAt: day(0) + 'T06:20:00.000Z',
     source: 'https://gitlab.example.com/tk',
     open: [
-      mr('schaden-api', 214, 'Upload-Endpoint mit Virenscan (POL-418)', 'lena', at(-6, '09:12')),
-      mr('tarifrechner', 88, 'Tarifmatrix 2027 aus Excel importieren', 'david', at(-3, '14:40'), { approvedBy: ['lena'] }),
-      mr('tarifrechner', 91, 'Regressionstests gegen Tarif 2026', 'david', at(-1, '10:05'), { pipeline: 'failed' }),
-      mr('kundenportal', 57, 'Kündigungsstrecke: Fokus-Reihenfolge und ARIA-Labels', 'miriam', at(0, '05:30'), { draft: true, pipeline: 'running' }),
+      mr('schaden-api', 214, 'Upload-Endpoint mit Virenscan (POL-418)', 'lena', at(-6, '09:12'), { sourceBranch: 'feature/POL-418-upload' }),
+      mr('tarifrechner', 88, 'Tarifmatrix 2027 aus Excel importieren', 'david', at(-3, '14:40'), { approvedBy: ['lhofer'], sourceBranch: 'feature/POL-388-tarifmatrix' }),
+      mr('tarifrechner', 91, 'Regressionstests gegen Tarif 2026', 'david', at(-1, '10:05'), { pipeline: 'failed', sourceBranch: 'test/tarif-2026' }),
+      mr('kundenportal', 57, 'Kündigungsstrecke: Fokus-Reihenfolge und ARIA-Labels', 'miriam', at(0, '05:30'), { draft: true, pipeline: 'running', sourceBranch: 'feature/pol-430-aria' }),
+      mr('partnerportal', 31, 'SSO: Azure-AD-Login mit Rollenmapping', 'jonas', at(-7, '11:20'), { sourceBranch: 'feature/POL-401-sso' }),
     ],
     merged: [
       merged('schaden-api', 212, 'Hotfix: Timeout beim PDF-Export erhöht', 'felix', at(-1, '16:10'), 'felix', []),
-      merged('tarifrechner', 86, 'Selbstbehalt-Stufen als Enum statt Magic Numbers', 'david', at(-1, '09:30'), 'lena', ['lena']),
-      merged('kundenportal', 55, 'Spring Boot 3.5.6', 'dependabot', at(-2, '11:00'), 'jonas', ['jonas']),
+      merged('tarifrechner', 86, 'Selbstbehalt-Stufen als Enum statt Magic Numbers', 'david', at(-1, '09:30'), 'lena', ['lhofer']),
+      merged('kundenportal', 55, 'Spring Boot 3.5.6', 'dependabot', at(-2, '11:00'), 'jonas', ['jberger']),
       merged('kundenportal', 54, 'Logging: PII aus Request-Bodies maskieren', 'jonas', at(-3, '15:45'), 'jonas', []),
-      merged('schaden-api', 209, 'OpenAPI-Spec auf 3.1 gehoben', 'lena', at(-4, '13:20'), 'lena', ['david', 'felix']),
+      merged('schaden-api', 209, 'OpenAPI-Spec auf 3.1 gehoben', 'lena', at(-4, '13:20'), 'lena', ['dsteiner', 'fgruber']),
       // Release-Merge ohne Approval: wird nur mit passendem Ziel-Branch-Filter gezeigt.
       { ...merged('kundenportal', 53, 'Release 4.12 vorbereiten', 'jonas', at(-2, '08:40'), 'jonas', []), targetBranch: 'release/1.0' },
     ],
