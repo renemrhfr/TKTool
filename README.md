@@ -252,7 +252,7 @@ A team meeting shows one row per participant with the Aufträge they're on
 — taken from Jira, not typed — and the next freeze and release above it. What gets typed is the
 state ("hängt an …"), and it's stored per person and Auftrag as a dated update, plus a
 `blockedSince` when someone is stuck. That puts it back in front of you in
-the planner tooltip and at the next standup ("zuletzt 12.10.: …", "blockiert
+the Teamboard card tooltip and at the next standup ("zuletzt 12.10.: …", "blockiert
 seit …"), which is what makes "stuck for three standups" visible. Anything
 not tied to an Auftrag stays as a per-person note on the meeting.
 

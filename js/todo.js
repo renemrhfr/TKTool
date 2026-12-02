@@ -345,14 +345,6 @@ function compareOverviewTaskRows(a, b) {
   return (a.text || '').localeCompare(b.text || '', 'de-AT');
 }
 
-function renderTaskSections(sections) {
-  return `
-    <div class="task-sections">
-      ${sections.map(([title, items, status]) => renderTaskSection(title, items, status)).join('')}
-    </div>
-  `;
-}
-
 function renderTaskTable(items) {
   const groups = [
     { status: 'todo', label: 'Todo' },
@@ -439,21 +431,6 @@ function renderTaskTableRow(item) {
         </div>
       </td>
     </tr>
-  `;
-}
-
-function renderTaskSection(title, items, status) {
-  return `
-    <div class="card task-section task-${status}">
-      <div class="card-header">
-        <span class="card-title">${title} (${items.length})</span>
-      </div>
-      ${items.length ? `
-        <ul class="item-list task-list">
-          ${items.map(i => renderItem(i, false, { compact: true })).join('')}
-        </ul>
-      ` : `<div style="color:var(--text-muted);font-size:14px">Keine Einträge</div>`}
-    </div>
   `;
 }
 

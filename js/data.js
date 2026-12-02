@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.103';
+const APP_VERSION = '1.0.104';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -15,7 +15,6 @@ const OVERVIEW_LAYOUT_KEY = 'tktool-overview-layout';
 const JIRA_BASE_KEY = 'tktool-jira-base';
 const JIRA_STATUS_SETTING_ID = 'jira-status';
 const BACKUP_SETTING_ID = 'backup';
-const PLANUNG_WEEKENDS_KEY = 'tktool-planung-weekends';
 // Backups sind Kopien der Datendatei in einem Unterordner des Datenordners —
 // kein zweiter Ordner-Picker noetig, nichts landet im Download-Ordner.
 const BACKUP_DIRNAME = 'backups';

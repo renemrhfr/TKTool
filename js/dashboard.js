@@ -1,11 +1,6 @@
 // ============================================================
 // DASHBOARD / REVIEWS
 // ============================================================
-function renderReviewItemList(items, emptyText) {
-  if (!items.length) return `<div style="color:var(--text-muted);font-size:14px">${emptyText}</div>`;
-  return `<ul class="item-list">${items.map(item => renderItem(item)).join('')}</ul>`;
-}
-
 function renderReviewMeetingList(meetings, emptyText) {
   const rows = meetings.map(meeting => {
     const linkedCount = meetingItems(meeting.id).length;
@@ -78,107 +73,11 @@ function renderReviewScheduleList(rows, emptyText) {
   `;
 }
 
-function itemStatusLabel(status) {
-  return ({
-    todo: 'todo',
-    backlog: 'backlog',
-    waiting: 'wartet',
-    done: 'done',
-  })[status] || status;
-}
-
-function reviewDueRelativeLabel(itemDate, today) {
-  if (!itemDate) return '';
-  if (itemDate === today) return 'heute';
-  const days = Math.round((parseISO(today) - parseISO(itemDate)) / 86400000);
-  if (days === 1) return 'seit gestern';
-  return `seit ${days} Tagen`;
-}
-
-function renderReviewDueItem(item, tone) {
-  const today = todayStr();
-  const linkedMeeting = item.meetingId ? data.meetings.find(meeting => meeting.id === item.meetingId) : null;
-  const notesPreview = previewText(item.notes);
-  return `
-    <li class="review-due-item review-due-item-${tone}">
-      <button class="review-due-item-main" onclick="openEditItem('${item.id}')">
-        <span class="review-due-item-date">
-          <span class="review-due-item-day">${formatDateShort(item.date)}</span>
-          <span class="review-due-item-age">${reviewDueRelativeLabel(item.date, today)}</span>
-        </span>
-        <span class="review-due-item-body">
-          <span class="review-due-item-title">${esc(item.text)}</span>
-          ${notesPreview ? `<span class="review-due-item-notes">${esc(notesPreview)}</span>` : ''}
-          <span class="review-due-item-meta">
-            <span class="badge badge-${item.status}">${itemStatusLabel(item.status)}</span>
-            ${item.personId ? `<span>@${esc(personName(item.personId))}</span>` : ''}
-            ${linkedMeeting ? `<span>${meetingDisplayTitle(linkedMeeting)}</span>` : ''}
-          </span>
-        </span>
-      </button>
-      <button class="review-due-item-check" onclick="event.stopPropagation();toggleItem('${item.id}')" title="Erledigt">&#10003;</button>
-    </li>
-  `;
-}
-
-function renderReviewDueList(items) {
-  if (!items.length) return `<div style="color:var(--text-muted);font-size:14px">Keine fälligen Items</div>`;
-  const today = todayStr();
-  const overdue = items.filter(item => item.date && item.date < today);
-  const todayDue = items.filter(item => item.date === today);
-  const sections = [
-    {
-      key: 'overdue',
-      title: 'Überfällig',
-      hint: overdue.length ? 'Braucht direkte Aufmerksamkeit' : 'Nichts überfällig',
-      items: overdue,
-      tone: 'danger',
-    },
-    {
-      key: 'today',
-      title: 'Heute',
-      hint: todayDue.length ? 'Heute geplant oder fällig' : 'Heute nichts fällig',
-      items: todayDue,
-      tone: 'warning',
-    },
-  ];
-  return `
-    <div class="review-due-panel">
-      <div class="review-due-sections">
-        ${sections.map(section => `
-          <div class="review-due-section review-due-section-${section.tone}">
-            <div class="review-due-section-head">
-              <div>
-                <div class="review-due-section-title">${section.title}</div>
-                <div class="review-due-section-hint">${section.hint}</div>
-              </div>
-              <span class="review-due-section-count">${section.items.length}</span>
-            </div>
-            ${section.items.length
-              ? `<ul class="review-due-item-list">${section.items.map(item => renderReviewDueItem(item, section.tone)).join('')}</ul>`
-              : '<div class="review-due-empty">Keine Items</div>'}
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `;
-}
-
 function dashboardLinkKind(link) {
   const value = `${link.kind || ''} ${link.title || ''} ${link.url || ''}`.toLocaleLowerCase('de-AT');
   if (value.includes('jira') || value.includes('atlassian')) return 'jira';
   if (value.includes('gitlab')) return 'gitlab';
   return 'link';
-}
-
-function dashboardLinkHost(url) {
-  const href = normalizeExternalUrl(url);
-  if (!href) return '';
-  try {
-    return new URL(href).hostname.replace(/^www\./, '');
-  } catch {
-    return href.replace(/^https?:\/\//i, '').split('/')[0];
-  }
 }
 
 function dashboardLinkInitial(link) {
@@ -266,10 +165,6 @@ function renderDashboardSyncButtons() {
     : '';
   return jira + gitlab;
 }
-
-// Muss zur max-height von .tf-blocks-list passen: so viele Zeilen stehen ohne
-// Scrollen da, der Rest wird als "+n" angekuendigt.
-const TF_VISIBLE_BLOCKS = 10;
 let openTeamFocusPersonId = null;
 
 // Die Zahl am Avatar zaehlt nicht die Arbeit, sondern den Handlungsbedarf:
@@ -289,41 +184,8 @@ function teamFocusAbsenceLabel(absence) {
   return absence.end ? `${label} bis ${formatDateShort(absence.end)}` : label;
 }
 
-// Haengt das Ticket hinter dem Block in einem Uebergabe-Status (Review, QA),
-// dann ist die Person fertig und wartet auf jemand anderen. Fuer die Frage
-// "wen muss ich anstossen" ist das eine andere Antwort als "arbeitet dran".
-function teamFocusBlockHandoverStatus(block) {
-  if (!block.jiraRef) return '';
-  const ref = jiraStatusForBlock(block);
-  return ref && isJiraHandoverStatus(ref.status) ? String(ref.status || '') : '';
-}
-
-// Dasselbe Stoppzeichen wie in der Planung, damit ein festhaengender Block
-// auf der Uebersicht genauso auffaellt wie dort.
-function isBlockStuck(block) {
-  return isBlockBlocked(block) && block.state !== 'done';
-}
-
-function blockStuckMark(block) {
-  return isBlockStuck(block)
-    ? `<span class="blocked-mark" title="${esc(blockBlockedLabel(block))}" aria-label="blockiert">⛔</span>`
-    : '';
-}
-
-// Pendant fuer Bloecke, deren Ticket in Jira nicht mehr bei der Person liegt.
-function blockElsewhereMark(block, elsewhere = blockJiraElsewhere(block)) {
-  return elsewhere
-    ? `<span class="jira-elsewhere-mark" title="${esc(blockJiraElsewhereTitle(block, elsewhere))}" aria-label="nicht mehr zugewiesen">↪</span>`
-    : '';
-}
-
 function teamFocusWorkingBlocks(entry) {
   return entry.activeBlocks.map(block => ({ block, kind: 'active' }));
-}
-
-function teamFocusBlocks(entry) {
-  return [...teamFocusWorkingBlocks(entry),
-    ...entry.upcomingBlocks.map(block => ({ block, kind: 'upcoming' }))];
 }
 
 function toggleTeamFocusCard(personId) {
@@ -341,80 +203,6 @@ function toggleTeamFocusCard(personId) {
     }
     if (detail) detail.hidden = !open;
   });
-}
-
-// Woran die Person arbeitet und was als naechstes kommt. Ein Klick fuehrt in
-// die Planung.
-function renderTeamFocusBlockRow(block, kind) {
-  // Wartende Bloecke tauchen nur in der Team-Ansicht auf; dort zaehlt auch
-  // der Status der eigenen Tickets, nicht nur der des Auftrags.
-  const handover = kind === 'active'
-    ? (teamFocusBlockHandoverStatus(block) || (block.state === 'waiting' ? blockWaitingStatus(block) : ''))
-    : '';
-  const canOpenJira = !!jiraUrl(blockAuftragKey(block));
-  const label = blockDisplayLabel(block);
-  const ref = blockAuftragKey(block);
-  const stuck = kind === 'active' && isBlockStuck(block);
-  const elsewhere = blockJiraElsewhere(block);
-  const timing = stuck ? blockBlockedLabel(block)
-    : elsewhere ? `jira: ${elsewhere.label}`
-    : kind === 'upcoming' ? `ab ${formatDateShort(block.start)}`
-    : handover ? 'wartet'
-    : block.overrun ? `über seit ${formatDateShort(block.plannedEnd)}`
-    : `noch ${workdaysBetween(todayStr(), block.end)} wt`;
-  const state = stuck ? blockBlockedLabel(block)
-    : elsewhere ? blockJiraElsewhereTitle(block, elsewhere)
-    : handover ? `wartet auf ${handover}`
-    : block.overrun ? 'läuft über — laut Jira noch offen'
-    : '';
-  const title = [
-    `${label} · ${formatDate(block.start)} – ${formatDate(block.plannedEnd || block.end)}`,
-    state,
-    canOpenJira ? `Jira: ${ref} (Cmd/Strg-Klick öffnet)` : '',
-  ].filter(Boolean).join('\n');
-  return `
-    <button class="tf-block tf-block-${kind} ${handover ? 'tf-block-handover' : ''} ${block.overrun ? 'tf-block-overrun' : ''} ${stuck ? 'tf-block-blocked' : ''} ${elsewhere ? 'tf-block-elsewhere' : ''}" type="button" onclick="if((event.metaKey||event.ctrlKey)&&openBlockJira('${block.id}'))return;navigateToPlanungBlock('${block.id}')" title="${esc(title)}">
-      <span class="tf-block-mark"></span>
-      <span class="tf-block-body">
-        ${stuck ? blockStuckMark(block) : ''}${blockElsewhereMark(block, elsewhere)}<span class="tf-block-title">${esc(label)}</span>
-        ${ref ? `<span class="tf-block-ref">${esc(ref)}</span>` : ''}
-      </span>
-      <span class="tf-block-timing">${esc(timing)}</span>
-    </button>
-  `;
-}
-
-// Alle Bloecke der aufgeklappten Person. Bis zu zehn bleiben direkt sichtbar;
-// darueber scrollt nur die Liste. Laufende stehen vor kommenden.
-function renderTeamFocusBlocks(entry) {
-  const blocks = teamFocusBlocks(entry);
-  const empty = entry.absenceToday
-    ? `${esc(teamFocusAbsenceLabel(entry.absenceToday))} · nichts geplant`
-    : 'nichts geplant';
-  // Dass unter den ersten zehn noch etwas liegt, sieht man sonst erst beim
-  // Scrollen — der Hinweis steht deshalb unten am Schnitt.
-  const hidden = Math.max(0, blocks.length - TF_VISIBLE_BLOCKS);
-  return `
-    <div class="tf-blocks${hidden ? ' tf-blocks-more' : ''}">
-      <div class="tf-blocks-head">
-        <span>Geplante Arbeit${blocks.length ? ` <span class="tf-blocks-count">${blocks.length}</span>` : ''}</span>
-        <button class="tf-blocks-link" type="button" onclick="navigate('planung',{planungPerson:'${entry.person.id}'})">Planung von ${esc(entry.person.name)} öffnen →</button>
-      </div>
-      <div class="tf-blocks-scroll">
-        <div class="tf-blocks-list">
-          ${blocks.length
-            ? ['active', 'upcoming'].map(kind => {
-                const rows = blocks.filter(entry => entry.kind === kind);
-                const title = { active: 'Aktuell eingeplant', upcoming: 'Danach geplant' }[kind];
-                const description = { active: 'Der geplante Zeitraum umfasst heute', upcoming: 'Nach geplantem Startdatum' }[kind];
-                return rows.length ? `<section class="tf-plan-group tf-plan-group-${kind}"><div class="tf-context-heading"><strong>${title} <span class="tf-blocks-count">${rows.length}</span></strong><span>${description}</span></div><div class="tf-plan-group-rows">${rows.map(({block}) => renderTeamFocusBlockRow(block, kind)).join('')}</div></section>` : '';
-              }).join('')
-            : `<div class="tf-blocks-empty">${empty}</div>`}
-        </div>
-      </div>
-      ${hidden ? `<div class="tf-blocks-hint">+${hidden} ${hidden === 1 ? 'weiterer' : 'weitere'} ↓</div>` : ''}
-    </div>
-  `;
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -469,126 +257,6 @@ function renderTeamFocusNow(entry) {
     return `<span class="tf-now tf-now-next"><span class="tf-now-label">Als Nächstes</span><span class="tf-now-title">${esc(work.next[0].title)}</span></span>`;
   }
   return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Nichts in Arbeit</span></span>';
-}
-
-// ------------------------------------------------------------
-// Auftraege: nur was Aufmerksamkeit braucht
-// ------------------------------------------------------------
-// Bewusst keine Liste aller offenen Tickets — die steht in der Planung.
-// Hier landet nur, was laenger braucht als geplant (laut Jira offen, die
-// Schaetzung ist vorbei), gruppiert nach Auftrag mit den offenen Subtasks.
-// Wartende Tickets (QA, Review) fehlen absichtlich: die liegen bei einem
-// anderen Team und stehen schon in der Warteschlange.
-function jiraOverrunGroups() {
-  const today = todayStr();
-  const groups = new Map();
-  for (const block of (data.blocks || []).map(blockView)) {
-    if (!block.overrun || isAbsenceBlock(block)) continue;
-    const key = blockAuftragKey(block);
-    if (!key) continue;
-    const person = data.persons.find(p => p.id === block.personId) || null;
-    const days = workdaysBetween(toISO(addDays(parseISO(block.plannedEnd), 1)), today);
-    const subtasks = person ? (jiraPersonAuftragTickets(person, key) || []).filter(t => t.key !== key) : [];
-    if (!groups.has(key)) groups.set(key, { key, title: blockDisplayLabel(block), rows: [], maxDays: 0 });
-    const group = groups.get(key);
-    group.rows.push({ block, person, days, subtasks });
-    group.maxDays = Math.max(group.maxDays, days);
-  }
-  return [...groups.values()].sort((a, b) => b.maxDays - a.maxDays);
-}
-
-function jiraResolvedLastWeek() {
-  if (!jiraSyncData || !Array.isArray(jiraSyncData.resolved)) return [];
-  const cutoff = Date.now() - 7 * 86400000;
-  const byAccount = new Map(data.persons.filter(p => p.jiraAccountId).map(p => [p.jiraAccountId.trim(), p]));
-  return jiraSyncData.resolved
-    .filter(t => Date.parse(t.resolvedAt) >= cutoff)
-    .sort((a, b) => b.resolvedAt.localeCompare(a.resolvedAt))
-    .map(t => ({ ...t, person: byAccount.get(t.accountId) || null }));
-}
-
-function renderJiraOverrunItem(group) {
-  return `
-    <li class="review-due-item review-due-item-danger">
-      <button class="review-due-item-main" onclick="navigateToPlanungBlock('${group.rows[0].block.id}')" title="In der Planung zeigen">
-        <span class="review-due-item-date">
-          <span class="review-due-item-day">+${group.maxDays} wt</span>
-          <span class="review-due-item-age">über Plan</span>
-        </span>
-        <span class="review-due-item-body">
-          <span class="review-due-item-title"><span class="auftraege-key">${esc(group.key)}</span> ${esc(group.title)}</span>
-          ${group.rows.map(row => `
-            <span class="auftraege-person-row">
-              <span class="auftraege-person">@${esc(row.person ? row.person.name : '?')}</span>
-              <span class="auftraege-plan">geplant bis ${formatDateShort(row.block.plannedEnd)}</span>
-              ${isBlockStuck(row.block) ? `<span class="auftraege-blocked">${blockStuckMark(row.block)} ${esc(blockBlockedLabel(row.block))}</span>` : ''}
-            </span>
-            ${row.subtasks.length ? `<span class="auftraege-subtasks">${row.subtasks.map(t => `
-              <span class="auftraege-subtask"><span class="auftraege-key">${esc(t.key)}</span> ${esc(t.summary)}
-                <span class="badge ${isJiraHandoverStatus(t.status) ? 'badge-waiting' : 'badge-todo'}">${esc(String(t.status || '').toLocaleLowerCase('de-AT'))}</span></span>`).join('')}
-            </span>` : ''}
-          `).join('')}
-        </span>
-      </button>
-    </li>`;
-}
-
-function renderJiraResolvedItem(ticket) {
-  const href = jiraUrl(ticket.key);
-  return `
-    <li class="review-due-item auftraege-item-calm">
-      <button class="review-due-item-main" ${href ? `onclick="window.open('${esc(href)}', '_blank', 'noopener')" title="In Jira öffnen"` : ''}>
-        <span class="review-due-item-date">
-          <span class="review-due-item-day">${formatDateShort(ticket.resolvedAt)}</span>
-          <span class="review-due-item-age">${esc(formatWeekdayShort(ticket.resolvedAt))}</span>
-        </span>
-        <span class="review-due-item-body">
-          <span class="review-due-item-title"><span class="auftraege-key">${esc(ticket.key)}</span> ${esc(ticket.summary)}</span>
-          <span class="review-due-item-meta">
-            <span class="badge badge-done">erledigt</span>
-            ${ticket.person ? `<span>@${esc(ticket.person.name)}</span>` : ''}
-          </span>
-        </span>
-      </button>
-    </li>`;
-}
-
-function renderJiraAuftraegeCard() {
-  if (!jiraSyncData) return '';
-  const overrun = jiraOverrunGroups();
-  const resolved = jiraResolvedLastWeek();
-  return `
-    <div class="card auftraege-card">
-      <div class="card-header"><span class="card-title">Aufträge</span></div>
-      <div class="review-due-panel">
-        <div class="review-due-sections">
-          <div class="review-due-section review-due-section-danger">
-            <div class="review-due-section-head">
-              <div>
-                <div class="review-due-section-title">Läuft über</div>
-                <div class="review-due-section-hint">Laut Jira offen, Schätzung vorbei</div>
-              </div>
-              <span class="review-due-section-count">${overrun.length}</span>
-            </div>
-            ${overrun.length
-              ? `<ul class="review-due-item-list">${overrun.map(renderJiraOverrunItem).join('')}</ul>`
-              : '<div class="review-due-empty">Alles im Plan</div>'}
-          </div>
-          <div class="review-due-section review-due-section-success">
-            <div class="review-due-section-head">
-              <div>
-                <div class="review-due-section-title">Diese Woche erledigt</div>
-                <div class="review-due-section-hint">Letzte 7 Tage</div>
-              </div>
-              <span class="review-due-section-count">${resolved.length}</span>
-            </div>
-            ${resolved.length
-              ? `<ul class="review-due-item-list">${resolved.map(renderJiraResolvedItem).join('')}</ul>`
-              : '<div class="review-due-empty">Noch nichts abgeschlossen</div>'}
-          </div>
-        </div>
-      </div>
-    </div>`;
 }
 
 function renderReviews() {

@@ -24,13 +24,6 @@ function applyTheme(theme) {
   } catch {}
 }
 
-function toggleTheme() {
-  const current = document.body.getAttribute('data-theme');
-  const currentIndex = THEMES.indexOf(current);
-  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % THEMES.length;
-  applyTheme(THEMES[nextIndex]);
-}
-
 function setTheme(theme) {
   applyTheme(theme);
   closeThemeMenu();

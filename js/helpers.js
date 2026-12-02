@@ -207,14 +207,6 @@ function comparePersonsByName(a, b) {
   return (a?.name || '').localeCompare(b?.name || '', 'de-AT', { sensitivity: 'base' });
 }
 
-function formatMonthShort(d) {
-  if (!d) return '';
-  const dt = new Date(d);
-  const m = String(dt.getMonth() + 1).padStart(2, '0');
-  const y = String(dt.getFullYear()).slice(-2);
-  return `${m}/${y}`;
-}
-
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -230,12 +222,6 @@ function compareByDueDate(a, b) {
   if (a.date) return -1;
   if (b.date) return 1;
   return 0;
-}
-
-function compareUpcomingMeetingDate(a, b) {
-  if (a.date && b.date) return a.date.localeCompare(b.date);
-  if (!a.date && !b.date) return meetingTitleText(a).localeCompare(meetingTitleText(b), 'de-AT');
-  return a.date ? 1 : -1;
 }
 
 function personName(id) {
@@ -274,12 +260,6 @@ function itemTypeLabel(type) {
     waiting: 'warte auf...',
     done: 'done',
   })[type] || type;
-}
-
-function normalizeItemMonth(item) {
-  if (!item) return item;
-  if (item.date) item.month = item.date.slice(0, 7);
-  return item;
 }
 
 function compareItemsByDateDesc(a, b) {
@@ -485,18 +465,6 @@ function meetingParticipants(meeting) {
     .sort(comparePersonsByName);
 }
 
-function renderParticipantStack(meeting, limit = 4) {
-  const participants = meetingParticipants(meeting);
-  if (!participants.length) return '';
-  const visible = participants.slice(0, limit).map(person => `
-    <button class="participant-stack-avatar" onclick="event.stopPropagation();openPersonById('${person.id}')" title="${esc(person.name)}">
-      ${personAvatar(person, 'sm')}
-    </button>
-  `).join('');
-  const extra = participants.length > limit ? `<span class="participant-stack-more">+${participants.length - limit}</span>` : '';
-  return `<div class="participant-stack">${visible}${extra}</div>`;
-}
-
 function personRoute(id) {
   const p = data.persons.find(person => person.id === id);
   if (!p) return null;
@@ -507,15 +475,6 @@ function openPersonById(id) {
   const route = personRoute(id);
   if (!route) return;
   navigate(route, { personId: id });
-}
-
-function openPersonTodos(personId) {
-  const person = personById(personId);
-  navigate('overview', {
-    overviewScope: 'open',
-    overviewLayout: 'list',
-    overviewQuery: person?.name || personName(personId),
-  });
 }
 
 function meetingTitleText(meeting) {
@@ -587,34 +546,6 @@ function oneOnOneCarryover(meeting) {
 // Concerns/Wins zaehlen nur im Sudo Mode mit — sonst verraet schon die Zahl was.
 function carryoverCount(carryover) {
   return carryover.openFollowUps.length + carryover.openTodos.length + (isSudoMode() ? carryover.recentSignals.length : 0);
-}
-
-function personActivitySummary(personId) {
-  const month = currentMonth();
-  const itemDates = data.items
-    .filter(item => item.personId === personId && item.date)
-    .map(item => item.date);
-  const meetingDates = data.meetings
-    .filter(meeting => meetingParticipantIds(meeting).includes(personId) && meeting.date)
-    .map(meeting => meeting.date);
-  const latestDate = itemDates.concat(meetingDates).sort((a, b) => b.localeCompare(a))[0] || '';
-  const monthItems = data.items.filter(item => item.personId === personId && item.month === month);
-  const monthMeetings = data.meetings.filter(meeting =>
-    meetingParticipantIds(meeting).includes(personId) &&
-    meeting.date &&
-    meeting.date.slice(0, 7) === month
-  );
-  const monthSignals = monthItems.filter(isGrowthEntry);
-  const parts = [
-    monthItems.length ? `${monthItems.length} Items` : '',
-    monthMeetings.length ? `${monthMeetings.length} Termine` : '',
-    monthSignals.length ? `${monthSignals.length} Signale` : '',
-  ].filter(Boolean);
-  return {
-    latestDate,
-    label: latestDate ? formatDateShort(latestDate) : 'keine Aktivität',
-    note: parts.length ? parts.join(' · ') : 'aktueller Monat leer',
-  };
 }
 
 // --- Jira sync snapshot helpers ---
@@ -775,33 +706,6 @@ function jiraPlannedRefKeys() {
     for (const t of list || []) if (t.parentKey && jiraIsSubtask(t)) keys.push(t.parentKey);
   }
   return keys.filter((key, i, all) => key && all.indexOf(key) === i);
-}
-
-// Jira gegen Planung: Auftraege, an denen jemand offene Arbeit hat, fuer die
-// es aber keinen Block gibt. Mehr gibt es nicht abzugleichen — Titel, Status
-// und Erledigt werden aus dem Snapshot abgeleitet statt kopiert.
-function jiraUnplannedAuftraege(person) {
-  const tickets = jiraTicketsForPerson(person);
-  if (tickets === null) return null;
-  const planned = new Set((data.blocks || [])
-    .filter(b => b.personId === person.id && b.typ !== 'abwesenheit' && !b.done && b.jiraRef)
-    .map(b => jiraAuftragKey(b.jiraRef)));
-  const byKey = new Map();
-  for (const t of tickets) {
-    // Was nur noch in Review/QA liegt, braucht keinen Platz im Kalender.
-    if (t.statusCategory === 'done' || isJiraHandoverStatus(t.status)) continue;
-    const key = jiraAuftragKey(t.key);
-    if (planned.has(key)) continue;
-    if (!byKey.has(key)) byKey.set(key, { key, summary: jiraSummaryForKey(key) || t.summary || key, tickets: [] });
-    byKey.get(key).tickets.push(t);
-  }
-  return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key, 'de', { numeric: true }));
-}
-
-function jiraDriftForPerson(person) {
-  const unplanned = jiraUnplannedAuftraege(person);
-  if (unplanned === null) return null;
-  return { unplanned, hasDrift: unplanned.length > 0 };
 }
 
 function jiraSyncAgeLabel() {

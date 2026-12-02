@@ -1,15 +1,4 @@
 // ============================================================
-// JIRA TICKETS (Snapshot jira-tickets.json)
-// ============================================================
-// Der Stempel ist zugleich der Sync-Button: Klick oeffnet das Import-Menue.
-// Der Browser kann die Tickets unter file:// nicht selbst holen (CORS), also
-// oeffnet man die Jira-Abfrage in einem Tab und fuegt die Antwort hier ein.
-function jiraSyncStamp() {
-  const age = jiraSyncAgeLabel();
-  return `<button class="jira-sync-stamp" type="button" onclick="event.stopPropagation(); openJiraImport()" title="Jira-Abfrage öffnen und Antwort einspielen">stand: ${age || 'unbekannt'} &#8635;</button>`;
-}
-
-// ============================================================
 // JIRA IMPORT (Copy-Paste aus dem angemeldeten Browser)
 // ============================================================
 function openJiraImport() {
@@ -182,71 +171,6 @@ async function submitJiraImport() {
   } catch (error) {
     toast(error.message || 'Einspielen fehlgeschlagen');
   }
-}
-
-function renderPersonJiraBlock(person) {
-  if (!jiraSyncData) {
-    return `
-      <div class="team-section-block">
-        <div class="card-header">
-          <span class="card-title">jira tickets</span>
-          <button class="jira-sync-stamp" type="button" onclick="event.stopPropagation(); openJiraImport()">einspielen &#8635;</button>
-        </div>
-        <div class="team-empty-copy">Noch keine Tickets eingespielt.</div>
-      </div>
-    `;
-  }
-  const tickets = jiraTicketsForPerson(person);
-  if (tickets === null) {
-    return `
-      <div class="team-section-block">
-        <div class="card-header">
-          <span class="card-title">jira tickets</span>
-          ${jiraSyncStamp()}
-        </div>
-        <div class="team-empty-copy">Keine Jira Account-ID hinterlegt &mdash; im Profil unter &bdquo;Bearbeiten&ldquo; ergänzen.</div>
-      </div>
-    `;
-  }
-  return `
-    <div class="team-section-block">
-      <div class="card-header">
-        <span class="card-title">jira tickets (${tickets.length})</span>
-        ${jiraSyncStamp()}
-      </div>
-      ${tickets.length ? `
-        <div class="jira-ticket-list">
-          ${tickets.map(t => {
-            const url = jiraUrl(t.key);
-            const keyEl = url
-              ? `<a class="jira-ticket-key" href="${esc(url)}" target="_blank" rel="noopener">${esc(t.key)}</a>`
-              : `<span class="jira-ticket-key">${esc(t.key)}</span>`;
-            return `
-              <div class="jira-ticket-row">
-                ${keyEl}
-                <span class="jira-ticket-summary" title="${esc(t.summary || '')}">${esc(t.summary || '')}</span>
-                <span class="jira-status-chip jira-status-${esc(t.statusCategory || 'new')}">${esc((t.status || '').toLowerCase())}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      ` : '<div class="team-empty-copy">Keine offenen Tickets assigned</div>'}
-    </div>
-  `;
-}
-
-// Woran die Person laut Planung gerade sitzt: alle Bloecke, deren Spanne
-// heute umfasst — auch die, die auf QA/Review warten, denn "offen" heisst
-// hier "noch nicht erledigt", nicht "bindet die Person". Darunter die
-// naechsten kommenden, damit man sieht, was danach anliegt.
-const TEAM_UPCOMING_BLOCKS = 3;
-
-function personOpenPlanBlocks(personId, date = todayStr()) {
-  return (data.blocks || [])
-    .filter(b => b.personId === personId && !isAbsenceBlock(b) && !isBlockParked(b))
-    .map(blockView)
-    .filter(b => b.state !== 'done' && b.start <= date && b.end >= date)
-    .sort((a, b) => a.end.localeCompare(b.end));
 }
 
 function renderPersonPlanBlocks(person) {
@@ -462,11 +386,6 @@ function renderPersonSupportYears(person) {
       <div class="support-years">${rows.join('')}</div>
     </div>`;
 }
-
-// ============================================================
-// PERSON DETAIL
-// ============================================================
-function renderPersonDetail() { return renderTeam(); }
 
 // ============================================================
 // KONTAKTE VIEW

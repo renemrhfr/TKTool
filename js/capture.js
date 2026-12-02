@@ -1440,40 +1440,6 @@ function exportMeeting(id) {
   downloadFile(`${slug}.md`, md);
 }
 
-function exportWins() {
-  const wins = data.items.filter(isPersonalWin).sort(compareItemsByDateDesc);
-  const highlights = data.items.filter(i => i.type === 'highlight').sort(compareItemsByDateDesc);
-  const concerns = data.items.filter(i => i.type === 'concern').sort(compareItemsByDateDesc);
-
-  let md = `# Impact Summary\n\n`;
-
-  if (wins.length) {
-    md += `## My Wins (${wins.length})\n`;
-    wins.forEach(i => {
-      const person = i.personId ? ` (@${personName(i.personId)})` : '';
-      md += `- ${formatDate(i.date)}: ${i.text}${person}\n`;
-    });
-    md += '\n';
-  }
-
-  if (highlights.length) {
-    md += `## Team Highlights (${highlights.length})\n`;
-    highlights.forEach(i => {
-      md += `- ${formatDate(i.date)}: ${personName(i.personId)} · ${i.text}\n`;
-    });
-    md += '\n';
-  }
-
-  if (concerns.length) {
-    md += `## Team Concerns (${concerns.length})\n`;
-    concerns.forEach(i => {
-      md += `- ${formatDate(i.date)}: ${personName(i.personId)} · ${i.text}\n`;
-    });
-  }
-
-  downloadFile('impact-summary.md', md);
-}
-
 // ============================================================
 // BACKUP / IMPORT
 // ============================================================

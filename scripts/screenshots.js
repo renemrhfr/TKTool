@@ -38,7 +38,6 @@ const shots = [
 const THEME_GRID = ['daylight', 'dark', 'rose-pine-dawn', 'nord', 'matrix', 'kodama', 'arrakis', 'spaceship', 'starfox'];
 
 const prepares = {
-  fourWeeks: () => setPlanungWeeks(4),
   openOneOnOne: () => {
     const m = data.meetings.find(x => x.type === 'oneOnOne' && x.personId === 'p_david' && x.date === todayStr());
     navigate('meetings:detail', { meetingId: m.id });

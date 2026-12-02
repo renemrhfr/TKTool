@@ -463,33 +463,6 @@ function setMeetingTypeFilter(value) {
   render();
 }
 
-// ============================================================
-// MEETING DETAIL
-// ============================================================
-function renderMeetingDetail() {
-  const m = data.meetings.find(m => m.id === viewState.meetingId);
-  if (!m) return '<div>Meeting nicht gefunden</div>';
-  return `
-    <button class="back-btn" onclick="navigate('meetings')">&#8592; Zurück</button>
-
-    <div class="section-header">
-      <span class="section-title">${meetingDisplayTitle(m)}</span>
-      <div style="display:flex;gap:8px">
-        ${m.personId ? `<button class="btn btn-secondary btn-sm" onclick="openPersonById('${m.personId}')">@${esc(personName(m.personId))}</button>` : ''}
-        ${m.type === 'oneOnOne' && m.personId ? renderMeetingMemberLinks(m.personId) : ''}
-        ${m.type !== 'oneOnOne' ? renderMeetingFormatPicker(`setMeetingFormat('${m.id}','%')`, meetingFormat(m)) : ''}
-        ${m.type !== 'oneOnOne' ? `<button class="btn btn-secondary btn-sm" onclick="openMeetingTitleForm('${m.id}')">Titel bearbeiten</button>` : ''}
-        <button class="btn btn-primary btn-sm" onclick="openMeetingFollowUp('${m.id}')">+ Follow-up</button>
-        <span style="color:var(--text-muted);font-size:14px;line-height:32px">${m.date ? formatDate(m.date) : 'ohne Datum'}</span>
-        ${m.type === 'oneOnOne' && !m.date ? `<button class="btn btn-secondary btn-sm" onclick="openScheduleMeetingDate('${m.id}')">Einplanen</button>` : ''}
-        <button class="btn btn-secondary btn-sm" onclick="exportMeeting('${m.id}')">Export .md</button>
-        <button class="btn btn-secondary btn-sm" onclick="deleteMeeting('${m.id}')">Löschen</button>
-      </div>
-    </div>
-    ${renderMeetingDetailBody(m)}
-  `;
-}
-
 // Im 1:1 will man oft kurz nachsehen, woran die Person gerade sitzt —
 // dieselben Jira-/GitLab-Shortlinks wie in der Team-Ansicht.
 function renderMeetingMemberLinks(personId) {
@@ -1392,18 +1365,4 @@ function personAbsenceOnDate(personId, date) {
     block.start <= date &&
     block.end >= date
   ) || null;
-}
-
-// Sortierung der Karten. Bewusst nur aus dem, was die Karte selbst zeigt —
-// eine unsichtbare Rangfolge waere nicht nachvollziehbar. Freie Werktage und
-// Todo-Zahlen fehlen: die stehen in Planung und Todos.
-// "Nichts geplant" greift erst, wenn wirklich nichts da ist: wer Montag
-// anfaengt, hat einen kommenden Block und stand sonst trotzdem ganz oben,
-// waehrend die Karte darunter brav "ab 03.08." anzeigte.
-function teamFocusScore(entry) {
-  const nothingPlanned = !entry.activeBlocks.length
-    && !entry.upcomingBlocks.length;
-  return (nothingPlanned && !entry.absenceToday ? 30 : 0)
-    + (entry.oneOnOneMissing ? 24 : 0)
-    + (entry.drift ? entry.drift.unplanned.length * 6 : 0);
 }
