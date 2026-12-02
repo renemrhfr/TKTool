@@ -140,13 +140,16 @@ as a badge that turns yellow five workdays before the freeze and red when
 the freeze has passed and the work is still open. People can be flagged for
 support duty per month (`supportMonate`), shown as a SUP badge.
 
-Below the timeline a **Besetzung** row has one cell per workday with a
-coloured dot for everyone who is away; the cell turns yellow from 30 % of the
-team away and red from half. One click folds out a row per person with
-absences and support months on the same axis, like the old planner, so
-"who is here all of December" is answered at a glance. Each person has a
-configurable colour (person form), used for the avatar, the dots and the
-absence bars; without a choice it is derived from the id.
+Below the timeline an **Abwesend** row shows every absence in the window as
+a bar with name and reason ("Lena · Urlaub") in the person's colour;
+overlapping absences stack. Days where 30 % of the team is away get a yellow
+background, from half a red one. One click folds it out into a row per
+person with absences and support months on the same axis, like the old
+planner, so "who is here all of December" is answered at a glance. Each
+person has a configurable colour (person form), also used for the avatar;
+without a choice it is derived from the id. The marker summary groups by
+Fix Version ("26.4 Freeze in 7 Werktagen · Release in 10 · 3 Aufträge
+offen"), since freeze and release of one version concern the same tickets.
 
 **Merge requests** hang on the Auftrag card as a small chip (approved, without
 approval, draft, red pipeline; yellow once it waits `GITLAB_STALE_DAYS`

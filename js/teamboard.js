@@ -370,15 +370,9 @@ function renderMarkerStrip() {
   }).join('');
   const todayLine = days.includes(today) ? `<i class="tbs-today" style="left:${pos(today)}%"><span>heute</span></i>` : '';
 
-  const upcoming = (data.markers || []).filter(m => m.date >= today && markerKind(m))
-    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
-  const open = versionOpenCounts();
-  const summary = upcoming.map(m => {
-    const wd = workdaysBetween(today, m.date) - 1;
-    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : wd < 15 ? `in ${wd} Werktagen` : `in ${Math.round(wd / 5)} Wochen`;
-    const n = m.version && open.get(m.version);
-    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${when}${n ? ` · ${n} offen` : ''}</span>`;
-  }).join('');
+  const summary = upcomingVersionGroups(2).map(g => `<span><b>${esc(g.version || markerTitle(g.markers[0]))}</b> ${
+    g.markers.map(m => `<span style="color:${esc(markerColor(m))}">${markerKind(m) === 'freeze' ? 'Freeze' : 'Release'}</span> ${markerWhen(m.date)}`).join(' · ')
+  }${g.open ? ` · ${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`).join('');
 
   return `
     <div class="tbs">
@@ -445,33 +439,74 @@ function renderStaffingRows(days, team) {
   const n = days.length;
   const left = i => (i / n) * 100;
   const width = (a, b) => ((b - a + 1) / n) * 100;
-  const cells = days.map((iso, i) => {
+  // Hintergrund: Tage, an denen viele fehlen, leicht gelb/rot.
+  const tints = days.map((iso, i) => {
     const away = team.filter(p => personAbsenceOnDate(p.id, iso));
-    const here = team.length - away.length;
     const tone = staffingTone(away.length, team.length);
-    const tip = `${formatWeekdayShort(iso)} ${formatDate(iso)}: ${here} von ${team.length} da${away.length ? ` · weg: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : ''}`;
-    const dots = away.map(p => `<i style="background:${personAccentColor(p)}"></i>`).join('');
-    return `<span class="tbs-cell ${tone} ${iso === today ? 'is-today' : ''} ${i % 5 === 0 ? 'is-week' : ''}" style="left:${left(i)}%;width:${width(i, i)}%" title="${esc(tip)}">${dots}</span>`;
+    if (!tone && iso !== today) return '';
+    const tip = `${formatWeekdayShort(iso)} ${formatDate(iso)}: ${team.length - away.length} von ${team.length} da${away.length ? ` · weg: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : ''}`;
+    return `<span class="tbs-tint ${tone} ${iso === today ? 'is-today' : ''}" style="left:${left(i)}%;width:${width(i, i)}%" title="${esc(tip)}"></span>`;
   }).join('');
+  const absBar = (person, a, withName) => {
+    const b = a.block;
+    const label = b.label || 'Abwesend';
+    const text = withName ? `${person.name.split(' ')[0]} · ${label}` : label;
+    return `<button type="button" class="tbs-abs" style="--pc:${personAccentColor(person)};left:${left(a.start)}%;width:${width(a.start, a.end)}%;top:${a.lane * 19 + 2}px" onclick="openBlockForm('${b.id}')" title="${esc(`${person.name}: ${label} ${formatDate(b.start)} – ${formatDate(b.end)}`)}"><span>${esc(text)}</span></button>`;
+  };
   const open = !!viewState.tbStaffOpen;
-  const rows = open ? team.slice().sort(comparePersonsByName).map(person => {
+  const people = team.slice().sort(comparePersonsByName);
+  let summaryRow;
+  if (open) {
+    summaryRow = '<span class="tbs-none">pro Person · Klick auf den Namen trägt eine Abwesenheit ein</span>';
+  } else {
+    // Zugeklappt: alle Abwesenheiten als Balken mit Namen, Ueberlappungen
+    // rutschen in die naechste Zeile.
+    const spans = people.flatMap(p => personAbsenceSpans(p, days).map(a => ({ ...a, person: p })))
+      .sort((x, y) => x.start - y.start || y.end - x.end);
+    const laneEnds = [];
+    for (const sp of spans) {
+      let lane = laneEnds.findIndex(end => end < sp.start);
+      if (lane < 0) { lane = laneEnds.length; laneEnds.push(sp.end); } else laneEnds[lane] = sp.end;
+      sp.lane = lane;
+    }
+    const height = Math.max(1, laneEnds.length) * 19 + 3;
+    summaryRow = `<div class="tbs-lane tbs-lane-row" style="height:${height}px">${tints}${spans.map(sp => absBar(sp.person, sp, true)).join('')
+      || '<span class="tbs-none">niemand abwesend</span>'}</div>`;
+  }
+  const rows = open ? people.map(person => {
     const sup = personSupportSpans(person, days).map(s =>
       `<span class="tbs-sup" style="left:${left(s.start)}%;width:${width(s.start, s.end)}%" title="${esc(`${person.name}: Support ${formatMonth(s.month)}`)}">Support</span>`).join('');
-    const abs = personAbsenceSpans(person, days).map(a => {
-      const b = a.block;
-      const label = b.label || 'Abwesend';
-      return `<button type="button" class="tbs-abs" style="--pc:${personAccentColor(person)};left:${left(a.start)}%;width:${width(a.start, a.end)}%" onclick="openBlockForm('${b.id}')" title="${esc(`${person.name}: ${label} ${formatDate(b.start)} – ${formatDate(b.end)}`)}"><span>${esc(label)}</span></button>`;
-    }).join('');
+    const abs = personAbsenceSpans(person, days).map(a => absBar(person, { ...a, lane: 0 }, false)).join('');
     return `<div class="tbs-row"><button type="button" class="tbs-label tbs-person" onclick="openAbsenceForm('${person.id}')" title="Abwesenheit für ${esc(person.name)} eintragen"><i class="tbs-pdot" style="background:${personAccentColor(person)}"></i>${esc(person.name.split(' ')[0])}</button><div class="tbs-lane tbs-lane-row">${sup}${abs}</div></div>`;
   }).join('') : '';
   return `
     <div class="tbs-staff ${open ? 'is-open' : ''}">
-      <div class="tbs-row">
-        <button type="button" class="tbs-label tbs-toggle" onclick="toggleTeamboardStaffing()" title="${open ? 'Personen zuklappen' : 'Abwesenheiten pro Person zeigen'}">${open ? '&#9662;' : '&#9656;'} Besetzung</button>
-        <div class="tbs-lane tbs-lane-row">${cells}</div>
+      <div class="tbs-row tbs-row-top">
+        <button type="button" class="tbs-label tbs-toggle" onclick="toggleTeamboardStaffing()" title="${open ? 'Zuklappen' : 'Pro Person aufklappen, mit Support-Monaten'}">${open ? '&#9662;' : '&#9656;'} Abwesend</button>
+        ${summaryRow}
       </div>
       ${rows}
     </div>`;
+}
+
+// Kommende Marker nach Fix Version gruppiert: Freeze und Release derselben
+// Version betreffen dieselben offenen Auftraege, die Zahl steht nur einmal.
+function upcomingVersionGroups(limit = 2) {
+  const today = todayStr();
+  const open = versionOpenCounts();
+  const groups = [];
+  for (const m of (data.markers || []).filter(m => m.date >= today && markerKind(m)).sort((a, b) => a.date.localeCompare(b.date))) {
+    const g = m.version && groups.find(x => x.version === m.version);
+    if (g) g.markers.push(m);
+    else groups.push({ version: m.version || '', markers: [m], open: (m.version && open.get(m.version)) || 0 });
+  }
+  return groups.slice(0, limit);
+}
+
+function markerWhen(date) {
+  const today = todayStr();
+  const wd = workdaysBetween(today, date) - 1;
+  return date === today ? 'heute' : wd <= 0 ? 'morgen' : wd < 15 ? `in ${wd} Werktagen` : `in ${Math.round(wd / 5)} Wochen`;
 }
 
 function versionOpenCounts() {
@@ -732,15 +767,9 @@ function renderPersonMrCard(mr) {
 
 // Eine Zeile mit den naechsten Freeze-/Release-Terminen, fuer den Standup.
 function renderUpcomingReleaseLine() {
-  const today = todayStr();
-  const upcoming = (data.markers || []).filter(m => m.date >= today && markerKind(m))
-    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
-  if (!upcoming.length) return '';
-  const open = versionOpenCounts();
-  return `<div class="release-line">${upcoming.map(m => {
-    const wd = workdaysBetween(today, m.date) - 1;
-    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : `in ${wd} Werktagen`;
-    const n = m.version && open.get(m.version);
-    return `<span class="release-line-item"><span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(markerTitle(m))}</span>${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${when}${n ? ` · ${n} ${n === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`;
-  }).join('')}</div>`;
+  const groups = upcomingVersionGroups(2);
+  if (!groups.length) return '';
+  return `<div class="release-line">${groups.map(g => `<span class="release-line-item">${g.markers.map(m =>
+    `<span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(markerTitle(m))}</span>${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${markerWhen(m.date)}`).join(' ')
+  }${g.open ? ` · ${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`).join('')}</div>`;
 }
