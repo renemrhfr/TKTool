@@ -9613,7 +9613,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.97';
+const APP_VERSION = '1.0.98';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -12007,26 +12007,6 @@ const PAGE_TITLES = {
   abschluss: 'Tagesabschluss',
 };
 
-// Die Uebersicht bekommt Datum und die Zahlen, nach denen man morgens
-// zuerst fragt: was brennt, was ist heute, wer wartet auf ein 1:1.
-function renderPageHeadStats() {
-  const today = todayStr();
-  const needs = needsYouEntries().filter(e => !(e.todoText && needsYouOpenTodo(e.sourceRef))).length;
-  const dueNow = data.items.filter(item => item.type === 'todo' && item.status === 'todo' && item.date && item.date <= today).length;
-  const weekEnd = toISO(addDays(parseISO(today), 6));
-  const meetingsToday = data.meetings.filter(meeting => meeting.date === today).length;
-  const oneOnOnes = data.meetings.filter(meeting => meeting.type === 'oneOnOne' && meeting.date >= today && meeting.date <= weekEnd).length;
-  const stat = (value, label, tone = '') => `<span class="page-stat${tone ? ' page-stat-' + tone : ''}"><strong>${value}</strong>${label}</span>`;
-  return `
-    <div class="page-head-stats">
-      ${stat(needs, needs === 1 ? 'braucht dich' : 'brauchen dich', needs ? 'danger' : '')}
-      ${stat(dueNow, 'heute dran', dueNow ? 'warning' : '')}
-      ${stat(meetingsToday, meetingsToday === 1 ? 'Meeting heute' : 'Meetings heute')}
-      ${stat(oneOnOnes, oneOnOnes === 1 ? '1:1 diese Woche' : '1:1s diese Woche')}
-    </div>
-  `;
-}
-
 // Anlegen gehoert pro Seite an dieselbe Stelle: rechts oben im Seitenkopf.
 function renderPageHeadActions(view) {
   const btn = (label, onclick, primary = false, title = '') =>
@@ -12063,8 +12043,10 @@ function renderPageHead(view) {
   const eyebrow = isDashboard || view === 'abschluss'
     ? new Date().toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })
     : week ? `KW ${isoWeekNumber(week.start)} · ${formatDateShort(week.start)}–${formatDateShort(week.end)}` : '';
+  // Die Uebersicht hat bewusst keine Zahlen-Pillen rechts oben: nicht
+  // anklickbar, und dasselbe steht direkt darunter in "Braucht dich".
   const side = isDashboard
-    ? renderPageHeadStats()
+    ? ''
     : week
       ? `<div class="page-head-side">${renderWeeklyReviewStats()}<div class="page-head-actions">${renderPageHeadActions(view)}</div></div>`
       : view === 'abschluss'
