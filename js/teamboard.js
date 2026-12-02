@@ -297,11 +297,11 @@ function renderWorkCard(item, options = {}) {
   const href = jiraUrl(item.key);
   const old = item.state === 'active' && item.days >= TB_AGE_WARN_DAYS;
   const age = item.blockedSince
-    ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}${item.since ? ` · ${item.days} Tage in Arbeit` : ''}`
+    ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}`
     : item.state === 'waiting' ? `wartet · ${item.waitingStatus}`
     : workAgeLabel(item);
   const mrs = workItemMrs(item);
-  const open = item.subtasks.length ? `<span class="tb-open">${item.subtasks.length} offen</span>` : '';
+  const open = item.subtasks.length ? `${item.subtasks.length} offen` : '';
   const tag = href ? 'a' : 'div';
   const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
   const cls = [
@@ -312,11 +312,9 @@ function renderWorkCard(item, options = {}) {
   ].filter(Boolean).join(' ');
   return `
     <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
-      <span class="tb-card-key">${esc(item.key)} ${open}</span>
+      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${mrs.map(mr => renderMrChip(mr, { mini: true })).join('')}${renderVersionBadges(item)}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
-      ${item.fixVersions.length ? `<span class="tb-card-versions">${renderVersionBadges(item)}</span>` : ''}
-      ${mrs.length ? `<span class="tb-card-mrs">${mrs.map(renderMrChip).join('')}</span>` : ''}
-      ${age ? `<span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc(age)}</span>` : ''}
+      <span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc([age, open].filter(Boolean).join(' · '))}</span>
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
 }
@@ -574,7 +572,7 @@ function renderLooseMrs(person, work) {
   if (!loose.length) return '';
   return `
     <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
-    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr)}</div>`).join('')}`;
+    ${loose.map(mr => `<div class="tb-loose-mr">${renderMrChip(mr, { mini: true })}<span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span></div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -582,7 +580,7 @@ function renderTeamboard() {
   const waiting = jiraWaitingTickets();
   return `
     <div class="tb-toolbar">
-      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira</span>
+      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira · ${MR_ICON} Merge Request: ✓ approved, <b class="tb-legend-warn">!</b> wartet auf Review</span>
       ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
@@ -734,16 +732,20 @@ function workItemMrs(item) {
   return gitlabOpenVisible().filter(mr => [...gitlabMrKeys(mr)].some(k => keys.has(k)));
 }
 
-function renderMrChip(mr) {
+const MR_ICON = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="4" cy="3.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="12.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.3v5.4M12 10.7V7a2.5 2.5 0 0 0-2.5-2.5H7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+function renderMrChip(mr, options = {}) {
   const approvals = gitlabApprovalCount(mr);
   const stale = !mr.draft && !approvals && Date.parse(mr.createdAt) <= Date.now() - GITLAB_STALE_DAYS * 86400000;
   const tone = mr.draft ? 'is-draft' : approvals ? 'is-ok' : stale ? 'is-warn' : '';
   const state = mr.draft ? 'Draft' : approvals ? `${approvals} approval${approvals === 1 ? '' : 's'}` : 'ohne approval';
   const pipe = mr.pipeline === 'failed' ? ' · Pipeline rot' : '';
   const url = esc(mr.url).replace(/"/g, '&quot;');
-  return `<span class="tb-mr ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
+  return `<span class="tb-mr ${options.mini ? 'tb-mr-mini' : ''} ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
     onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
-    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}</span>`;
+    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">${options.mini
+      ? `${MR_ICON}${mr.draft ? '' : approvals ? '✓' : stale ? '!' : ''}${pipe ? '<b>✕</b>' : ''}`
+      : `MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}`}</span>`;
 }
 
 // MRs einer Person, die zu keinem ihrer Auftraege passen.

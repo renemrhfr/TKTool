@@ -7938,6 +7938,8 @@ body[data-theme] .dashboard-sync:hover {
 }
 .tb-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .tb-toolbar-note { color: var(--text-muted); font-size: 13px; }
+.tb-toolbar-note svg { vertical-align: -1px; }
+.tb-legend-warn { color: var(--warning); }
 .tb-toolbar .filter-btn { margin-left: auto; }
 
 .tbs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 8px 14px 6px; margin-bottom: 16px; }
@@ -7996,7 +7998,7 @@ body[data-theme] .dashboard-sync:hover {
 .tb-mr.is-warn { color: var(--warning, #b45309); border-color: color-mix(in srgb, var(--warning, #f59e0b) 55%, var(--border)); background: color-mix(in srgb, var(--warning, #f59e0b) 10%, var(--surface)); }
 .tb-mr.is-draft { font-style: italic; }
 .tb-mr.is-failed b { color: var(--danger); }
-.tb-loose-mr { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 12px; padding: 5px 8px; margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; }
+.tb-loose-mr { display: flex; gap: 2px; align-items: flex-start; font-size: 12px; padding: 5px 8px; margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; }
 .tb-loose-mr .tb-mr { white-space: normal; }
 .tb-loose-title { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tb-gl-map { margin-left: auto; border: 1px dashed var(--border); background: var(--surface); color: var(--text-secondary); border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
@@ -8023,13 +8025,21 @@ a.tb-card:hover { background: var(--surface-hover); }
 .tb-card-blocked { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
 .tb-card-old { border-left-color: var(--warning); }
 .tb-card-muted { border-left-color: var(--border); color: var(--text-secondary); }
-.tb-card-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
+.tb-card-top { display: flex; align-items: baseline; gap: 6px; }
+.tb-card-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-muted); margin-right: auto; }
+.tb-card-foot { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+.tb-card-foot .tb-card-age { margin-right: auto; min-width: 0; }
+.tb-mr-mini { gap: 2px; padding: 0 3px; font-weight: 800; border-color: transparent; background: none; font-size: 11px; }
+.tb-mr-mini svg { flex: none; }
+.tb-mr-mini.is-draft { opacity: .6; }
+.tb-mr-mini.is-ok, .tb-mr-mini.is-warn { background: none; border-color: transparent; }
+.tb-mr-mini:hover { border-color: var(--border); }
 .tb-open { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; background: var(--surface-hover); color: var(--text-secondary); border-radius: 6px; padding: 0 5px; }
 .tb-card-title { font-weight: 500; line-height: 1.35; }
 .tb-card-versions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
-.tb-version { font-size: 10.5px; font-weight: 700; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 6px; padding: 0 6px; }
-.tb-version-warn { border-color: var(--warning); color: var(--warning); background: var(--warning-light); }
-.tb-version-danger { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+.tb-version { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.tb-version-warn { color: var(--warning); font-weight: 700; }
+.tb-version-danger { color: var(--danger); font-weight: 700; }
 .tb-card-age { font-size: 11.5px; color: var(--text-muted); }
 .tb-card-age.is-warn { color: var(--warning); }
 .tb-card-age.is-danger { color: var(--danger); }
@@ -9614,7 +9624,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.99';
+const APP_VERSION = '1.0.100';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -20763,11 +20773,11 @@ function renderWorkCard(item, options = {}) {
   const href = jiraUrl(item.key);
   const old = item.state === 'active' && item.days >= TB_AGE_WARN_DAYS;
   const age = item.blockedSince
-    ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}${item.since ? ` · ${item.days} Tage in Arbeit` : ''}`
+    ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}`
     : item.state === 'waiting' ? `wartet · ${item.waitingStatus}`
     : workAgeLabel(item);
   const mrs = workItemMrs(item);
-  const open = item.subtasks.length ? `<span class="tb-open">${item.subtasks.length} offen</span>` : '';
+  const open = item.subtasks.length ? `${item.subtasks.length} offen` : '';
   const tag = href ? 'a' : 'div';
   const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
   const cls = [
@@ -20778,11 +20788,9 @@ function renderWorkCard(item, options = {}) {
   ].filter(Boolean).join(' ');
   return `
     <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
-      <span class="tb-card-key">${esc(item.key)} ${open}</span>
+      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${mrs.map(mr => renderMrChip(mr, { mini: true })).join('')}${renderVersionBadges(item)}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
-      ${item.fixVersions.length ? `<span class="tb-card-versions">${renderVersionBadges(item)}</span>` : ''}
-      ${mrs.length ? `<span class="tb-card-mrs">${mrs.map(renderMrChip).join('')}</span>` : ''}
-      ${age ? `<span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc(age)}</span>` : ''}
+      <span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc([age, open].filter(Boolean).join(' · '))}</span>
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
 }
@@ -21040,7 +21048,7 @@ function renderLooseMrs(person, work) {
   if (!loose.length) return '';
   return `
     <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
-    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr)}</div>`).join('')}`;
+    ${loose.map(mr => `<div class="tb-loose-mr">${renderMrChip(mr, { mini: true })}<span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span></div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -21048,7 +21056,7 @@ function renderTeamboard() {
   const waiting = jiraWaitingTickets();
   return `
     <div class="tb-toolbar">
-      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira</span>
+      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira · ${MR_ICON} Merge Request: ✓ approved, <b class="tb-legend-warn">!</b> wartet auf Review</span>
       ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
@@ -21200,16 +21208,20 @@ function workItemMrs(item) {
   return gitlabOpenVisible().filter(mr => [...gitlabMrKeys(mr)].some(k => keys.has(k)));
 }
 
-function renderMrChip(mr) {
+const MR_ICON = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="4" cy="3.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="12.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.3v5.4M12 10.7V7a2.5 2.5 0 0 0-2.5-2.5H7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+function renderMrChip(mr, options = {}) {
   const approvals = gitlabApprovalCount(mr);
   const stale = !mr.draft && !approvals && Date.parse(mr.createdAt) <= Date.now() - GITLAB_STALE_DAYS * 86400000;
   const tone = mr.draft ? 'is-draft' : approvals ? 'is-ok' : stale ? 'is-warn' : '';
   const state = mr.draft ? 'Draft' : approvals ? `${approvals} approval${approvals === 1 ? '' : 's'}` : 'ohne approval';
   const pipe = mr.pipeline === 'failed' ? ' · Pipeline rot' : '';
   const url = esc(mr.url).replace(/"/g, '&quot;');
-  return `<span class="tb-mr ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
+  return `<span class="tb-mr ${options.mini ? 'tb-mr-mini' : ''} ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
     onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
-    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}</span>`;
+    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">${options.mini
+      ? `${MR_ICON}${mr.draft ? '' : approvals ? '✓' : stale ? '!' : ''}${pipe ? '<b>✕</b>' : ''}`
+      : `MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}`}</span>`;
 }
 
 // MRs einer Person, die zu keinem ihrer Auftraege passen.
