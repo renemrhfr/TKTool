@@ -133,8 +133,9 @@ merging and the updates recorded in the planner era carry over unchanged.
 
 The only dates left are real ones. Absences keep their span. Markers are
 either a Code Freeze or a Release and belong to a Jira *Fix Version*; the
-release date can also come from Jira itself. A strip at the top shows four
-weeks of workdays with markers and absences. A card carries its Fix Version
+release date can also come from Jira itself. A slim timeline at the top
+shows eight weeks with markers and absences and pages ahead four weeks at a
+time, so a freeze six weeks out is one click away. A card carries its Fix Version
 as a badge that turns yellow five workdays before the freeze and red when
 the freeze has passed and the work is still open. People can be flagged for
 support duty per month (`supportMonate`), shown as a SUP badge.
@@ -156,8 +157,8 @@ today; the entry stays until the cause is gone but shows that you're on it.
 Below it, your todos as one list. A date you set yourself means "I want to
 look at this then", not a deadline — so only todos marked as *harte Frist*
 turn red; everything else that's due lands in "Heute dran" with its age.
-"Warte auf andere" shows how long something has been waiting, with a
-button to note that you followed up. The Teamfokus below is about people:
+"Warte auf andere" shows how long something has been waiting; a
+follow-up goes into the todo's notes. The Teamfokus below is about people:
 next 1:1, a quick point for it, what someone is working on right now.
 
 ### Merge requests

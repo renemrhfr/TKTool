@@ -857,15 +857,6 @@ function moveItemToNextWorkday(id) {
   render();
 }
 
-function nudgeWaitingItem(id) {
-  const item = data.items.find(i => i.id === id);
-  if (!item) return;
-  item.nudgedAt = todayStr();
-  saveData(data);
-  toast('Nachgehakt — Zähler beginnt neu');
-  render();
-}
-
 function renderMyTodoRow(item, today) {
   const linkedMeeting = item.meetingId ? data.meetings.find(m => m.id === item.meetingId) : null;
   const deadline = item.deadline && item.date;
@@ -888,8 +879,9 @@ function renderMyTodoRow(item, today) {
     </div>`;
 }
 
+// Wartet nur: wie lange schon. Wer nachhakt, schreibt das in die Notizen.
 function renderMyWaitingRow(item, today) {
-  const since = [item.nudgedAt, itemFieldChangedAt(item, 'status') || item.date].filter(Boolean).sort().pop() || '';
+  const since = itemFieldChangedAt(item, 'status') || item.date || '';
   const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
   return `
     <div class="mt-row">
@@ -897,8 +889,7 @@ function renderMyWaitingRow(item, today) {
         <span class="mt-title">${esc(item.text)}</span>${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
         ${item.notes ? `<span class="mt-meta">${esc(previewText(item.notes))}</span>` : ''}
       </button>
-      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">${item.nudgedAt === since ? 'nachgehakt' : 'wartet'} ${esc(daysAgoLabel(since, today))}</span>` : ''}
-      <button class="btn ${days >= 5 ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="nudgeWaitingItem('${item.id}')" title="Nachgehakt: Zähler neu starten">nachhaken</button>
+      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">wartet ${esc(daysAgoLabel(since, today))}</span>` : ''}
     </div>`;
 }
 
@@ -909,7 +900,7 @@ function renderMyTodosCard() {
   const dueNow = open.filter(i => i.status === 'todo' && i.date && i.date <= today)
     .sort((a, b) => (!!b.deadline - !!a.deadline) || a.date.localeCompare(b.date));
   const waiting = open.filter(i => i.status === 'waiting')
-    .sort((a, b) => (a.nudgedAt || itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(b.nudgedAt || itemFieldChangedAt(b, 'status') || b.date || ''));
+    .sort((a, b) => (itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(itemFieldChangedAt(b, 'status') || b.date || ''));
   const thisWeek = open.filter(i => i.status === 'todo' && i.date > today && i.date <= weekEnd).length;
   const undated = open.filter(i => i.status === 'todo' && !i.date).length;
   return `

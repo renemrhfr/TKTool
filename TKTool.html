@@ -7940,28 +7940,29 @@ body[data-theme] .dashboard-sync:hover {
 .tb-toolbar-note { color: var(--text-muted); font-size: 13px; }
 .tb-toolbar .filter-btn { margin-left: auto; }
 
-.tb-strip { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 10px 14px 10px; margin-bottom: 16px; }
-.tb-strip-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tb-strip-week { border-left: 2px solid var(--border); min-width: 0; }
-.tb-strip-week:first-child { border-left: none; }
-.tb-strip-kw { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .05em; padding: 0 8px 2px; }
-.tb-strip-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tb-strip-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 20px 0 4px; margin: 0 2px; border: none; border-radius: 8px; background: transparent; font: inherit; color: var(--text); cursor: pointer; min-width: 0; }
-.tb-strip-day:hover { background: var(--surface-hover); }
-.tb-strip-wd { font-size: 11px; color: var(--text-muted); }
-.tb-strip-date { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tb-strip-day.is-past .tb-strip-wd, .tb-strip-day.is-past .tb-strip-date { opacity: .45; }
-.tb-strip-day.is-today { background: var(--today-bg); }
-.tb-strip-day.is-today .tb-strip-wd, .tb-strip-day.is-today .tb-strip-date { color: var(--today-text); }
-.tb-strip-day.is-marker { background: color-mix(in srgb, var(--mc) 12%, var(--surface)); box-shadow: inset 0 -3px 0 var(--mc); }
-.tb-strip-day.is-marker .tb-strip-wd, .tb-strip-day.is-marker .tb-strip-date { color: var(--mc); opacity: 1; }
-.tb-strip-pill { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #fff; background: var(--mc, var(--accent)); border-radius: 7px; padding: 1px 7px; white-space: nowrap; z-index: 1; }
-.tb-strip-pill-today { background: var(--today-line); }
-.tb-strip-day.is-today.is-marker .tb-strip-pill-today { display: none; }
-.tb-strip-away { display: flex; gap: 2px; height: 4px; margin-top: 3px; }
-.tb-strip-away i { width: 8px; height: 4px; border-radius: 2px; background: var(--text-muted); opacity: .45; }
-.tb-strip-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; padding: 0 8px; }
-.tb-strip-hint { margin-left: auto; color: var(--text-muted); }
+.tbs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 8px 14px 6px; margin-bottom: 16px; }
+.tbs-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.tbs-nav { display: flex; align-items: center; gap: 4px; }
+.tbs-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); border-radius: 7px; padding: 1px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.tbs-btn:hover { background: var(--surface-hover); }
+.tbs-btn.is-active { color: var(--today-text); border-color: var(--today-line); }
+.tbs-range { font-size: 12px; color: var(--text-muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.tbs-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
+.tbs-track { position: relative; height: 74px; margin: 2px 4px 0; }
+.tbs-line { position: absolute; left: 0; right: 0; top: 44px; height: 2px; background: var(--border); }
+.tbs-tick { position: absolute; top: 41px; width: 1px; height: 8px; background: var(--border); }
+.tbs-tick.is-week { top: 36px; height: 18px; background: color-mix(in srgb, var(--text-muted) 45%, var(--border)); }
+.tbs-week { position: absolute; top: 56px; font-size: 11px; color: var(--text-muted); white-space: nowrap; padding-left: 4px; overflow: hidden; }
+.tbs-kw { font-weight: 700; }
+.tbs-mon { font-variant-numeric: tabular-nums; }
+.tbs-today { position: absolute; top: 30px; width: 2px; height: 22px; background: var(--today-line); transform: translateX(-1px); }
+.tbs-today span { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--today-text); white-space: nowrap; }
+.tbs-away { position: absolute; top: 50px; height: 3px; border-radius: 2px; background: var(--text-muted); opacity: .4; }
+.tbs-marker { position: absolute; top: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; border: none; background: none; padding: 0; cursor: pointer; z-index: 1; }
+.tbs-marker.is-raised { top: 0; }
+.tbs-marker.is-raised .tbs-pill { margin-bottom: 18px; }
+.tbs-pill { font-size: 11px; font-weight: 700; color: #fff; background: var(--mc); border-radius: 7px; padding: 1px 7px; white-space: nowrap; }
+.tbs-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mc); border: 2px solid var(--surface); margin-top: 3px; }
 
 .tb-board { display: grid; grid-template-columns: repeat(var(--tb-cols, 6), minmax(170px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
 .tb-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 12px; min-width: 0; }
@@ -9574,7 +9575,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.95';
+const APP_VERSION = '1.0.96';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -16465,15 +16466,6 @@ function moveItemToNextWorkday(id) {
   render();
 }
 
-function nudgeWaitingItem(id) {
-  const item = data.items.find(i => i.id === id);
-  if (!item) return;
-  item.nudgedAt = todayStr();
-  saveData(data);
-  toast('Nachgehakt — Zähler beginnt neu');
-  render();
-}
-
 function renderMyTodoRow(item, today) {
   const linkedMeeting = item.meetingId ? data.meetings.find(m => m.id === item.meetingId) : null;
   const deadline = item.deadline && item.date;
@@ -16496,8 +16488,9 @@ function renderMyTodoRow(item, today) {
     </div>`;
 }
 
+// Wartet nur: wie lange schon. Wer nachhakt, schreibt das in die Notizen.
 function renderMyWaitingRow(item, today) {
-  const since = [item.nudgedAt, itemFieldChangedAt(item, 'status') || item.date].filter(Boolean).sort().pop() || '';
+  const since = itemFieldChangedAt(item, 'status') || item.date || '';
   const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
   return `
     <div class="mt-row">
@@ -16505,8 +16498,7 @@ function renderMyWaitingRow(item, today) {
         <span class="mt-title">${esc(item.text)}</span>${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
         ${item.notes ? `<span class="mt-meta">${esc(previewText(item.notes))}</span>` : ''}
       </button>
-      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">${item.nudgedAt === since ? 'nachgehakt' : 'wartet'} ${esc(daysAgoLabel(since, today))}</span>` : ''}
-      <button class="btn ${days >= 5 ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="nudgeWaitingItem('${item.id}')" title="Nachgehakt: Zähler neu starten">nachhaken</button>
+      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">wartet ${esc(daysAgoLabel(since, today))}</span>` : ''}
     </div>`;
 }
 
@@ -16517,7 +16509,7 @@ function renderMyTodosCard() {
   const dueNow = open.filter(i => i.status === 'todo' && i.date && i.date <= today)
     .sort((a, b) => (!!b.deadline - !!a.deadline) || a.date.localeCompare(b.date));
   const waiting = open.filter(i => i.status === 'waiting')
-    .sort((a, b) => (a.nudgedAt || itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(b.nudgedAt || itemFieldChangedAt(b, 'status') || b.date || ''));
+    .sort((a, b) => (itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(itemFieldChangedAt(b, 'status') || b.date || ''));
   const thisWeek = open.filter(i => i.status === 'todo' && i.date > today && i.date <= weekEnd).length;
   const undated = open.filter(i => i.status === 'todo' && !i.date).length;
   return `
@@ -20739,55 +20731,92 @@ function renderWorkCard(item, options = {}) {
 }
 
 // --- Marker-Leiste ----------------------------------------------------
-// Vier Wochen Werktage mit Datum: man sieht auf einen Blick, wie weit der
-// naechste Freeze weg ist und wer wann fehlt. Das ist die einzige Stelle
-// mit Datum, weil Marker und Abwesenheiten echte Termine sind.
-function renderMarkerStrip(weeks = 4) {
+// Eine schmale Zeitachse ueber acht Wochen: Wochen mit KW und Montag,
+// Werktage als kleine Striche, heute, Freeze und Release als Pillen,
+// Abwesenheiten als grauer Strich darunter. Mit den Pfeilen blaettert man
+// vier Wochen weiter — damit man sieht, dass der Freeze erst in sechs
+// Wochen ist. Rechts steht in Klartext, wie weit die naechsten weg sind,
+// auch wenn sie ausserhalb des sichtbaren Ausschnitts liegen.
+const TB_STRIP_WEEKS = 8;
+
+function tbStripOffset() {
+  return Number(viewState.tbStripOffset) || 0;
+}
+
+function shiftTeamboardStrip(weeks) {
+  viewState.tbStripOffset = weeks === 0 ? 0 : tbStripOffset() + weeks;
+  render();
+}
+
+function renderMarkerStrip() {
   const today = todayStr();
-  const monday = startOfWeek(parseISO(today));
-  const team = data.persons.filter(p => p.type !== 'kontakt');
-  const markers = (data.markers || []).filter(m => m.date);
-  const cols = [];
-  for (let w = 0; w < weeks; w++) {
-    const days = [];
-    for (let d = 0; d < 5; d++) {
-      const iso = toISO(addDays(monday, w * 7 + d));
-      const dayMarkers = markers.filter(m => m.date === iso);
-      const away = team.filter(p => personAbsenceOnDate(p.id, iso));
-      const m = dayMarkers[0];
-      const cls = ['tb-strip-day', iso < today ? 'is-past' : '', iso === today ? 'is-today' : '', m ? 'is-marker' : ''].filter(Boolean).join(' ');
-      const title = [
-        formatDate(iso),
-        ...dayMarkers.map(markerTitle),
-        away.length ? `Abwesend: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : '',
-      ].filter(Boolean).join('\n');
-      days.push(`
-        <button type="button" class="${cls}" ${m ? `style="--mc:${esc(markerColor(m))}"` : ''} title="${esc(title)}"
-          onclick="${m ? `openMarkerForm('${m.id}')` : `openMarkerForm(null, '${iso}')`}">
-          ${iso === today ? '<span class="tb-strip-pill tb-strip-pill-today">heute</span>' : ''}
-          ${m ? `<span class="tb-strip-pill">${esc(markerTitle(m))}${dayMarkers.length > 1 ? ` +${dayMarkers.length - 1}` : ''}</span>` : ''}
-          <span class="tb-strip-wd">${esc(formatWeekdayShort(iso))}</span>
-          <span class="tb-strip-date">${formatDateShort(iso)}</span>
-          <span class="tb-strip-away">${away.map(() => '<i></i>').join('')}</span>
-        </button>`);
-    }
-    cols.push(`<div class="tb-strip-week"><div class="tb-strip-kw">KW ${isoWeekNumber(toISO(addDays(monday, w * 7)))}</div><div class="tb-strip-days">${days.join('')}</div></div>`);
+  const monday = addDays(startOfWeek(parseISO(today)), tbStripOffset() * 7);
+  const days = [];
+  for (let w = 0; w < TB_STRIP_WEEKS; w++) {
+    for (let d = 0; d < 5; d++) days.push(toISO(addDays(monday, w * 7 + d)));
   }
-  // Klartext darunter: Abstand zum naechsten Freeze/Release, und wie viel
-  // fuer die Version noch in Arbeit ist.
-  const upcoming = markers.filter(m => m.date >= today && markerKind(m))
-    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
-  const openByVersion = versionOpenCounts();
+  const first = days[0], last = days[days.length - 1];
+  const pos = iso => ((days.indexOf(iso) + 0.5) / days.length) * 100;
+  const team = data.persons.filter(p => p.type !== 'kontakt');
+  const markers = (data.markers || []).filter(m => m.date && m.date >= first && m.date <= last && days.includes(m.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const weeks = Array.from({ length: TB_STRIP_WEEKS }, (_, w) => {
+    const iso = days[w * 5];
+    return `<span class="tbs-week" style="left:${(w * 5 / days.length) * 100}%;width:${(5 / days.length) * 100}%">
+      <span class="tbs-kw">KW ${isoWeekNumber(iso)}</span> <span class="tbs-mon">${formatDateShort(iso)}</span></span>`;
+  }).join('');
+  const ticks = days.map((iso, i) => `<i class="tbs-tick ${i % 5 === 0 ? 'is-week' : ''}" style="left:${pos(iso)}%"></i>`).join('');
+
+  // Abwesenheiten: zusammenhaengende Tage, an denen jemand fehlt.
+  const absent = days.map(iso => team.filter(p => personAbsenceOnDate(p.id, iso)).map(p => p.name.split(' ')[0]));
+  const away = [];
+  absent.forEach((names, i) => {
+    if (!names.length) return;
+    const key = names.join(', ');
+    const prev = away[away.length - 1];
+    if (prev && prev.end === i - 1 && prev.key === key) prev.end = i;
+    else away.push({ start: i, end: i, key });
+  });
+  const awayBars = away.map(a => `<i class="tbs-away" style="left:${(a.start / days.length) * 100}%;width:${((a.end - a.start + 1) / days.length) * 100}%" title="Abwesend: ${esc(a.key)} (${formatDateShort(days[a.start])}–${formatDateShort(days[a.end])})"></i>`).join('');
+
+  // Liegen zwei Marker eng beieinander, rutscht der zweite eine Zeile hoch.
+  let lastPos = -100, row = 0;
+  const pills = markers.map(m => {
+    const x = pos(m.date);
+    row = x - lastPos < 14 ? (row ? 0 : 1) : 0;
+    lastPos = x;
+    return `<button type="button" class="tbs-marker ${row ? 'is-raised' : ''}" style="left:${x}%;--mc:${esc(markerColor(m))}" onclick="openMarkerForm('${m.id}')" title="${esc(`${markerTitle(m)} · ${formatWeekdayShort(m.date)} ${formatDate(m.date)}`)}">
+      <span class="tbs-pill">${esc(markerTitle(m))} · ${formatDateShort(m.date)}</span><span class="tbs-dot"></span></button>`;
+  }).join('');
+  const todayLine = days.includes(today) ? `<i class="tbs-today" style="left:${pos(today)}%"><span>heute</span></i>` : '';
+
+  const upcoming = (data.markers || []).filter(m => m.date >= today && markerKind(m))
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+  const open = versionOpenCounts();
   const summary = upcoming.map(m => {
     const wd = workdaysBetween(today, m.date) - 1;
-    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : `in ${wd} Werktagen`;
-    const open = m.version && openByVersion.get(m.version);
-    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${when}${open ? ` · ${open} ${open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`;
+    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : wd < 15 ? `in ${wd} Werktagen` : `in ${Math.round(wd / 5)} Wochen`;
+    const n = m.version && open.get(m.version);
+    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${when}${n ? ` · ${n} offen` : ''}</span>`;
   }).join('');
+
   return `
-    <div class="tb-strip">
-      <div class="tb-strip-weeks">${cols.join('')}</div>
-      <div class="tb-strip-legend">${summary || '<span>Keine kommenden Marker — Klick auf einen Tag legt einen an.</span>'}<span class="tb-strip-hint">Strich = jemand abwesend</span></div>
+    <div class="tbs">
+      <div class="tbs-head">
+        <div class="tbs-nav">
+          <button type="button" class="tbs-btn" onclick="shiftTeamboardStrip(-4)" title="4 Wochen zurück">&#8592;</button>
+          <button type="button" class="tbs-btn ${tbStripOffset() ? '' : 'is-active'}" onclick="shiftTeamboardStrip(0)">heute</button>
+          <button type="button" class="tbs-btn" onclick="shiftTeamboardStrip(4)" title="4 Wochen vor">&#8594;</button>
+          <span class="tbs-range">${formatDateShort(first)} – ${formatDateShort(last)}</span>
+        </div>
+        <div class="tbs-summary">${summary || '<span>Keine kommenden Marker</span>'}</div>
+      </div>
+      <div class="tbs-track">
+        ${pills}
+        <i class="tbs-line"></i>${ticks}${todayLine}${awayBars}
+        ${weeks}
+      </div>
     </div>`;
 }
 

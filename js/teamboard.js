@@ -320,55 +320,92 @@ function renderWorkCard(item, options = {}) {
 }
 
 // --- Marker-Leiste ----------------------------------------------------
-// Vier Wochen Werktage mit Datum: man sieht auf einen Blick, wie weit der
-// naechste Freeze weg ist und wer wann fehlt. Das ist die einzige Stelle
-// mit Datum, weil Marker und Abwesenheiten echte Termine sind.
-function renderMarkerStrip(weeks = 4) {
+// Eine schmale Zeitachse ueber acht Wochen: Wochen mit KW und Montag,
+// Werktage als kleine Striche, heute, Freeze und Release als Pillen,
+// Abwesenheiten als grauer Strich darunter. Mit den Pfeilen blaettert man
+// vier Wochen weiter — damit man sieht, dass der Freeze erst in sechs
+// Wochen ist. Rechts steht in Klartext, wie weit die naechsten weg sind,
+// auch wenn sie ausserhalb des sichtbaren Ausschnitts liegen.
+const TB_STRIP_WEEKS = 8;
+
+function tbStripOffset() {
+  return Number(viewState.tbStripOffset) || 0;
+}
+
+function shiftTeamboardStrip(weeks) {
+  viewState.tbStripOffset = weeks === 0 ? 0 : tbStripOffset() + weeks;
+  render();
+}
+
+function renderMarkerStrip() {
   const today = todayStr();
-  const monday = startOfWeek(parseISO(today));
-  const team = data.persons.filter(p => p.type !== 'kontakt');
-  const markers = (data.markers || []).filter(m => m.date);
-  const cols = [];
-  for (let w = 0; w < weeks; w++) {
-    const days = [];
-    for (let d = 0; d < 5; d++) {
-      const iso = toISO(addDays(monday, w * 7 + d));
-      const dayMarkers = markers.filter(m => m.date === iso);
-      const away = team.filter(p => personAbsenceOnDate(p.id, iso));
-      const m = dayMarkers[0];
-      const cls = ['tb-strip-day', iso < today ? 'is-past' : '', iso === today ? 'is-today' : '', m ? 'is-marker' : ''].filter(Boolean).join(' ');
-      const title = [
-        formatDate(iso),
-        ...dayMarkers.map(markerTitle),
-        away.length ? `Abwesend: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : '',
-      ].filter(Boolean).join('\n');
-      days.push(`
-        <button type="button" class="${cls}" ${m ? `style="--mc:${esc(markerColor(m))}"` : ''} title="${esc(title)}"
-          onclick="${m ? `openMarkerForm('${m.id}')` : `openMarkerForm(null, '${iso}')`}">
-          ${iso === today ? '<span class="tb-strip-pill tb-strip-pill-today">heute</span>' : ''}
-          ${m ? `<span class="tb-strip-pill">${esc(markerTitle(m))}${dayMarkers.length > 1 ? ` +${dayMarkers.length - 1}` : ''}</span>` : ''}
-          <span class="tb-strip-wd">${esc(formatWeekdayShort(iso))}</span>
-          <span class="tb-strip-date">${formatDateShort(iso)}</span>
-          <span class="tb-strip-away">${away.map(() => '<i></i>').join('')}</span>
-        </button>`);
-    }
-    cols.push(`<div class="tb-strip-week"><div class="tb-strip-kw">KW ${isoWeekNumber(toISO(addDays(monday, w * 7)))}</div><div class="tb-strip-days">${days.join('')}</div></div>`);
+  const monday = addDays(startOfWeek(parseISO(today)), tbStripOffset() * 7);
+  const days = [];
+  for (let w = 0; w < TB_STRIP_WEEKS; w++) {
+    for (let d = 0; d < 5; d++) days.push(toISO(addDays(monday, w * 7 + d)));
   }
-  // Klartext darunter: Abstand zum naechsten Freeze/Release, und wie viel
-  // fuer die Version noch in Arbeit ist.
-  const upcoming = markers.filter(m => m.date >= today && markerKind(m))
-    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
-  const openByVersion = versionOpenCounts();
+  const first = days[0], last = days[days.length - 1];
+  const pos = iso => ((days.indexOf(iso) + 0.5) / days.length) * 100;
+  const team = data.persons.filter(p => p.type !== 'kontakt');
+  const markers = (data.markers || []).filter(m => m.date && m.date >= first && m.date <= last && days.includes(m.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const weeks = Array.from({ length: TB_STRIP_WEEKS }, (_, w) => {
+    const iso = days[w * 5];
+    return `<span class="tbs-week" style="left:${(w * 5 / days.length) * 100}%;width:${(5 / days.length) * 100}%">
+      <span class="tbs-kw">KW ${isoWeekNumber(iso)}</span> <span class="tbs-mon">${formatDateShort(iso)}</span></span>`;
+  }).join('');
+  const ticks = days.map((iso, i) => `<i class="tbs-tick ${i % 5 === 0 ? 'is-week' : ''}" style="left:${pos(iso)}%"></i>`).join('');
+
+  // Abwesenheiten: zusammenhaengende Tage, an denen jemand fehlt.
+  const absent = days.map(iso => team.filter(p => personAbsenceOnDate(p.id, iso)).map(p => p.name.split(' ')[0]));
+  const away = [];
+  absent.forEach((names, i) => {
+    if (!names.length) return;
+    const key = names.join(', ');
+    const prev = away[away.length - 1];
+    if (prev && prev.end === i - 1 && prev.key === key) prev.end = i;
+    else away.push({ start: i, end: i, key });
+  });
+  const awayBars = away.map(a => `<i class="tbs-away" style="left:${(a.start / days.length) * 100}%;width:${((a.end - a.start + 1) / days.length) * 100}%" title="Abwesend: ${esc(a.key)} (${formatDateShort(days[a.start])}–${formatDateShort(days[a.end])})"></i>`).join('');
+
+  // Liegen zwei Marker eng beieinander, rutscht der zweite eine Zeile hoch.
+  let lastPos = -100, row = 0;
+  const pills = markers.map(m => {
+    const x = pos(m.date);
+    row = x - lastPos < 14 ? (row ? 0 : 1) : 0;
+    lastPos = x;
+    return `<button type="button" class="tbs-marker ${row ? 'is-raised' : ''}" style="left:${x}%;--mc:${esc(markerColor(m))}" onclick="openMarkerForm('${m.id}')" title="${esc(`${markerTitle(m)} · ${formatWeekdayShort(m.date)} ${formatDate(m.date)}`)}">
+      <span class="tbs-pill">${esc(markerTitle(m))} · ${formatDateShort(m.date)}</span><span class="tbs-dot"></span></button>`;
+  }).join('');
+  const todayLine = days.includes(today) ? `<i class="tbs-today" style="left:${pos(today)}%"><span>heute</span></i>` : '';
+
+  const upcoming = (data.markers || []).filter(m => m.date >= today && markerKind(m))
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+  const open = versionOpenCounts();
   const summary = upcoming.map(m => {
     const wd = workdaysBetween(today, m.date) - 1;
-    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : `in ${wd} Werktagen`;
-    const open = m.version && openByVersion.get(m.version);
-    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${when}${open ? ` · ${open} ${open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`;
+    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : wd < 15 ? `in ${wd} Werktagen` : `in ${Math.round(wd / 5)} Wochen`;
+    const n = m.version && open.get(m.version);
+    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${when}${n ? ` · ${n} offen` : ''}</span>`;
   }).join('');
+
   return `
-    <div class="tb-strip">
-      <div class="tb-strip-weeks">${cols.join('')}</div>
-      <div class="tb-strip-legend">${summary || '<span>Keine kommenden Marker — Klick auf einen Tag legt einen an.</span>'}<span class="tb-strip-hint">Strich = jemand abwesend</span></div>
+    <div class="tbs">
+      <div class="tbs-head">
+        <div class="tbs-nav">
+          <button type="button" class="tbs-btn" onclick="shiftTeamboardStrip(-4)" title="4 Wochen zurück">&#8592;</button>
+          <button type="button" class="tbs-btn ${tbStripOffset() ? '' : 'is-active'}" onclick="shiftTeamboardStrip(0)">heute</button>
+          <button type="button" class="tbs-btn" onclick="shiftTeamboardStrip(4)" title="4 Wochen vor">&#8594;</button>
+          <span class="tbs-range">${formatDateShort(first)} – ${formatDateShort(last)}</span>
+        </div>
+        <div class="tbs-summary">${summary || '<span>Keine kommenden Marker</span>'}</div>
+      </div>
+      <div class="tbs-track">
+        ${pills}
+        <i class="tbs-line"></i>${ticks}${todayLine}${awayBars}
+        ${weeks}
+      </div>
     </div>`;
 }
 
