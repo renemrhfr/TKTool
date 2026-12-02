@@ -7998,7 +7998,7 @@ body[data-theme] .dashboard-sync:hover {
 .tb-mr.is-warn { color: var(--warning, #b45309); border-color: color-mix(in srgb, var(--warning, #f59e0b) 55%, var(--border)); background: color-mix(in srgb, var(--warning, #f59e0b) 10%, var(--surface)); }
 .tb-mr.is-draft { font-style: italic; }
 .tb-mr.is-failed b { color: var(--danger); }
-.tb-loose-mr { display: flex; gap: 2px; align-items: flex-start; font-size: 12px; padding: 5px 8px; margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; }
+.tb-loose-mr { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 12px; padding: 5px 8px; margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; }
 .tb-loose-mr .tb-mr { white-space: normal; }
 .tb-loose-title { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tb-gl-map { margin-left: auto; border: 1px dashed var(--border); background: var(--surface); color: var(--text-secondary); border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
@@ -8029,10 +8029,15 @@ a.tb-card:hover { background: var(--surface-hover); }
 .tb-card-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-muted); margin-right: auto; }
 .tb-card-foot { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
 .tb-card-foot .tb-card-age { margin-right: auto; min-width: 0; }
-.tb-mr-mini { gap: 2px; padding: 0 3px; font-weight: 800; border-color: transparent; background: none; font-size: 11px; }
+.tb-card-mr { display: flex; margin-top: 3px; }
+.tb-mr-mini { gap: 4px; padding: 1px 4px 1px 0; font-weight: 600; border-color: transparent; background: none; font-size: 11px; }
 .tb-mr-mini svg { flex: none; }
 .tb-mr-mini.is-draft { opacity: .6; }
 .tb-mr-mini em { font-style: normal; }
+.tb-seg { border-radius: 5px; padding: 0 6px; font-size: 10.5px; font-weight: 600; line-height: 17px; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); }
+.tb-seg-ok { color: var(--success, #10b981); border-color: color-mix(in srgb, var(--success, #10b981) 40%, var(--border)); }
+.tb-seg-warn { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); }
+.tb-seg-bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
 .tb-mr-ok { color: var(--success, #10b981); }
 .tb-mr-warn { color: var(--warning); }
 .tb-mr-open { color: var(--text-muted); }
@@ -9630,7 +9635,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.102';
+const APP_VERSION = '1.0.103';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -20794,9 +20799,10 @@ function renderWorkCard(item, options = {}) {
   ].filter(Boolean).join(' ');
   return `
     <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
-      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${mrs.map(mr => renderMrChip(mr, { mini: true })).join('')}${renderVersionBadges(item)}</span>
+      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${renderVersionBadges(item)}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
       <span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc([age, open].filter(Boolean).join(' · '))}</span>
+      ${mrs.map(mr => `<span class="tb-card-mr">${renderMrChip(mr, { mini: true })}</span>`).join('')}
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
 }
@@ -21056,7 +21062,7 @@ function renderLooseMrs(person, work) {
   if (!loose.length) return '';
   return `
     <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
-    ${loose.map(mr => `<div class="tb-loose-mr">${renderMrChip(mr, { mini: true })}<span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span></div>`).join('')}`;
+    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr, { mini: true })}</div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -21064,7 +21070,7 @@ function renderTeamboard() {
   const waiting = jiraWaitingTickets();
   return `
     <div class="tb-toolbar">
-      <span class="tb-toolbar-note" title="Ab ${TB_WIP_LIMIT} Aufträgen parallel wird der Balken rot, ab ${TB_AGE_WARN_DAYS} Tagen in Arbeit die Karte gelb. Ein MR ohne Review wird nach ${GITLAB_STALE_DAYS} Tagen gelb.">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · Klick öffnet Jira · ${MR_ICON} ✓ approved · ! ohne Review · <b class="tb-legend-danger">✕</b> Pipeline rot</span>
+      <span class="tb-toolbar-note" title="Ab ${TB_WIP_LIMIT} Aufträgen parallel wird der Balken rot, ab ${TB_AGE_WARN_DAYS} Tagen in Arbeit die Karte gelb. Ein MR ohne Review wird nach ${GITLAB_STALE_DAYS} Tagen gelb.">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · Klick öffnet Jira · ${MR_ICON} Merge Request mit Review- und Pipeline-Status</span>
       ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
@@ -21229,8 +21235,21 @@ function renderMrChip(mr, options = {}) {
   return `<span class="tb-mr ${options.mini ? 'tb-mr-mini' : ''} ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
     onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
     title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\nReview: ${state}\nPipeline: ${pipeState}\n${gitlabAgeLabel(mr.createdAt, 'offen seit')} · Klick öffnet GitLab`)}">${options.mini
-      ? `${MR_ICON}${mr.draft ? '' : approvals ? '<em class="tb-mr-ok">✓</em>' : `<em class="${stale ? 'tb-mr-warn' : 'tb-mr-open'}">!</em>`}${pipe ? '<b>✕</b>' : ''}`
+      ? renderMrSegments(mr, approvals, stale)
       : `MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}`}</span>`;
+}
+
+// Review und Pipeline immer beide, mit Wort davor — ein Haken allein waere
+// mehrdeutig, und eine Angabe, die mal fehlt, mal da ist, liest keiner.
+function renderMrSegments(mr, approvals, stale) {
+  const review = mr.draft ? ['', 'Draft']
+    : approvals ? ['ok', 'Review ✓']
+    : [stale ? 'warn' : '', 'Review offen'];
+  const pipeline = {
+    success: ['ok', 'Pipeline ✓'], failed: ['bad', 'Pipeline ✕'],
+    running: ['', 'Pipeline läuft'], pending: ['', 'Pipeline wartet'],
+  }[mr.pipeline] || ['', 'Pipeline –'];
+  return `${MR_ICON}<span class="tb-seg tb-seg-${review[0] || 'none'}">${review[1]}</span><span class="tb-seg tb-seg-${pipeline[0] || 'none'}">${pipeline[1]}</span>`;
 }
 
 // MRs einer Person, die zu keinem ihrer Auftraege passen.

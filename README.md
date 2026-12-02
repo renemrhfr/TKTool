@@ -151,12 +151,11 @@ without a choice it is derived from the id. The marker summary groups by
 Fix Version ("26.04.00.0 Freeze in 7 Werktagen · Release in 10 · 3 Aufträge
 offen"), since freeze and release of one version concern the same tickets.
 
-**Merge requests** show as a small merge icon in the card's top line, next to
-the Fix Version. Review and pipeline are shown separately, so both problems
-are visible at once: ✓ approved or ! without review (yellow once it waits
-`GITLAB_STALE_DAYS`), plus a red ✕ for a failed pipeline; faded for drafts; details
-in the tooltip, a click opens GitLab. The card itself stays three lines:
-key with MR and version, title, and age with open subtasks. The match is the Jira key in the MR title or source branch
+**Merge requests** get their own line on the Auftrag card: a merge icon,
+then always both states, each with its word so nothing is ambiguous —
+"Review ✓" / "Review offen" (yellow once it waits `GITLAB_STALE_DAYS`) /
+"Draft", and "Pipeline ✓" / "Pipeline ✕" / "Pipeline läuft". A click opens
+GitLab. The match is the Jira key in the MR title or source branch
 (`feature/pol-401-sso` works), so no name mapping is needed for that. MRs
 without a key show up as "MR ohne Ticket" at the bottom of the author's
 column — that needs the author's GitLab username, because people are named

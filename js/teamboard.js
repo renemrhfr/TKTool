@@ -312,9 +312,10 @@ function renderWorkCard(item, options = {}) {
   ].filter(Boolean).join(' ');
   return `
     <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
-      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${mrs.map(mr => renderMrChip(mr, { mini: true })).join('')}${renderVersionBadges(item)}</span>
+      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${renderVersionBadges(item)}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
       <span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc([age, open].filter(Boolean).join(' · '))}</span>
+      ${mrs.map(mr => `<span class="tb-card-mr">${renderMrChip(mr, { mini: true })}</span>`).join('')}
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
     </${tag}>`;
 }
@@ -574,7 +575,7 @@ function renderLooseMrs(person, work) {
   if (!loose.length) return '';
   return `
     <div class="tb-section-label">MR ohne Ticket <span>${loose.length}</span></div>
-    ${loose.map(mr => `<div class="tb-loose-mr">${renderMrChip(mr, { mini: true })}<span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span></div>`).join('')}`;
+    ${loose.map(mr => `<div class="tb-loose-mr"><span class="tb-loose-title" title="${esc(mr.title)}">${esc(mr.title)}</span>${renderMrChip(mr, { mini: true })}</div>`).join('')}`;
 }
 
 function renderTeamboard() {
@@ -582,7 +583,7 @@ function renderTeamboard() {
   const waiting = jiraWaitingTickets();
   return `
     <div class="tb-toolbar">
-      <span class="tb-toolbar-note" title="Ab ${TB_WIP_LIMIT} Aufträgen parallel wird der Balken rot, ab ${TB_AGE_WARN_DAYS} Tagen in Arbeit die Karte gelb. Ein MR ohne Review wird nach ${GITLAB_STALE_DAYS} Tagen gelb.">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · Klick öffnet Jira · ${MR_ICON} ✓ approved · ! ohne Review · <b class="tb-legend-danger">✕</b> Pipeline rot</span>
+      <span class="tb-toolbar-note" title="Ab ${TB_WIP_LIMIT} Aufträgen parallel wird der Balken rot, ab ${TB_AGE_WARN_DAYS} Tagen in Arbeit die Karte gelb. Ein MR ohne Review wird nach ${GITLAB_STALE_DAYS} Tagen gelb.">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · Klick öffnet Jira · ${MR_ICON} Merge Request mit Review- und Pipeline-Status</span>
       ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
@@ -747,8 +748,21 @@ function renderMrChip(mr, options = {}) {
   return `<span class="tb-mr ${options.mini ? 'tb-mr-mini' : ''} ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
     onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
     title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\nReview: ${state}\nPipeline: ${pipeState}\n${gitlabAgeLabel(mr.createdAt, 'offen seit')} · Klick öffnet GitLab`)}">${options.mini
-      ? `${MR_ICON}${mr.draft ? '' : approvals ? '<em class="tb-mr-ok">✓</em>' : `<em class="${stale ? 'tb-mr-warn' : 'tb-mr-open'}">!</em>`}${pipe ? '<b>✕</b>' : ''}`
+      ? renderMrSegments(mr, approvals, stale)
       : `MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}`}</span>`;
+}
+
+// Review und Pipeline immer beide, mit Wort davor — ein Haken allein waere
+// mehrdeutig, und eine Angabe, die mal fehlt, mal da ist, liest keiner.
+function renderMrSegments(mr, approvals, stale) {
+  const review = mr.draft ? ['', 'Draft']
+    : approvals ? ['ok', 'Review ✓']
+    : [stale ? 'warn' : '', 'Review offen'];
+  const pipeline = {
+    success: ['ok', 'Pipeline ✓'], failed: ['bad', 'Pipeline ✕'],
+    running: ['', 'Pipeline läuft'], pending: ['', 'Pipeline wartet'],
+  }[mr.pipeline] || ['', 'Pipeline –'];
+  return `${MR_ICON}<span class="tb-seg tb-seg-${review[0] || 'none'}">${review[1]}</span><span class="tb-seg tb-seg-${pipeline[0] || 'none'}">${pipeline[1]}</span>`;
 }
 
 // MRs einer Person, die zu keinem ihrer Auftraege passen.
