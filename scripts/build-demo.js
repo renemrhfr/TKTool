@@ -51,6 +51,13 @@ function demoBoot() {
     ls.set('tktool-gitlab-groups', JSON.stringify(['https://gitlab.example.com/tk', 'https://gitlab.example.com/plattform']));
   }
   if (!ls.get('tktool-device-id')) ls.set('tktool-device-id', 'demo-device');
+  // Die Demo laeuft oft in einem Sandbox-iframe ohne allow-modals: dort
+  // liefert confirm() stillschweigend false, Loeschen & Co. taeten nichts.
+  // In der Demo gilt jede Rueckfrage als bestaetigt; "zuruecksetzen" holt
+  // alles zurueck. Hinweise landen in der Konsole statt in alert().
+  window.confirm = () => true;
+  window.alert = msg => console.info('[Demo]', msg);
+  window.prompt = (msg, def = '') => def;
   // Kein Update-Check gegen GitHub aus der Demo heraus.
   const realFetch = window.fetch.bind(window);
   window.fetch = (url, opts) => String(url).includes('raw.githubusercontent.com')
