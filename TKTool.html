@@ -6353,6 +6353,23 @@ a.tb-card:hover { background: var(--surface-hover); }
 a.standup-block-title { color: inherit; text-decoration: none; }
 a.standup-block-title:hover { text-decoration: underline; }
 
+/* Datumsfelder in Safari/iOS: dort haben date/month-Inputs eine feste
+   Mindestbreite und ignorieren width:100% — sie ragen dann aus dem Modal.
+   Ohne native Erscheinung und mit min-width:0 fuegen sie sich ins Raster. */
+.form-row > * { min-width: 0; }
+input[type="date"].form-input,
+input[type="month"].form-input,
+input[type="time"].form-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.4em;
+}
+input[type="date"].form-input::-webkit-date-and-time-value,
+input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; }
+
 </style>
 <style data-source="./themes/dark.css">
 body[data-theme="dark"],
@@ -7888,7 +7905,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.105';
+const APP_VERSION = '1.0.106';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;

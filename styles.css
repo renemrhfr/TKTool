@@ -6268,3 +6268,20 @@ a.tb-card:hover { background: var(--surface-hover); }
 .release-line-pill { color: #fff; font-weight: 700; font-size: 12px; border-radius: 7px; padding: 2px 8px; }
 a.standup-block-title { color: inherit; text-decoration: none; }
 a.standup-block-title:hover { text-decoration: underline; }
+
+/* Datumsfelder in Safari/iOS: dort haben date/month-Inputs eine feste
+   Mindestbreite und ignorieren width:100% — sie ragen dann aus dem Modal.
+   Ohne native Erscheinung und mit min-width:0 fuegen sie sich ins Raster. */
+.form-row > * { min-width: 0; }
+input[type="date"].form-input,
+input[type="month"].form-input,
+input[type="time"].form-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.4em;
+}
+input[type="date"].form-input::-webkit-date-and-time-value,
+input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; }
