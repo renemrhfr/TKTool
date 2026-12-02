@@ -7921,7 +7921,7 @@ body[data-theme] .dashboard-sync:hover {
 .tb-gl-map:hover { color: var(--text); border-color: var(--text-muted); }
 .tb-gl-map + .filter-btn { margin-left: 0; }
 
-.tb-board { display: grid; grid-template-columns: repeat(var(--tb-cols, 6), minmax(170px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.tb-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding-bottom: 4px; }
 .tb-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 14px); padding: 12px; min-width: 0; }
 .tb-col.is-absent { opacity: .65; }
 .tb-col-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

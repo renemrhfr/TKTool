@@ -448,7 +448,9 @@ function renderStaffingRows(days, team) {
   const absBar = (person, a, withName) => {
     const b = a.block;
     const label = b.label || 'Abwesend';
-    const text = withName ? `${person.name.split(' ')[0]} · ${label}` : label;
+    const days = a.end - a.start + 1;
+    // Kurze Abwesenheiten (1–2 Tage) haben fuer Name und Grund keinen Platz.
+    const text = days <= 2 ? (withName ? personInitials(person) : '') : withName ? `${person.name.split(' ')[0]} · ${label}` : label;
     return `<button type="button" class="tbs-abs" style="--pc:${personAccentColor(person)};left:${left(a.start)}%;width:${width(a.start, a.end)}%;top:${a.lane * 19 + 2}px" onclick="openBlockForm('${b.id}')" title="${esc(`${person.name}: ${label} ${formatDate(b.start)} – ${formatDate(b.end)}`)}"><span>${esc(text)}</span></button>`;
   };
   const open = !!viewState.tbStaffOpen;
@@ -586,7 +588,7 @@ function renderTeamboard() {
     </div>
     ${renderMarkerStrip()}
     ${people.length
-      ? `<div class="tb-board" style="--tb-cols:${people.length}">${people.map(renderTeamboardColumn).join('')}</div>`
+      ? `<div class="tb-board">${people.map(renderTeamboardColumn).join('')}</div>`
       : '<div class="team-empty-copy">Noch keine Teammitglieder.</div>'}
     ${waiting.length ? `<button class="dashboard-waiting tb-waiting" onclick="openWaitingQueue()"><strong>Warteschlange · ${waiting.length} Tickets</strong><span>${esc(waitingStatusCounts(waiting))}</span><span>Teamweit ansehen →</span></button>` : ''}
   `;
