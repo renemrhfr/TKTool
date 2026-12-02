@@ -96,8 +96,8 @@ function buildMockData(TODAY) {
   // Status des Auftrags: "In Umsetzung" = in Arbeit, "Aufgaben" = zugewiesen,
   // noch nicht begonnen. Fix Versions mit Release-Datum wie aus Jira.
   const notStarted = new Set(['POL-440', 'POL-445', 'OPS-81']);
-  const v264 = { name: '26.4', releaseDate: wd(10), released: false };
-  const v265 = { name: '26.5', releaseDate: wd(32), released: false };
+  const v264 = { name: '26.04.00.0', releaseDate: wd(10), released: false };
+  const v265 = { name: '26.05.00.0', releaseDate: wd(32), released: false };
   const versionsOf = { 'POL-412': [v264], 'POL-388': [v264], 'POL-430': [v264], 'POL-401': [v265], 'POL-440': [v265], 'POL-460': [v265], 'POL-445': [v265] };
   const workSince = { 'POL-412': wd(-6), 'POL-388': wd(-11), 'POL-430': wd(-4), 'POL-401': wd(-12), 'OPS-77': wd(-8), 'POL-460': wd(-3), 'POL-450': wd(-1), 'POL-455': wd(-2), 'POL-377': wd(-9), 'POL-425': wd(-7) };
   const cat = s => (s === 'Offen' ? 'new' : 'indeterminate');
@@ -123,7 +123,7 @@ function buildMockData(TODAY) {
   assignees['acc-jonas'].push({ key: 'POL-450', summary: 'Hotfix: Prämienrundung bei Ratenzahlung', status: 'In Umsetzung',
     statusCategory: 'indeterminate', priority: 'High', type: 'Bug', updated: day(0) + 'T08:40:00.000+0200',
     parentKey: '', subtask: false, parentSummary: '' });
-  refs['POL-450'] = { status: 'In Umsetzung', statusCategory: 'indeterminate', assignee: 'acc-jonas', fixVersions: [{ name: '26.3.1', releaseDate: wd(-1), released: false }],
+  refs['POL-450'] = { status: 'In Umsetzung', statusCategory: 'indeterminate', assignee: 'acc-jonas', fixVersions: [{ name: '26.03.01.0', releaseDate: wd(-1), released: false }],
     summary: 'Hotfix: Prämienrundung bei Ratenzahlung', parentKey: '', subtask: false, parentSummary: '' };
   // Umgehaengt: Block steht noch bei Jonas, das Ticket liegt jetzt bei Felix
   assignees['acc-felix'].push({ key: 'POL-455', summary: 'Bonus-Malus-Stufe im Angebot anzeigen', status: 'In Umsetzung',
@@ -189,8 +189,8 @@ function buildMockData(TODAY) {
   away('miriam', 'Urlaub', wd(31), wd(35));
 
   const markers = [
-    { id: id('m'), label: 'Release 26.4', date: wd(10), color: '#3b82f6', kind: 'release', version: '26.4' },
-    { id: id('m'), label: 'Code Freeze 26.4', date: wd(7), color: '#ef4444', kind: 'freeze', version: '26.4' },
+    { id: id('m'), label: 'Release 26.04.00.0', date: wd(10), color: '#3b82f6', kind: 'release', version: '26.04.00.0' },
+    { id: id('m'), label: 'Code Freeze 26.04.00.0', date: wd(7), color: '#ef4444', kind: 'freeze', version: '26.04.00.0' },
   ];
 
   // --- Items ---------------------------------------------------------
@@ -253,7 +253,7 @@ function buildMockData(TODAY) {
   }
   meet({ type: 'meeting', title: 'Refinement Schadensmeldung', date: day(-2), isTeamMeeting: true,
     participants: [P.lena, P.sophie, P.miriam, 'p_andrea'], notes: 'Größenlimit 20 MB, mehr braucht das Callcenter nicht.' });
-  meet({ type: 'meeting', title: 'Abstimmung Release 26.4 mit Ops', date: wd(2), personId: null,
+  meet({ type: 'meeting', title: 'Abstimmung Release 26.04.00.0 mit Ops', date: wd(2), personId: null,
     participants: ['p_markus', P.felix], prep: '- Wartungsfenster\n- Rollback-Plan' });
   meet({ type: 'meeting', title: 'Team-Workshop: Teststrategie', date: day(7), isTeamMeeting: true,
     participants: [P.lena, P.jonas, P.miriam, P.david, P.sophie, P.felix] });
@@ -299,7 +299,7 @@ function buildMockData(TODAY) {
     generatedAt: day(0) + 'T06:20:00.000Z',
     source: 'https://gitlab.example.com/tk',
     open: [
-      mr('schaden-api', 214, 'Upload-Endpoint mit Virenscan (POL-418)', 'lena', at(-6, '09:12'), { sourceBranch: 'feature/POL-418-upload' }),
+      mr('schaden-api', 214, 'Upload-Endpoint mit Virenscan (POL-418)', 'lena', at(-6, '09:12'), { sourceBranch: 'feature/POL-418-upload', pipeline: 'failed' }),
       mr('tarifrechner', 88, 'Tarifmatrix 2027 aus Excel importieren', 'david', at(-3, '14:40'), { approvedBy: ['lhofer'], sourceBranch: 'feature/POL-388-tarifmatrix' }),
       mr('tarifrechner', 91, 'Regressionstests gegen Tarif 2026', 'david', at(-1, '10:05'), { pipeline: 'failed', sourceBranch: 'test/tarif-2026' }),
       mr('kundenportal', 57, 'Kündigungsstrecke: Fokus-Reihenfolge und ARIA-Labels', 'miriam', at(0, '05:30'), { draft: true, pipeline: 'running', sourceBranch: 'feature/pol-430-aria' }),

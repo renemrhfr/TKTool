@@ -8032,7 +8032,13 @@ a.tb-card:hover { background: var(--surface-hover); }
 .tb-mr-mini { gap: 2px; padding: 0 3px; font-weight: 800; border-color: transparent; background: none; font-size: 11px; }
 .tb-mr-mini svg { flex: none; }
 .tb-mr-mini.is-draft { opacity: .6; }
-.tb-mr-mini.is-ok, .tb-mr-mini.is-warn { background: none; border-color: transparent; }
+.tb-mr-mini em { font-style: normal; }
+.tb-mr-ok { color: var(--success, #10b981); }
+.tb-mr-warn { color: var(--warning); }
+.tb-mr-open { color: var(--text-muted); }
+.tb-mr-mini b { color: var(--danger); }
+.tb-legend-danger { color: var(--danger); }
+.tb-mr-mini.is-ok, .tb-mr-mini.is-warn { background: none; border-color: transparent; color: var(--text-secondary); }
 .tb-mr-mini:hover { border-color: var(--border); }
 .tb-open { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; background: var(--surface-hover); color: var(--text-secondary); border-radius: 6px; padding: 0 5px; }
 .tb-card-title { font-weight: 500; line-height: 1.35; }
@@ -9624,7 +9630,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.101';
+const APP_VERSION = '1.0.102';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -21058,7 +21064,7 @@ function renderTeamboard() {
   const waiting = jiraWaitingTickets();
   return `
     <div class="tb-toolbar">
-      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira · ${MR_ICON} Merge Request: ✓ approved, <b class="tb-legend-warn">!</b> wartet auf Review</span>
+      <span class="tb-toolbar-note" title="Ab ${TB_WIP_LIMIT} Aufträgen parallel wird der Balken rot, ab ${TB_AGE_WARN_DAYS} Tagen in Arbeit die Karte gelb. Ein MR ohne Review wird nach ${GITLAB_STALE_DAYS} Tagen gelb.">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · Klick öffnet Jira · ${MR_ICON} ✓ approved · ! ohne Review · <b class="tb-legend-danger">✕</b> Pipeline rot</span>
       ${gitlabUnmappedCount() ? `<button type="button" class="tb-gl-map" onclick="openGitlabMappingForm()" title="MRs von GitLab-Usern, die noch keinem Teammitglied zugeordnet sind">GitLab-User zuordnen (${gitlabUnmappedCount()} offen)</button>` : ''}
       ${renderJiraChangesChip()}
     </div>
@@ -21218,11 +21224,12 @@ function renderMrChip(mr, options = {}) {
   const tone = mr.draft ? 'is-draft' : approvals ? 'is-ok' : stale ? 'is-warn' : '';
   const state = mr.draft ? 'Draft' : approvals ? `${approvals} approval${approvals === 1 ? '' : 's'}` : 'ohne approval';
   const pipe = mr.pipeline === 'failed' ? ' · Pipeline rot' : '';
+  const pipeState = { failed: 'rot', success: 'grün', running: 'läuft', pending: 'wartet' }[mr.pipeline] || '–';
   const url = esc(mr.url).replace(/"/g, '&quot;');
   return `<span class="tb-mr ${options.mini ? 'tb-mr-mini' : ''} ${tone} ${mr.pipeline === 'failed' ? 'is-failed' : ''}" role="link" tabindex="0" data-url="${url}"
     onclick="event.preventDefault();event.stopPropagation();openGitlabMr(this)"
-    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\n${state}${pipe} · ${gitlabAgeLabel(mr.createdAt, 'offen seit')}\nKlick öffnet GitLab`)}">${options.mini
-      ? `${MR_ICON}${mr.draft ? '' : approvals ? '✓' : stale ? '!' : ''}${pipe ? '<b>✕</b>' : ''}`
+    title="${esc(`MR ${mr.project}!${mr.iid}: ${mr.title}\nReview: ${state}\nPipeline: ${pipeState}\n${gitlabAgeLabel(mr.createdAt, 'offen seit')} · Klick öffnet GitLab`)}">${options.mini
+      ? `${MR_ICON}${mr.draft ? '' : approvals ? '<em class="tb-mr-ok">✓</em>' : `<em class="${stale ? 'tb-mr-warn' : 'tb-mr-open'}">!</em>`}${pipe ? '<b>✕</b>' : ''}`
       : `MR !${esc(mr.iid)} · ${esc(state)}${pipe ? ' · Pipeline <b>✕</b>' : ''}`}</span>`;
 }
 

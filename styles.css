@@ -7948,7 +7948,13 @@ a.tb-card:hover { background: var(--surface-hover); }
 .tb-mr-mini { gap: 2px; padding: 0 3px; font-weight: 800; border-color: transparent; background: none; font-size: 11px; }
 .tb-mr-mini svg { flex: none; }
 .tb-mr-mini.is-draft { opacity: .6; }
-.tb-mr-mini.is-ok, .tb-mr-mini.is-warn { background: none; border-color: transparent; }
+.tb-mr-mini em { font-style: normal; }
+.tb-mr-ok { color: var(--success, #10b981); }
+.tb-mr-warn { color: var(--warning); }
+.tb-mr-open { color: var(--text-muted); }
+.tb-mr-mini b { color: var(--danger); }
+.tb-legend-danger { color: var(--danger); }
+.tb-mr-mini.is-ok, .tb-mr-mini.is-warn { background: none; border-color: transparent; color: var(--text-secondary); }
 .tb-mr-mini:hover { border-color: var(--border); }
 .tb-open { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; background: var(--surface-hover); color: var(--text-secondary); border-radius: 6px; padding: 0 5px; }
 .tb-card-title { font-weight: 500; line-height: 1.35; }
