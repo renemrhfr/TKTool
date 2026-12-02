@@ -14,16 +14,16 @@ All screenshots use made-up people and tickets (see [Regenerating the
 screenshots](#regenerating-the-screenshots)).
 
 ![Übersicht](screenshots/dashboard.png)
-*Übersicht: the Jira review queue, Aufträge running over plan, GitLab merge requests and what's due*
+*Übersicht: what the team needs from you, your todos, merge requests, people*
 
-![Planung](screenshots/planner.png)
-*Planung: one block per person and Jira Auftrag, markers, support rotation*
+![Teamboard](screenshots/planner.png)
+*Teamboard: who works on what, since when, what waits in review — straight from Jira, no dates to maintain*
 
 ![1:1](screenshots/one-on-one.png)
 *A 1:1 with its carryover: open follow-ups, todos and signals since the last one*
 
 ![Standup](screenshots/standup.png)
-*Standup round: per person the Aufträge they're on, state and blockers*
+*Standup round: per person the Aufträge they're on, how long, state and blockers*
 
 ![Wochenabschluss](screenshots/weekly.png)
 *Weekly review: what got done, what's stuck, which gaps per person*
@@ -99,27 +99,45 @@ the other machine can name its source ("Änderung von windows · a1b2
 übernommen") instead of the anonymous "external change merged", and the
 settings menu lists who shares the folder and when they last synced.
 
-### Capacity blocks
+### Teamboard instead of a planner
 
-Planning works in *blocks* on a per-person timeline, created and resized by
-dragging. There are exactly two kinds: work on a Jira *Auftrag* (the ticket a
-person's subtasks hang under, or the ticket itself if it has no parent task)
-and absence. A block stores only person, Auftrag key, an estimated span and a
-manual "done" — everything else is derived from the imported Jira snapshot:
-the title, the open subtasks, whether the work is waiting in review, and
-whether the Auftrag is done. If Jira still shows work open after the estimate
-ran out, the bar keeps growing until today with a hatched tail; that is
-information, not a task.
+There used to be a planner with date-range blocks per person. It answered
+"who works on what" well, but every block had an end date that had to be
+dragged along whenever someone wasn't done yet — maintenance that felt like
+micromanagement and was mostly skipped. The Teamboard replaces it and
+stores no dates for work at all.
 
-Per person the timeline shows *frei ab* — the first workday after the last
-work they're bound to, with a directly following absence pushed along. The
-only thing that asks for a decision is the inbox: Aufträge someone has open
-work on but no block. Planning one appends it after the person's last block.
-The deliberate choice here is workday granularity and rough estimates — no
-hours, no story points. A team lead needs to see "when can this person take
-the next topic", not run a resource-leveling algorithm. People can be flagged
-for support duty per month (`supportMonate`), shown as a SUP badge in the
-planner and as a year strip in the person's detail.
+One column per person, one card per Jira *Auftrag* (the ticket a person's
+subtasks hang under, or the ticket itself if it has no parent). Ten subtasks
+on the same Auftrag are one card, "1 in Arbeit". The state is read from the
+Jira snapshot:
+
+- **In Arbeit**: the Auftrag is in one of the configured work statuses (e.g.
+  "In Umsetzung", set in the Jira import dialog; without a setting Jira's
+  "in progress" category counts) and the person has open subtasks on it.
+- **Wartet**: everything the person still has open on it sits in a handover
+  status (Review, QA).
+- **Als Nächstes**: assigned, but the Auftrag isn't in a work status yet.
+
+What replaces the end date is age: "seit 12 Tagen" counts from the moment
+the Auftrag entered a work status. Jira only reports when the status
+*category* changed, so the snapshot remembers the first import in which an
+Auftrag was in work (`workSince` in `jira-tickets.json`). From three
+Aufträge in parallel the person's bar turns red, from ten days a card turns
+yellow. Hovering a card lists its open subtasks and the latest standup
+updates; a click opens Jira.
+
+What Jira doesn't know — standup updates and "blockiert seit" — is stored per
+person and Auftrag. Technically that is a block without dates, so syncing,
+merging and the updates recorded in the planner era carry over unchanged.
+
+The only dates left are real ones. Absences keep their span. Markers are
+either a Code Freeze or a Release and belong to a Jira *Fix Version*; the
+release date can also come from Jira itself. A strip at the top shows four
+weeks of workdays with markers and absences. A card carries its Fix Version
+as a badge that turns yellow five workdays before the freeze and red when
+the freeze has passed and the work is still open. People can be flagged for
+support duty per month (`supportMonate`), shown as a SUP badge.
 
 ### Jira and GitLab freshness
 
@@ -127,16 +145,20 @@ Top right on the Übersicht, next to Monatsrückblicke, one button each for
 Jira and GitLab shows how old the last import is and opens the import. It
 turns yellow after a day, because the cards below then show yesterday.
 
-### Aufträge on the Übersicht
+### Braucht dich and Meine Todos
 
-The Übersicht doesn't list every open ticket — the planner already does.
-It shows only the Aufträge that take longer than planned: Jira still has
-them open after the block's estimate ran out. They are grouped per Auftrag
-with how many workdays over, who is on it and their open subtasks; next to
-it, what the team finished in the last seven days. Tickets waiting in QA or
-review are left out on purpose: they sit with another team and already show
-up in the Warteschlange. The Teamfokus below is about people only — next
-1:1, a quick point for it, what someone is working on right now.
+The Übersicht starts with what the team needs from you: a blocked Auftrag,
+someone with three or more Aufträge in parallel, an Auftrag still open
+after its Fix Version's freeze, a merge request without review for five
+days. Each entry has an "Als Todo" button that turns it into a todo for
+today; the entry stays until the cause is gone but shows that you're on it.
+
+Below it, your todos as one list. A date you set yourself means "I want to
+look at this then", not a deadline — so only todos marked as *harte Frist*
+turn red; everything else that's due lands in "Heute dran" with its age.
+"Warte auf andere" shows how long something has been waiting, with a
+button to note that you followed up. The Teamfokus below is about people:
+next 1:1, a quick point for it, what someone is working on right now.
 
 ### Merge requests
 
@@ -179,7 +201,7 @@ Friday to Sunday, the sidebar shows a "Wochenabschluss": Jira Aufträge the
 team resolved this week, todos done, wins, meetings held; what's overdue or
 has been waiting for more than a week; and per person, the gaps that don't
 announce themselves — no 1:1 in two weeks, no journal entry in 30 days,
-three or more tickets in parallel, Jira work without a planning block. It
+three or more Aufträge in parallel, something blocked. It
 maintains nothing of its own: "done this week" comes from the per-field sync
 timestamps, resolved tickets from the regular Jira import (which also asks
 for the team's Aufträge resolved in the last 7 days). Exports as Markdown.
@@ -201,8 +223,8 @@ unsent brain dump survives a reload until the day ends.
 ### Standup round
 
 A team meeting shows one row per participant with the Aufträge they're on
-that day — taken from planning and Jira, not typed. What gets typed is the
-state ("hängt an …"), and it's stored on the block as a dated update, plus a
+— taken from Jira, not typed — and the next freeze and release above it. What gets typed is the
+state ("hängt an …"), and it's stored per person and Auftrag as a dated update, plus a
 `blockedSince` when someone is stuck. That puts it back in front of you in
 the planner tooltip and at the next standup ("zuletzt 12.10.: …", "blockiert
 seit …"), which is what makes "stuck for three standups" visible. Anything

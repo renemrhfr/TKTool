@@ -277,15 +277,9 @@ let openTeamFocusPersonId = null;
 // haben. Zehn saubere Tickets sind kein Signal — und nur ein Signal gehoert
 // an den Avatar, der aus drei Metern Abstand noch lesbar ist.
 function teamFocusAttentionBadge(entry) {
-  const count = entry.drift?.unplanned.length || 0;
-  // Nichts offen heisst kein Badge: eine 0 waere nur Rauschen, und der ruhige
-  // Avatar ist selbst die Aussage.
-  if (!count) return {};
-  return {
-    count,
-    countTone: 'warn',
-    countTitle: `${count} ${count === 1 ? 'Auftrag' : 'Aufträge'} ohne Block`,
-  };
+  const blocked = entry.work ? [...entry.work.active, ...entry.work.waiting, ...entry.work.next].filter(i => i.blockedSince).length : 0;
+  if (!blocked) return {};
+  return { count: blocked, countTone: 'warn', countTitle: `${blocked} blockiert` };
 }
 
 // "urlaub bis 12.08." — ohne das Enddatum weiss man nur, dass jemand heute
@@ -343,7 +337,7 @@ function toggleTeamFocusCard(personId) {
     if (toggle) {
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', `Tickets von ${personName} ${open ? 'einklappen' : 'ausklappen'}`);
-      toggle.title = `Tickets ${open ? 'einklappen' : 'ausklappen'}`;
+      toggle.title = `Arbeit ${open ? 'einklappen' : 'ausklappen'}`;
     }
     if (detail) detail.hidden = !open;
   });
@@ -454,30 +448,27 @@ function renderTeamFocusOneOnOneMetric(entry) {
 
 // Statt "Jetzt 1 · Als Nächstes 0" steht da, woran die Person gerade
 // arbeitet — die Zahl allein zwingt zum Aufklappen.
-function renderTeamFocusNow(entry, workingBlocks) {
-  // Ein blockierter Block steht vorne: er ist das, was man aus dem
-  // eingeklappten Teamfokus heraus sehen muss.
-  const current = (workingBlocks.find(({ block }) => isBlockStuck(block)) || workingBlocks[0])?.block;
-  const next = entry.upcomingBlocks[0];
+function renderTeamFocusNow(entry) {
+  const work = entry.work;
+  if (!work) return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Kein Jira-Stand</span></span>';
+  const active = work.active;
+  const current = active.find(i => i.blockedSince) || active[0];
   if (current) {
-    // Bei mehreren parallelen steht das zuerst endende da. Die Anzahl gehoert
-    // in die Label-Zeile: viel Parallelarbeit ist selbst das Signal.
-    const count = workingBlocks.length;
-    const all = workingBlocks.map(({ block }) => `${isBlockStuck(block) ? '⛔ ' : ''}${blockJiraElsewhere(block) ? '↪ ' : ''}${blockDisplayLabel(block)}`).join('\n');
+    const count = active.length;
+    const all = active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title} (${workAgeLabel(i) || i.status})`).join('\n');
     return `
       <span class="tf-now"${count > 1 ? ` title="${esc(all)}"` : ''}>
-        <span class="tf-now-label">${count > 1 ? `Arbeitet an <span class="tf-now-count${count >= 3 ? ' is-high' : ''}">${count} parallel</span>` : 'Arbeitet an'}</span>
-        <span class="tf-now-title">${blockStuckMark(current)}${blockElsewhereMark(current)}${esc(blockDisplayLabel(current))}</span>
+        <span class="tf-now-label">${count > 1 ? `Arbeitet an <span class="tf-now-count${count >= TB_WIP_LIMIT ? ' is-high' : ''}">${count} parallel</span>` : `Arbeitet an · ${esc(workAgeLabel(current) || current.status)}`}</span>
+        <span class="tf-now-title">${current.blockedSince ? `<span class="blocked-mark" title="blockiert seit ${esc(formatDateShort(current.blockedSince))}">⛔</span>` : ''}${esc(current.title)}</span>
       </span>`;
   }
-  if (next) {
-    return `
-      <span class="tf-now tf-now-next">
-        <span class="tf-now-label">Ab ${esc(formatDateShort(next.start))}</span>
-        <span class="tf-now-title">${blockElsewhereMark(next)}${esc(blockDisplayLabel(next))}</span>
-      </span>`;
+  if (work.waiting.length) {
+    return `<span class="tf-now tf-now-next"><span class="tf-now-label">Wartet · ${esc(work.waiting[0].waitingStatus)}</span><span class="tf-now-title">${esc(work.waiting[0].title)}</span></span>`;
   }
-  return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Nichts eingeplant</span></span>';
+  if (work.next.length) {
+    return `<span class="tf-now tf-now-next"><span class="tf-now-label">Als Nächstes</span><span class="tf-now-title">${esc(work.next[0].title)}</span></span>`;
+  }
+  return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Nichts in Arbeit</span></span>';
 }
 
 // ------------------------------------------------------------
@@ -622,13 +613,14 @@ function renderReviews() {
       // Ohne Fenster: die Liste scrollt ohnehin, und "ab 12.08." sagt mehr
       // als eine Stichtagsgrenze, die man nicht mehr einstellen kann.
       const upcomingBlocks = personUpcomingBlocks(person.id, today);
-      const drift = jiraDriftForPerson(person);
+      const drift = null;
+      const work = personWorkItems(person);
       const nextOneOnOne = personNextOneOnOne(person.id);
       const unscheduledOneOnOne = nextOneOnOne ? null : personUnscheduledOneOnOne(person.id);
       const oneOnOneMissing = !nextOneOnOne;
       const entry = {
         person, absenceToday, activeBlocks, upcomingBlocks,
-        drift, nextOneOnOne, unscheduledOneOnOne, oneOnOneMissing,
+        drift, work, nextOneOnOne, unscheduledOneOnOne, oneOnOneMissing,
       };
       entry.attentionLevel = 'low';
       return entry;
@@ -648,18 +640,9 @@ function renderReviews() {
       </div>
     </div>
 
-    ${jiraWaitingTickets().length ? `<button class="dashboard-waiting" onclick="openWaitingQueue()"><strong>Warteschlange · ${jiraWaitingTickets().length} Tickets</strong><span>${esc(waitingStatusCounts(jiraWaitingTickets()))}</span><span>Teamweit ansehen →</span></button>` : ''}
-    ${renderJiraChanges()}
-    ${renderJiraAuftraegeCard()}
-    ${renderGitlabMergeRequests()}
+    ${renderNeedsYouCard(needsYouEntries())}
     <div class="review-grid">
-      <div class="card review-due-card">
-        <div class="card-header">
-          <span class="card-title">Fällig</span>
-          <span class="search-summary">${dueItems.length} Items</span>
-        </div>
-        ${renderReviewDueList(dueItems)}
-      </div>
+      ${renderMyTodosCard()}
       <div class="card review-team-focus-card">
         <div class="card-header">
           <span class="card-title">Teamfokus</span>
@@ -688,19 +671,23 @@ function renderReviews() {
                 ${renderTeamFocusOneOnOneMetric(entry)}
               </div>
               <div class="tf-work-metric">
-                ${renderTeamFocusNow(entry, workingBlocks)}
+                ${renderTeamFocusNow(entry)}
               </div>
               <span class="tf-card-actions">
                 <button class="tf-point-add" type="button" onclick="event.stopPropagation(); openOneOnOnePointForm('${entry.person.id}')" title="Punkt fürs nächste 1:1 notieren" aria-label="Punkt fürs 1:1 mit ${esc(entry.person.name)} notieren">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>
                 </button>
-                <button class="tf-card-toggle" type="button" aria-expanded="${open}" aria-controls="${esc(detailId)}" onclick="event.stopPropagation(); toggleTeamFocusCard('${entry.person.id}')" title="Tickets ${open ? 'einklappen' : 'ausklappen'}" aria-label="Tickets von ${esc(entry.person.name)} ${open ? 'einklappen' : 'ausklappen'}">
+                <button class="tf-card-toggle" type="button" aria-expanded="${open}" aria-controls="${esc(detailId)}" onclick="event.stopPropagation(); toggleTeamFocusCard('${entry.person.id}')" title="Arbeit ${open ? 'einklappen' : 'ausklappen'}" aria-label="Tickets von ${esc(entry.person.name)} ${open ? 'einklappen' : 'ausklappen'}">
                   <span aria-hidden="true">⌄</span>
                 </button>
               </span>
             </div>
             <div class="tf-card-detail" id="${esc(detailId)}"${open ? '' : ' hidden'}>
-              ${renderTeamFocusBlocks(entry)}
+              <div class="tf-blocks">
+                <div class="tf-blocks-head"><span>Arbeit laut Jira</span>
+                  <button class="tf-blocks-link" type="button" onclick="navigate('planung')">Teamboard öffnen →</button></div>
+                ${renderPersonWorkPanel(entry.person)}
+              </div>
             </div>
           </div>`;
         }).join('') : '<div style="color:var(--text-muted);font-size:14px">Keine Teammitglieder vorhanden</div>'}
@@ -721,7 +708,219 @@ function renderReviews() {
       </div>
     </div>
 
+    ${renderGitlabMergeRequests()}
     ${renderMonthlyFocusPanel(currentMonthLabel)}
     ${renderMonthImpactPanel(currentMonthLabel)}
   `;
+}
+
+// ------------------------------------------------------------
+// BRAUCHT DICH — was das Team gerade von dir braucht
+// ------------------------------------------------------------
+// Ganz oben auf der Uebersicht: Blocker, zu viel parallel, Auftraege nach
+// dem Code Freeze, liegengebliebene Reviews. Jeder Eintrag hat einen Knopf,
+// mit dem man ihn sofort zu seiner eigenen Aufgabe macht ("Als Todo").
+// Der Eintrag bleibt stehen, bis die Ursache weg ist, zeigt dann aber, dass
+// man sich schon kuemmert.
+function needsYouOpenTodo(sourceRef) {
+  return data.items.find(i => i.sourceRef === sourceRef && i.status !== 'done') || null;
+}
+
+function needsYouEntries() {
+  const entries = [];
+  const today = todayStr();
+  for (const person of data.persons.filter(p => p.type !== 'kontakt').sort(comparePersonsByName)) {
+    const work = personWorkItems(person);
+    if (!work) continue;
+    const first = person.name.split(' ')[0];
+    const all = [...work.active, ...work.waiting, ...work.next];
+    for (const item of all.filter(i => i.blockedSince)) {
+      const days = Math.max(0, workdaysBetween(item.blockedSince, today) - 1);
+      entries.push({
+        tone: 'danger', person, key: item.key, sourceRef: `blocked:${person.id}:${item.key}`,
+        title: `${first} ist blockiert`, subject: item.title,
+        meta: `⛔ seit ${formatDateShort(item.blockedSince)}${days ? ` (${days} ${days === 1 ? 'Werktag' : 'Werktage'})` : ''}${item.lastUpdate ? ` · „${item.lastUpdate.text}“` : ''}`,
+        todoText: `${item.key}: Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
+        href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
+        resolve: `setWorkBlocked('${person.id}','${esc(item.key)}',false)`,
+      });
+    }
+    if (work.active.length >= TB_WIP_LIMIT) {
+      entries.push({
+        tone: 'danger', person, sourceRef: `wip:${person.id}`,
+        title: `${first} hat ${work.active.length} Aufträge parallel`,
+        meta: work.active.map(i => `${i.title}${i.since ? ` (${workAgeLabel(i)})` : ''}`).join(' · '),
+        actions: `<button class="btn btn-primary btn-sm" onclick="openOneOnOnePointForm('${person.id}')">1:1-Punkt</button>
+          <button class="btn btn-secondary btn-sm" onclick="navigate('planung')">Teamboard</button>`,
+      });
+    }
+    for (const item of work.active) {
+      const late = item.fixVersions.map(v => versionBadge(v, true)).find(b => b.tone === 'danger');
+      if (!late || item.blockedSince) continue;
+      entries.push({
+        tone: 'danger', person, key: item.key, sourceRef: `release:${item.key}`,
+        title: `Fix Version ${late.name} ist durch, Auftrag noch offen`, subject: item.title,
+        meta: `${late.title} · @${person.name}`,
+        todoText: `${item.key}: mit ${first} klären, ob es noch in ${late.name} geht`,
+        href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
+      });
+    }
+  }
+  if (typeof gitlabOpenVisible === 'function') {
+    const cutoff = Date.now() - GITLAB_STALE_DAYS * 86400000;
+    for (const mr of gitlabOpenVisible()) {
+      if (mr.draft || gitlabApprovalCount(mr) || !(Date.parse(mr.createdAt) <= cutoff)) continue;
+      const author = mr.author ? (data.persons.find(p => personGitlabUsername(p) === mr.author.username) || null) : null;
+      entries.push({
+        tone: 'warn', person: author, sourceRef: `mr:${mr.url}`,
+        title: `MR ${gitlabAgeLabel(mr.createdAt, 'seit')} ohne Review`, key: `${mr.project}!${mr.iid}`, subject: mr.title,
+        meta: mr.author ? `@${mr.author.name}` : '',
+        todoText: `Review für ${mr.project}!${mr.iid} organisieren (${mr.title})`,
+        href: mr.url, hrefTitle: 'In GitLab öffnen',
+      });
+    }
+  }
+  return entries;
+}
+
+function addNeedsYouTodo(sourceRef) {
+  const entry = needsYouEntries().find(e => e.sourceRef === sourceRef);
+  if (!entry || needsYouOpenTodo(sourceRef)) return;
+  const today = todayStr();
+  data.items.push({
+    id: uid(), type: 'todo', status: 'todo', text: entry.todoText,
+    personId: entry.person ? entry.person.id : null, meetingId: null,
+    date: today, month: today.slice(0, 7), notes: null, sourceRef,
+  });
+  saveData(data);
+  toast('Als Todo für heute angelegt');
+  render();
+}
+
+function renderNeedsYouRow(entry) {
+  const taken = entry.todoText ? needsYouOpenTodo(entry.sourceRef) : null;
+  const actions = entry.actions || `
+    ${taken
+      ? `<button class="ny-taken" type="button" onclick="openEditItem('${taken.id}')" title="${esc(taken.text)}" style="border:none;background:none;cursor:pointer">✓ du kümmerst dich</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="addNeedsYouTodo(${JSON.stringify(entry.sourceRef).replace(/"/g, '&quot;')})" title="${esc(entry.todoText)}">Als Todo</button>`}
+    ${entry.resolve ? `<button class="btn btn-secondary btn-sm" onclick="${entry.resolve}" title="Blocker als gelöst markieren">gelöst</button>` : ''}
+    ${entry.href ? `<a class="ny-icon" href="${esc(entry.href)}" target="_blank" rel="noopener" title="${esc(entry.hrefTitle || 'Öffnen')}">↗</a>` : ''}`;
+  return `
+    <div class="ny-row is-${entry.tone} ${taken ? 'is-taken' : ''}">
+      ${entry.person ? personAvatar(entry.person, 'md') : ''}
+      <div class="ny-main">
+        <div class="ny-title">${esc(entry.title)}${entry.key ? `<span class="ny-key">${esc(entry.key)}</span>` : ''}${entry.subject ? ` ${esc(entry.subject)}` : ''}</div>
+        ${entry.meta ? `<div class="ny-meta">${esc(entry.meta)}</div>` : ''}
+      </div>
+      <div class="ny-actions">${actions}</div>
+    </div>`;
+}
+
+function renderNeedsYouCard(entries) {
+  return `
+    <div class="card ny-card">
+      <div class="card-header">
+        <span class="card-title">Braucht dich${entries.length ? ` <span class="review-due-section-count">${entries.length}</span>` : ''}</span>
+        <span class="search-summary">Blocker, zu viel parallel, Freeze, liegengebliebene Reviews</span>
+      </div>
+      ${entries.length ? entries.map(renderNeedsYouRow).join('') : '<div class="ny-empty">Gerade nichts — niemand blockiert, nichts liegt herum.</div>'}
+    </div>`;
+}
+
+// ------------------------------------------------------------
+// MEINE TODOS — eine Liste statt "Überfällig" und "Heute"
+// ------------------------------------------------------------
+// Ein selbst gesetztes Datum heisst "da will ich es anschauen", nicht
+// "Frist". Rot wird deshalb nur, was als harte Frist markiert ist; alles
+// andere steht in "Heute dran", mit dem Alter dahinter.
+function itemFieldChangedAt(item, field) {
+  const at = item && item._syncFields && item._syncFields[field] && item._syncFields[field].changedAt;
+  return at ? String(at).slice(0, 10) : '';
+}
+
+function daysAgoLabel(iso, today = todayStr()) {
+  if (!iso) return '';
+  const days = Math.max(0, daysBetween(iso, today) - 1);
+  if (days === 0) return 'heute';
+  if (days === 1) return 'seit gestern';
+  return `seit ${days} Tagen`;
+}
+
+function moveItemToNextWorkday(id) {
+  const item = data.items.find(i => i.id === id);
+  if (!item) return;
+  const next = nextWorkdayOnOrAfter(toISO(addDays(parseISO(todayStr()), 1)));
+  item.date = next;
+  item.month = next.slice(0, 7);
+  saveData(data);
+  toast(`Auf ${formatWeekdayShort(next)} ${formatDateShort(next)} verschoben`);
+  render();
+}
+
+function nudgeWaitingItem(id) {
+  const item = data.items.find(i => i.id === id);
+  if (!item) return;
+  item.nudgedAt = todayStr();
+  saveData(data);
+  toast('Nachgehakt — Zähler beginnt neu');
+  render();
+}
+
+function renderMyTodoRow(item, today) {
+  const linkedMeeting = item.meetingId ? data.meetings.find(m => m.id === item.meetingId) : null;
+  const deadline = item.deadline && item.date;
+  const deadlineChip = deadline
+    ? `<span class="mt-chip is-danger">${item.date === today ? 'Frist heute' : `Frist ${formatDateShort(item.date)}`}</span>` : '';
+  const meta = [
+    linkedMeeting ? meetingTitleText(linkedMeeting) : '',
+    item.sourceRef ? 'aus „Braucht dich“' : '',
+    previewText(item.notes),
+  ].filter(Boolean).join(' · ');
+  return `
+    <div class="mt-row ${deadline ? 'is-deadline' : ''}">
+      <button class="mt-check" type="button" onclick="toggleItem('${item.id}')" title="Erledigt">&#10003;</button>
+      <button class="mt-main" type="button" onclick="openEditItem('${item.id}')">
+        <span class="mt-title">${esc(item.text)}</span>${deadlineChip}${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
+        ${meta ? `<span class="mt-meta">${esc(meta)}</span>` : ''}
+      </button>
+      ${deadline ? '' : `<span class="mt-age">${esc(daysAgoLabel(item.date, today))}</span>`}
+      <button class="btn btn-secondary btn-sm" type="button" onclick="moveItemToNextWorkday('${item.id}')" title="Auf den nächsten Werktag schieben">morgen</button>
+    </div>`;
+}
+
+function renderMyWaitingRow(item, today) {
+  const since = [item.nudgedAt, itemFieldChangedAt(item, 'status') || item.date].filter(Boolean).sort().pop() || '';
+  const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
+  return `
+    <div class="mt-row">
+      <button class="mt-main" type="button" onclick="openEditItem('${item.id}')">
+        <span class="mt-title">${esc(item.text)}</span>${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
+        ${item.notes ? `<span class="mt-meta">${esc(previewText(item.notes))}</span>` : ''}
+      </button>
+      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">${item.nudgedAt === since ? 'nachgehakt' : 'wartet'} ${esc(daysAgoLabel(since, today))}</span>` : ''}
+      <button class="btn ${days >= 5 ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="nudgeWaitingItem('${item.id}')" title="Nachgehakt: Zähler neu starten">nachhaken</button>
+    </div>`;
+}
+
+function renderMyTodosCard() {
+  const today = todayStr();
+  const weekEnd = toISO(addDays(parseISO(today), 6));
+  const open = data.items.filter(i => !isGrowthEntry(i) && i.status !== 'done');
+  const dueNow = open.filter(i => i.status === 'todo' && i.date && i.date <= today)
+    .sort((a, b) => (!!b.deadline - !!a.deadline) || a.date.localeCompare(b.date));
+  const waiting = open.filter(i => i.status === 'waiting')
+    .sort((a, b) => (a.nudgedAt || itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(b.nudgedAt || itemFieldChangedAt(b, 'status') || b.date || ''));
+  const thisWeek = open.filter(i => i.status === 'todo' && i.date > today && i.date <= weekEnd).length;
+  const undated = open.filter(i => i.status === 'todo' && !i.date).length;
+  return `
+    <div class="card review-due-card">
+      <div class="card-header">
+        <span class="card-title">Meine Todos</span>
+        <span class="search-summary">${dueNow.length} heute dran</span>
+      </div>
+      <div class="mt-label">Heute dran</div>
+      ${dueNow.length ? dueNow.map(i => renderMyTodoRow(i, today)).join('') : '<div class="ny-empty">Nichts für heute.</div>'}
+      ${waiting.length ? `<div class="mt-label">Warte auf andere</div>${waiting.map(i => renderMyWaitingRow(i, today)).join('')}` : ''}
+      <div class="mt-foot">${thisWeek ? `Diese Woche noch ${thisWeek}` : 'Diese Woche sonst nichts'}${undated ? ` · ohne Datum ${undated}` : ''} · <button type="button" onclick="navigate('overview')">alle Aufgaben →</button></div>
+    </div>`;
 }

@@ -100,7 +100,7 @@ function restoreScrollState(snapshot) {
 
 const PAGE_TITLES = {
   reviews: 'Übersicht',
-  planung: 'Planung',
+  planung: 'Teamboard',
   overview: 'Aufgaben',
   meetings: 'Meetings',
   team: 'Team',
@@ -115,17 +115,16 @@ const PAGE_TITLES = {
 // zuerst fragt: was brennt, was ist heute, wer wartet auf ein 1:1.
 function renderPageHeadStats() {
   const today = todayStr();
-  const open = data.items.filter(item => item.type === 'todo' && item.status !== 'done' && item.status !== 'backlog' && item.date);
-  const overdue = open.filter(item => item.date < today).length;
-  const dueToday = open.filter(item => item.date === today).length;
+  const needs = needsYouEntries().filter(e => !(e.todoText && needsYouOpenTodo(e.sourceRef))).length;
+  const dueNow = data.items.filter(item => item.type === 'todo' && item.status === 'todo' && item.date && item.date <= today).length;
   const weekEnd = toISO(addDays(parseISO(today), 6));
   const meetingsToday = data.meetings.filter(meeting => meeting.date === today).length;
   const oneOnOnes = data.meetings.filter(meeting => meeting.type === 'oneOnOne' && meeting.date >= today && meeting.date <= weekEnd).length;
   const stat = (value, label, tone = '') => `<span class="page-stat${tone ? ' page-stat-' + tone : ''}"><strong>${value}</strong>${label}</span>`;
   return `
     <div class="page-head-stats">
-      ${stat(overdue, 'überfällig', overdue ? 'danger' : '')}
-      ${stat(dueToday, 'heute fällig', dueToday ? 'warning' : '')}
+      ${stat(needs, needs === 1 ? 'braucht dich' : 'brauchen dich', needs ? 'danger' : '')}
+      ${stat(dueNow, 'heute dran', dueNow ? 'warning' : '')}
       ${stat(meetingsToday, meetingsToday === 1 ? 'Meeting heute' : 'Meetings heute')}
       ${stat(oneOnOnes, oneOnOnes === 1 ? '1:1 diese Woche' : '1:1s diese Woche')}
     </div>
@@ -144,7 +143,9 @@ function renderPageHeadActions(view) {
     case 'notizen':
       return isSudoMode() ? btn('+ Notiz', 'openNoteForm()', true) : '';
     case 'planung':
-      return btn('+ Block', 'openBlockForm(null)', true);
+      return btn('Abwesenheit', 'openAbsenceForm()')
+        + btn('Support-Rotation', 'openSupportEditor()')
+        + btn('+ Marker', 'openMarkerForm(null)', true);
     case 'team':
       return btn('+ Teammitglied', "openPersonForm(null, 'team')", true);
     case 'kontakte':
@@ -212,7 +213,7 @@ function render() {
     case 'meetings': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'meetings:detail': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'reviews': app.innerHTML = renderReviews(); break;
-    case 'planung': app.innerHTML = renderPlanung(); break;
+    case 'planung': app.innerHTML = renderTeamboard(); break;
     case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
     case 'search': app.innerHTML = renderSearch(); break;
     case 'woche': app.innerHTML = renderWeeklyReview(); break;

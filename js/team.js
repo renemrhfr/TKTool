@@ -38,6 +38,7 @@ function openJiraImport() {
       <div class="form-group">${intro}</div>
       ${renderJiraStatusFilter()}
       ${renderJiraHandoverFilter()}
+      ${renderJiraWorkFilter()}
       <div class="form-group">
         <label class="form-label">2 &middot; Antwort hier einfügen</label>
         <textarea class="form-textarea" id="jiraImportText" rows="8" placeholder='{"issues":[...]}' autofocus></textarea>
@@ -110,6 +111,35 @@ function renderJiraHandoverFilter() {
       </div>
     </div>
   `;
+}
+
+// Ab welchem Status ein Auftrag "in Arbeit" ist (z.B. In Umsetzung).
+// Davor gilt er im Teamboard als "Als Naechstes".
+function renderJiraWorkFilter() {
+  const known = jiraKnownStatuses().filter(s => !isJiraStatusExcluded(s) && !isJiraHandoverStatus(s));
+  if (!known.length) return '';
+  const picked = jiraWorkStatuses().length;
+  return `
+    <div class="form-group">
+      <label class="form-label">Status &mdash; Auftrag in Arbeit</label>
+      <div class="jira-status-filter">
+        ${known.map(status => `
+          <button type="button" class="jira-status-chip ${isJiraWorkStatus(status) ? 'work' : ''}"
+            onclick="toggleJiraWorkFilter(${JSON.stringify(status).replace(/"/g, '&quot;')})">${esc(status)}</button>
+        `).join('')}
+      </div>
+      <div class="form-hint">
+        ${picked
+          ? `Ein Auftrag in ${picked === 1 ? 'diesem Status' : 'diesen Status'} zählt im Teamboard als „in Arbeit“, ab da läuft „seit X Tagen“. Zugewiesen, aber davor: „Als Nächstes“.`
+          : 'Keiner gewählt — dann gilt Jiras Kategorie „in Arbeit“. Markiere den Status des Auftrags, ab dem wirklich umgesetzt wird (z.B. In Umsetzung).'}
+      </div>
+    </div>
+  `;
+}
+
+function toggleJiraWorkFilter(status) {
+  toggleJiraWorkStatus(status);
+  reopenJiraImportKeepingDraft();
 }
 
 function toggleJiraHandoverFilter(status) {
@@ -220,37 +250,16 @@ function personOpenPlanBlocks(personId, date = todayStr()) {
 }
 
 function renderPersonPlanBlocks(person) {
-  const today = todayStr();
-  const running = personOpenPlanBlocks(person.id, today);
-  const upcoming = personUpcomingBlocks(person.id, today);
-  const shownUpcoming = upcoming.slice(0, TEAM_UPCOMING_BLOCKS);
-  const moreUpcoming = upcoming.length - shownUpcoming.length;
-  const absence = personAbsenceOnDate(person.id, today);
-  const empty = absence
-    ? `${esc(teamFocusAbsenceLabel(absence))} &middot; kein laufender Block`
-    : 'Kein laufender Block';
   return `
     <div class="team-section-block team-section-planung">
-      <div class="card-header">
-        <span class="card-title">Laufende Bl&ouml;cke (${running.length})</span>
-        <button class="tf-blocks-link" type="button" onclick="navigate('planung',{planungPerson:'${person.id}'})">In der Planung &ouml;ffnen &rarr;</button>
+      <div class="tf-blocks-head">
+        <h3 style="margin:0">Arbeit laut Jira</h3>
+        <button class="tf-blocks-link" type="button" onclick="navigate('planung')">Im Teamboard zeigen &rarr;</button>
       </div>
-      ${running.length
-        ? `<div class="tf-plan-group-rows">${running.map(b => renderTeamFocusBlockRow(b, 'active')).join('')}</div>`
-        : `<div class="team-empty-copy">${empty}</div>`}
-      ${shownUpcoming.length ? `
-        <div class="team-plan-upcoming">
-          <div class="tf-context-heading"><strong>Danach geplant <span class="tf-blocks-count">${upcoming.length}</span></strong>${moreUpcoming ? `<span>+${moreUpcoming} ${moreUpcoming === 1 ? 'weiterer' : 'weitere'} in der Planung</span>` : ''}</div>
-          <div class="tf-plan-group-rows">${shownUpcoming.map(b => renderTeamFocusBlockRow(b, 'upcoming')).join('')}</div>
-        </div>
-      ` : ''}
-    </div>
-  `;
+      ${renderPersonWorkPanel(person, { withMrs: true })}
+    </div>`;
 }
 
-// ============================================================
-// TEAM VIEW
-// ============================================================
 function renderTeam() {
   const sudo = isSudoMode();
   const teamPersons = data.persons

@@ -1624,15 +1624,15 @@ function deleteBlock(id) {
   render();
 }
 
-function openMarkerForm(markerId) {
+// Marker sind Code Freeze oder Release und gehoeren zu einer Fix Version.
+// Darueber weiss das Teamboard, gegen welches Datum ein Auftrag laeuft.
+// Alte Marker ohne Typ werden beim Bearbeiten einem Typ zugeordnet.
+function openMarkerForm(markerId, prefillDate = '') {
   const m = markerId ? (data.markers || []).find(x => x.id === markerId) : null;
-  const date = m ? m.date : todayStr();
-  const color = m ? m.color : MARKER_COLORS[0];
-  const swatches = MARKER_COLORS.map(c => `
-    <label class="marker-swatch ${c === color ? 'selected' : ''}" style="background:${c}">
-      <input type="radio" name="markerColor" value="${c}" ${c === color ? 'checked' : ''}>
-    </label>
-  `).join('');
+  const date = m ? m.date : (prefillDate || todayStr());
+  const kind = m ? (markerKind(m) || (/freeze/i.test(m.label || '') ? 'freeze' : 'release')) : 'freeze';
+  const version = m ? (m.version || '') : '';
+  const versions = jiraKnownVersions();
   document.getElementById('modal').innerHTML = `
     <div class="modal-header">
       <span class="modal-title">${m ? 'Marker bearbeiten' : 'Neuer Marker'}</span>
@@ -1640,16 +1640,20 @@ function openMarkerForm(markerId) {
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Label</label>
-        <input class="form-input" id="markerLabel" value="${m ? esc(m.label || '') : ''}" placeholder="z.B. Release 4.2, Code Freeze" autofocus>
+        <label class="form-label">Art</label>
+        <div class="filters marker-kind-toggle">
+          ${MARKER_KINDS.map(k => `<label class="filter-btn ${k.val === kind ? 'active' : ''}"><input type="radio" name="markerKind" value="${k.val}" ${k.val === kind ? 'checked' : ''} hidden onchange="document.querySelectorAll('.marker-kind-toggle .filter-btn').forEach(el => el.classList.toggle('active', el.contains(this)))">${k.label}</label>`).join('')}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fix Version</label>
+        <input class="form-input" id="markerVersion" list="markerVersionList" value="${esc(version)}" placeholder="z.B. 26.4" autocomplete="off" autofocus>
+        <datalist id="markerVersionList">${versions.map(v => `<option value="${esc(v.name)}">${v.releaseDate ? `Release laut Jira ${formatDate(v.releaseDate)}` : ''}</option>`).join('')}</datalist>
+        <div class="form-hint">Tickets mit dieser Fix Version werden gegen dieses Datum geprüft.${versions.length ? '' : ' Nach dem nächsten Jira-Import stehen die Versionen zur Auswahl.'}</div>
       </div>
       <div class="form-group">
         <label class="form-label">Datum</label>
         <input type="date" class="form-input" id="markerDate" value="${date}">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Farbe</label>
-        <div class="marker-swatches" onclick="onMarkerSwatchClick(event)">${swatches}</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary" style="flex:1;min-width:140px" onclick="saveMarker('${markerId || ''}')">Speichern</button>
@@ -1661,26 +1665,22 @@ function openMarkerForm(markerId) {
   openOverlay();
 }
 
-function onMarkerSwatchClick(e) {
-  const label = e.target.closest('.marker-swatch');
-  if (!label) return;
-  document.querySelectorAll('.marker-swatch').forEach(el => el.classList.remove('selected'));
-  label.classList.add('selected');
-}
-
 function saveMarker(id) {
-  const label = document.getElementById('markerLabel').value.trim();
+  const version = document.getElementById('markerVersion').value.trim();
   const date = document.getElementById('markerDate').value;
-  const colorInput = document.querySelector('input[name="markerColor"]:checked');
-  const color = colorInput ? colorInput.value : MARKER_COLORS[0];
+  const kindInput = document.querySelector('input[name="markerKind"]:checked');
+  const kind = kindInput ? kindInput.value : 'freeze';
   if (!date) { toast('Datum nötig'); return; }
+  if (!version) { toast('Fix Version nötig'); return; }
+  const label = `${MARKER_KINDS.find(k => k.val === kind).label} ${version}`;
+  const color = MARKER_KINDS.find(k => k.val === kind).color;
   if (!data.markers) data.markers = [];
   if (id) {
     const m = data.markers.find(x => x.id === id);
     if (!m) return;
-    Object.assign(m, { label, date, color });
+    Object.assign(m, { label, date, color, kind, version });
   } else {
-    data.markers.push({ id: uid(), label, date, color });
+    data.markers.push({ id: uid(), label, date, color, kind, version });
   }
   saveData(data);
   closeOverlay();

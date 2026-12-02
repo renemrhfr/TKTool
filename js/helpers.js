@@ -85,6 +85,9 @@ function updateJiraStatusSetting(patch) {
     // Status, bei denen das Ticket nicht mehr beim Entwickler liegt (QA,
     // Review, Abnahme). Kapazitaets-Signal, kein Ausschluss.
     handover: normalizeStatusList(patch.handover ?? (current && current.handover)),
+    // Status des Auftrags, ab dem er als "in Arbeit" zaehlt (z.B. In
+    // Umsetzung). Leer = Jiras Status-Kategorie "in Arbeit".
+    work: normalizeStatusList(patch.work ?? (current && current.work)),
   };
   if (current) Object.assign(current, next);
   else (data.settings = data.settings || []).push(next);
@@ -184,7 +187,11 @@ function jiraKnownStatuses() {
   for (const list of Object.values((jiraSyncData && jiraSyncData.assignees) || {})) {
     for (const t of list || []) if (t.status) inSnapshot.push(t.status);
   }
-  return normalizeStatusList([...(setting ? setting.seen || [] : []), ...jiraExcludedStatuses(), ...inSnapshot]);
+  for (const ref of Object.values((jiraSyncData && jiraSyncData.refs) || {})) if (ref.status) inSnapshot.push(ref.status);
+  for (const list of Object.values((jiraSyncData && jiraSyncData.assignees) || {})) {
+    for (const t of list || []) if (t.parentStatus) inSnapshot.push(t.parentStatus);
+  }
+  return normalizeStatusList([...(setting ? setting.seen || [] : []), ...jiraExcludedStatuses(), ...jiraWorkStatuses(), ...inSnapshot]);
 }
 
 // Beim Import gesehene Status merken — aber nur speichern, wenn wirklich ein
@@ -744,7 +751,7 @@ function jiraQueryUrl() {
 
   const params = new URLSearchParams({
     jql,
-    fields: 'summary,status,priority,issuetype,updated,assignee,resolution,resolutiondate,parent',
+    fields: 'summary,status,priority,issuetype,updated,assignee,resolution,resolutiondate,parent,fixVersions,statuscategorychangedate',
     maxResults: String(JIRA_QUERY_MAX_RESULTS),
   });
   return `${base}/rest/api/3/search/jql?${params}`;
@@ -753,11 +760,17 @@ function jiraQueryUrl() {
 // Welche Keys die Abfrage zusaetzlich mitholen muss: die Auftraege offener
 // Bloecke — deren Status entscheidet, ob ein Block erledigt ist, auch wenn
 // der Auftrag jemand anderem gehoert.
+// Dazu die Auftraege ueber den Subtasks des Teams: erst deren eigener
+// Datensatz traegt Fix Version und Release-Datum. Neue Auftraege kommen
+// damit einen Import spaeter dazu.
 function jiraPlannedRefKeys() {
-  return (data.blocks || [])
+  const keys = (data.blocks || [])
     .filter(b => !b.done && b.jiraRef && b.typ !== 'abwesenheit')
-    .map(b => jiraAuftragKey(b.jiraRef))
-    .filter((key, i, all) => key && all.indexOf(key) === i);
+    .map(b => jiraAuftragKey(b.jiraRef));
+  for (const list of Object.values((jiraSyncData && jiraSyncData.assignees) || {})) {
+    for (const t of list || []) if (t.parentKey && jiraIsSubtask(t)) keys.push(t.parentKey);
+  }
+  return keys.filter((key, i, all) => key && all.indexOf(key) === i);
 }
 
 // Jira gegen Planung: Auftraege, an denen jemand offene Arbeit hat, fuer die

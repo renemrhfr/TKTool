@@ -484,6 +484,7 @@ function openEditItem(id) {
         <div class="form-group">
           <label class="form-label">Datum</label>
           <input type="date" class="form-input" id="editDate" value="${item.status === 'backlog' ? '' : item.date}">
+          <label class="form-check-inline" title="Nur echte Fristen werden auf der Übersicht rot — ein selbst gesetztes Datum rutscht einfach in „Heute dran“."><input type="checkbox" id="editDeadline" ${item.deadline ? 'checked' : ''}> harte Frist</label>
         </div>
       </div>
       <div class="form-group">
@@ -516,6 +517,7 @@ function saveEditItem(id) {
   item.type = document.getElementById('editType').value;
   item.personId = item.type === 'win' ? null : (document.getElementById('editPerson').value || null);
   item.date = nextDate;
+  item.deadline = !!document.getElementById('editDeadline')?.checked && !!nextDate;
   item.notes = document.getElementById('editNotes').value.trim() || null;
   if (isGrowthType(item.type)) {
     if (!item.personId || !isTeamMemberId(item.personId)) {
@@ -806,25 +808,12 @@ function updateMeetingStatusPreview() {
   if (carryoverPreview) carryoverPreview.innerHTML = renderMeetingFormCarryoverPreview(isOneOnOne, personId, date);
 }
 
-function renderMeetingFormStatusPreview(dateISO, isOneOnOne, personId, teamMeeting = true) {
-  if (!dateISO) return '';
-  if (isOneOnOne) {
-    if (!personId) return '';
-    const person = data.persons.find(p => p.id === personId);
-    return renderMeetingTeamStatusForDate(dateISO, {
-      inForm: true,
-      personIds: [personId],
-      heading: person ? person.name : '1:1-Status',
-      idPrefix: 'meeting-preview-oneonone',
-    });
-  }
-  if (!teamMeeting) return '';
-  // Die ganze Timeline gehoert ins Meeting, nicht ins Anlege-Formular — hier
-  // reicht der Hinweis, dass sie beim Oeffnen dabei ist.
-  const weekStart = startOfWeek(parseISO(dateISO));
-  return `<div class="meeting-planner-note">planner
-    <span>Team-Status KW ${formatDateShort(toISO(weekStart))}–${formatDateShort(toISO(addDays(weekStart, 4)))} ist im Meeting dabei</span>
-  </div>`;
+// Im Anlege-Formular eines 1:1 kurz zeigen, woran die Person laut Jira
+// arbeitet. Teammeetings brauchen keine Vorschau mehr.
+function renderMeetingFormStatusPreview(dateISO, isOneOnOne, personId) {
+  if (!isOneOnOne || !personId) return '';
+  const person = data.persons.find(p => p.id === personId);
+  return person ? `<div class="meeting-status-preview">${renderPersonWorkPanel(person)}</div>` : '';
 }
 
 function renderMeetingFormCarryoverPreview(isOneOnOne, personId, dateISO) {

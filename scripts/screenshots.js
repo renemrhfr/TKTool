@@ -28,7 +28,7 @@ const files = {
 // Jeder Screenshot: Theme, Ansicht, optional Vorbereitung im Browser.
 const shots = [
   { name: 'dashboard', theme: 'daylight', view: 'reviews' },
-  { name: 'planner', theme: 'daylight', view: 'planung', prepare: 'fourWeeks', height: 1020 },
+  { name: 'planner', theme: 'daylight', view: 'planung', height: 1020 },
   { name: 'one-on-one', theme: 'daylight', view: 'meetings', prepare: 'openOneOnOne' },
   { name: 'standup', theme: 'daylight', view: 'meetings', prepare: 'openStandup' },
   { name: 'team', theme: 'daylight', view: 'team' },

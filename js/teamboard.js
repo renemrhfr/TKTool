@@ -1,0 +1,527 @@
+// ============================================================
+// TEAMBOARD — wer arbeitet woran, ohne Datumspflege
+// ============================================================
+// Die Planung mit Von-Bis-Bloecken hat ein Problem: wird jemand nicht
+// fertig, muss man das Datum nachziehen. Das Teamboard liest stattdessen
+// alles aus Jira ab: welcher Auftrag gerade in Umsetzung ist, seit wann,
+// was in Review/QA wartet und was als Naechstes zugewiesen ist. Gespeichert
+// wird nur, was Jira nicht weiss: Standup-Updates und "blockiert seit".
+//
+// Die Einheit ist der Auftrag (das Ticket ueber den Subtasks), nicht der
+// Subtask. Zehn Subtasks am selben Auftrag sind "1 in Arbeit".
+
+// --- Welche Status heissen "in Arbeit"? ----------------------------
+function jiraWorkStatuses() {
+  const setting = jiraStatusSetting();
+  return normalizeStatusList(setting && setting.work);
+}
+
+function isJiraWorkStatus(status) {
+  const name = String(status || '').trim().toLowerCase();
+  return !!name && jiraWorkStatuses().some(s => s.toLowerCase() === name);
+}
+
+function toggleJiraWorkStatus(status) {
+  const name = String(status || '').trim();
+  if (!name) return;
+  const current = jiraWorkStatuses();
+  updateJiraStatusSetting({
+    work: isJiraWorkStatus(name)
+      ? current.filter(s => s.toLowerCase() !== name.toLowerCase())
+      : current.concat(name),
+  });
+}
+
+// Ist der Auftrag in Umsetzung? Mit Einstellung zaehlt nur die Liste. Ohne
+// faellt es auf Jiras Status-Kategorie zurueck, damit das Board auch vor dem
+// ersten Einstellen etwas Sinnvolles zeigt.
+function isAuftragStatusInWork(status, statusCategory) {
+  if (statusCategory === 'done') return false;
+  if (jiraWorkStatuses().length) return isJiraWorkStatus(status);
+  return statusCategory === 'indeterminate' && !isJiraHandoverStatus(status);
+}
+
+// Alles, was der Snapshot ueber einen Auftrag weiss. Der eigene Datensatz
+// (refs) hat Fix Version und Datum; sonst reicht der Status, den jeder
+// Subtask im parent-Feld mitbringt.
+function auftragInfo(key, fallbackTicket = null) {
+  const own = jiraTicketInfo(key);
+  const viaChild = fallbackTicket && fallbackTicket.parentKey === key ? fallbackTicket : null;
+  return {
+    key,
+    summary: (own && own.summary) || jiraSummaryForKey(key) || (viaChild && viaChild.parentSummary) || key,
+    status: (own && own.status) || (viaChild && viaChild.parentStatus) || '',
+    statusCategory: (own && own.statusCategory) || (viaChild && viaChild.parentStatusCategory) || '',
+    fixVersions: (own && own.fixVersions) || [],
+    statusChangedAt: (own && own.statusChangedAt) || '',
+  };
+}
+
+// Beim Import: seit wann ist jeder Auftrag in Umsetzung? Jira liefert nur
+// den Wechsel der Status-Kategorie, nicht den Wechsel in einen bestimmten
+// Status. Deshalb merkt sich der Snapshot den ersten Import, in dem der
+// Auftrag in Arbeit war. Beim allerersten Mal (oder nach einer geaenderten
+// Einstellung) muss die Kategorie-Aenderung aus Jira reichen.
+function jiraWorkSinceFor(prev, next) {
+  const today = todayStr();
+  const prevSince = (prev && prev.workSince) || {};
+  const prevInWork = new Set();
+  const collect = (snap, onKey) => {
+    const seen = new Map();
+    for (const list of Object.values((snap && snap.assignees) || {})) {
+      for (const t of list || []) {
+        const sub = jiraIsSubtask(t) && t.parentKey;
+        const key = sub ? t.parentKey : String(t.key || '').toUpperCase();
+        const ref = (snap.refs || {})[key];
+        const status = ref ? ref.status : sub ? t.parentStatus : t.status;
+        const cat = ref ? ref.statusCategory : sub ? t.parentStatusCategory : t.statusCategory;
+        const changed = (ref && ref.statusChangedAt) || (!sub && t.statusChangedAt) || '';
+        if (!seen.has(key)) seen.set(key, { status, cat, changed });
+      }
+    }
+    for (const [key, info] of seen) onKey(key, info);
+  };
+  collect(prev, (key, info) => { if (isAuftragStatusInWork(info.status, info.cat)) prevInWork.add(key); });
+  const since = {};
+  collect(next, (key, info) => {
+    if (!isAuftragStatusInWork(info.status, info.cat)) return;
+    if (prevSince[key]) since[key] = prevSince[key];
+    else if (prev && !prevInWork.has(key)) since[key] = today;
+    else since[key] = (info.changed || '').slice(0, 10) || today;
+  });
+  return since;
+}
+
+function auftragWorkSince(info) {
+  const stored = jiraSyncData && jiraSyncData.workSince && jiraSyncData.workSince[info.key];
+  return stored || (info.statusChangedAt || '').slice(0, 10) || '';
+}
+
+// --- Was Jira nicht weiss: Updates und Blocker ----------------------
+// Gespeichert wird beides an einem schlanken Datensatz pro Person und
+// Auftrag. Technisch ist das ein Block ohne Datum: so laufen Sync, Merge
+// und Aufraeumen ueber die vorhandenen Wege, und die Updates aus der Zeit
+// der Planung sind ohne Migration weiter da.
+function workRecord(personId, key) {
+  const list = (data.blocks || []).filter(b => b.personId === personId && !isAbsenceBlock(b)
+    && b.jiraRef && jiraAuftragKey(b.jiraRef) === key);
+  if (!list.length) return null;
+  // Der mit Inhalt gewinnt, sonst der zuletzt angelegte.
+  return list.find(b => b.blockedSince) || list.find(b => blockUpdates(b).length) || list[list.length - 1];
+}
+
+function ensureWorkRecord(personId, key) {
+  const existing = workRecord(personId, key);
+  if (existing) return existing;
+  const record = {
+    id: uid(), personId, typ: 'ticket', label: jiraSummaryForKey(key) || key,
+    start: '', end: '', done: false, jiraRef: key, jiraSummary: null, notiz: null,
+  };
+  data.blocks.push(record);
+  return record;
+}
+
+function workUpdatesFor(personId, key) {
+  const list = (data.blocks || []).filter(b => b.personId === personId && !isAbsenceBlock(b)
+    && b.jiraRef && jiraAuftragKey(b.jiraRef) === key);
+  return list.flatMap(b => blockUpdates(b).map(u => ({ ...u, recordId: b.id })))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+}
+
+function workBlockedSince(personId, key) {
+  const r = workRecord(personId, key);
+  return r && r.blockedSince ? r.blockedSince : '';
+}
+
+function addWorkUpdate(personId, key, text, meetingId = null, date = todayStr()) {
+  const clean = String(text || '').trim();
+  if (!clean) return false;
+  const r = ensureWorkRecord(personId, key);
+  r.updates = [...blockUpdates(r), { id: uid(), date, text: clean, meetingId }];
+  saveData(data);
+  return true;
+}
+
+function setWorkBlocked(personId, key, blocked, date = todayStr()) {
+  const r = ensureWorkRecord(personId, key);
+  r.blockedSince = blocked ? (r.blockedSince || date) : null;
+  // Wer den Blocker aufloest, raeumt auch "du kuemmerst dich" ab.
+  if (!blocked) r.needsYouTodoId = null;
+  saveData(data);
+  render();
+}
+
+// --- Releases: Fix Version, Freeze, Release ---------------------------
+// Marker sind Freeze oder Release und haengen an einer Fix Version. Das
+// Release-Datum kann auch aus Jira kommen (Fix Version mit releaseDate).
+const MARKER_KINDS = [
+  { val: 'freeze', label: 'Code Freeze', color: '#ef4444' },
+  { val: 'release', label: 'Release', color: '#3b82f6' },
+];
+
+function markerKind(marker) {
+  if (marker && (marker.kind === 'freeze' || marker.kind === 'release')) return marker.kind;
+  return '';
+}
+
+function markerTitle(marker) {
+  const kind = MARKER_KINDS.find(k => k.val === markerKind(marker));
+  if (kind && marker.version) return `${kind.label} ${marker.version}`;
+  return marker.label || (kind ? kind.label : 'Marker');
+}
+
+function markerColor(marker) {
+  const kind = MARKER_KINDS.find(k => k.val === markerKind(marker));
+  return kind ? kind.color : (marker.color || 'var(--accent)');
+}
+
+function jiraKnownVersions() {
+  const names = new Map();
+  const add = v => { if (v && v.name && !names.has(v.name)) names.set(v.name, v); };
+  for (const ref of Object.values((jiraSyncData && jiraSyncData.refs) || {})) (ref.fixVersions || []).forEach(add);
+  for (const list of Object.values((jiraSyncData && jiraSyncData.assignees) || {})) {
+    for (const t of list || []) (t.fixVersions || []).forEach(add);
+  }
+  for (const m of data.markers || []) if (m.version) add({ name: m.version, releaseDate: '' });
+  return [...names.values()].sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+}
+
+function versionDates(name) {
+  const markers = (data.markers || []).filter(m => m.version === name);
+  const freeze = markers.find(m => markerKind(m) === 'freeze');
+  const release = markers.find(m => markerKind(m) === 'release');
+  const jira = jiraKnownVersions().find(v => v.name === name);
+  return {
+    freeze: freeze ? freeze.date : '',
+    release: release ? release.date : ((jira && jira.releaseDate) || ''),
+  };
+}
+
+// Badge pro Fix Version. Farbe nur, wenn die Arbeit noch laeuft: gelb ab
+// fuenf Werktagen vor dem Freeze (oder Release, wenn es keinen gibt), rot
+// danach.
+function versionBadge(version, stillOpen) {
+  const dates = versionDates(version.name);
+  const cutoff = dates.freeze || dates.release;
+  let tone = '', title = `Fix Version ${version.name}`;
+  if (cutoff) {
+    const today = todayStr();
+    const label = dates.freeze ? 'Code Freeze' : 'Release';
+    title += ` · ${label} ${formatDate(cutoff)}`;
+    if (stillOpen && cutoff < today) { tone = 'danger'; title += ' — vorbei, noch offen'; }
+    else if (stillOpen && workdaysBetween(today, cutoff) - 1 <= 5) { tone = 'warn'; title += ` — in ${Math.max(0, workdaysBetween(today, cutoff) - 1)} Werktagen`; }
+  }
+  return { name: version.name, tone, title };
+}
+
+function renderVersionBadges(item) {
+  return (item.fixVersions || []).map(v => {
+    const b = versionBadge(v, item.state !== 'done');
+    return `<span class="tb-version ${b.tone ? 'tb-version-' + b.tone : ''}" title="${esc(b.title)}">${esc(b.name)}</span>`;
+  }).join('');
+}
+
+// --- Das Modell pro Person -------------------------------------------
+// active   Auftrag in Umsetzung, die Person hat offene Subtasks dazu
+// waiting  alles Offene der Person liegt in Review/QA
+// next     zugewiesen, aber der Auftrag ist noch nicht in Umsetzung
+function personWorkItems(person) {
+  const tickets = jiraTicketsForPerson(person);
+  if (tickets === null) return null;
+  const groups = new Map();
+  for (const t of tickets) {
+    if (t.statusCategory === 'done') continue;
+    const key = jiraAuftragKey(t.key);
+    if (!groups.has(key)) groups.set(key, { key, tickets: [], sample: t });
+    groups.get(key).tickets.push(t);
+  }
+  const items = [];
+  for (const g of groups.values()) {
+    const info = auftragInfo(g.key, g.sample);
+    if (info.statusCategory === 'done') continue;
+    const subtasks = g.tickets.filter(t => t.key !== g.key);
+    const allHandover = g.tickets.every(t => isJiraHandoverStatus(t.status));
+    const inWork = isAuftragStatusInWork(info.status, info.statusCategory)
+      // Direkt zugewiesener Auftrag ohne Subtasks: sein eigener Status zaehlt.
+      || (!subtasks.length && isAuftragStatusInWork(g.tickets[0].status, g.tickets[0].statusCategory));
+    const state = allHandover ? 'waiting' : inWork ? 'active' : 'next';
+    const blockedSince = workBlockedSince(person.id, g.key);
+    const updates = workUpdatesFor(person.id, g.key);
+    const since = state === 'active' ? auftragWorkSince(info) : '';
+    items.push({
+      personId: person.id, key: g.key, title: info.summary, status: info.status, state,
+      tickets: g.tickets, subtasks, fixVersions: info.fixVersions, since,
+      days: since ? Math.max(0, daysBetween(since, todayStr()) - 1) : 0,
+      blockedSince, updates, lastUpdate: updates[updates.length - 1] || null,
+      waitingStatus: allHandover ? String(g.tickets[0].status || '') : '',
+    });
+  }
+  const byAge = (a, b) => (!!b.blockedSince - !!a.blockedSince) || (b.days - a.days) || a.key.localeCompare(b.key, 'de', { numeric: true });
+  return {
+    active: items.filter(i => i.state === 'active').sort(byAge),
+    waiting: items.filter(i => i.state === 'waiting').sort(byAge),
+    next: items.filter(i => i.state === 'next').sort((a, b) => a.key.localeCompare(b.key, 'de', { numeric: true })),
+  };
+}
+
+const TB_WIP_LIMIT = 3;
+const TB_AGE_WARN_DAYS = 10;
+
+function workAgeLabel(item) {
+  if (!item.since) return '';
+  if (item.days === 0) return 'seit heute';
+  if (item.days === 1) return 'seit 1 Tag';
+  return `seit ${item.days} Tagen`;
+}
+
+// Tooltip: offene Subtasks mit Status und die letzten Updates.
+function workItemTooltip(item) {
+  const lines = [`${item.key} · ${item.title}`];
+  if (item.status) lines.push(`Auftrag: ${item.status}${item.since ? ` (in Umsetzung seit ${formatDate(item.since)})` : ''}`);
+  if (item.subtasks.length) {
+    lines.push('', `Offene Subtasks (${item.subtasks.length}):`);
+    item.subtasks.forEach(t => lines.push(`  ${t.key} ${t.summary} — ${t.status}`));
+  }
+  if (item.blockedSince) lines.push('', `⛔ blockiert seit ${formatDate(item.blockedSince)}`);
+  const recent = item.updates.slice(-3).reverse();
+  if (recent.length) {
+    lines.push('', 'Standup:');
+    recent.forEach(u => lines.push(`  ${formatDateShort(u.date)}: ${u.text}`));
+  }
+  if (jiraUrl(item.key)) lines.push('', 'Klick öffnet Jira');
+  return lines.join('\n');
+}
+
+function renderWorkCard(item, options = {}) {
+  const { compact = false } = options;
+  const href = jiraUrl(item.key);
+  const old = item.state === 'active' && item.days >= TB_AGE_WARN_DAYS;
+  const age = item.blockedSince
+    ? `⛔ blockiert seit ${formatDateShort(item.blockedSince)}${item.since ? ` · ${item.days} Tage in Arbeit` : ''}`
+    : item.state === 'waiting' ? `wartet · ${item.waitingStatus}`
+    : workAgeLabel(item);
+  const open = item.subtasks.length ? `<span class="tb-open">${item.subtasks.length} offen</span>` : '';
+  const tag = href ? 'a' : 'div';
+  const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
+  const cls = [
+    'tb-card',
+    item.blockedSince ? 'tb-card-blocked' : '',
+    old && !item.blockedSince ? 'tb-card-old' : '',
+    item.state !== 'active' ? 'tb-card-muted' : '',
+  ].filter(Boolean).join(' ');
+  return `
+    <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
+      <span class="tb-card-key">${esc(item.key)} ${open}</span>
+      <span class="tb-card-title">${esc(item.title)}</span>
+      ${item.fixVersions.length ? `<span class="tb-card-versions">${renderVersionBadges(item)}</span>` : ''}
+      ${age ? `<span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc(age)}</span>` : ''}
+      ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
+    </${tag}>`;
+}
+
+// --- Marker-Leiste ----------------------------------------------------
+// Vier Wochen Werktage mit Datum: man sieht auf einen Blick, wie weit der
+// naechste Freeze weg ist und wer wann fehlt. Das ist die einzige Stelle
+// mit Datum, weil Marker und Abwesenheiten echte Termine sind.
+function renderMarkerStrip(weeks = 4) {
+  const today = todayStr();
+  const monday = startOfWeek(parseISO(today));
+  const team = data.persons.filter(p => p.type !== 'kontakt');
+  const markers = (data.markers || []).filter(m => m.date);
+  const cols = [];
+  for (let w = 0; w < weeks; w++) {
+    const days = [];
+    for (let d = 0; d < 5; d++) {
+      const iso = toISO(addDays(monday, w * 7 + d));
+      const dayMarkers = markers.filter(m => m.date === iso);
+      const away = team.filter(p => personAbsenceOnDate(p.id, iso));
+      const m = dayMarkers[0];
+      const cls = ['tb-strip-day', iso < today ? 'is-past' : '', iso === today ? 'is-today' : '', m ? 'is-marker' : ''].filter(Boolean).join(' ');
+      const title = [
+        formatDate(iso),
+        ...dayMarkers.map(markerTitle),
+        away.length ? `Abwesend: ${away.map(p => p.name.split(' ')[0]).join(', ')}` : '',
+      ].filter(Boolean).join('\n');
+      days.push(`
+        <button type="button" class="${cls}" ${m ? `style="--mc:${esc(markerColor(m))}"` : ''} title="${esc(title)}"
+          onclick="${m ? `openMarkerForm('${m.id}')` : `openMarkerForm(null, '${iso}')`}">
+          ${iso === today ? '<span class="tb-strip-pill tb-strip-pill-today">heute</span>' : ''}
+          ${m ? `<span class="tb-strip-pill">${esc(markerTitle(m))}${dayMarkers.length > 1 ? ` +${dayMarkers.length - 1}` : ''}</span>` : ''}
+          <span class="tb-strip-wd">${esc(formatWeekdayShort(iso))}</span>
+          <span class="tb-strip-date">${formatDateShort(iso)}</span>
+          <span class="tb-strip-away">${away.map(() => '<i></i>').join('')}</span>
+        </button>`);
+    }
+    cols.push(`<div class="tb-strip-week"><div class="tb-strip-kw">KW ${isoWeekNumber(toISO(addDays(monday, w * 7)))}</div><div class="tb-strip-days">${days.join('')}</div></div>`);
+  }
+  // Klartext darunter: Abstand zum naechsten Freeze/Release, und wie viel
+  // fuer die Version noch in Arbeit ist.
+  const upcoming = markers.filter(m => m.date >= today && markerKind(m))
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const openByVersion = versionOpenCounts();
+  const summary = upcoming.map(m => {
+    const wd = workdaysBetween(today, m.date) - 1;
+    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : `in ${wd} Werktagen`;
+    const open = m.version && openByVersion.get(m.version);
+    return `<span><b style="color:${esc(markerColor(m))}">${esc(markerTitle(m))}</b> ${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${when}${open ? ` · ${open} ${open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`;
+  }).join('');
+  return `
+    <div class="tb-strip">
+      <div class="tb-strip-weeks">${cols.join('')}</div>
+      <div class="tb-strip-legend">${summary || '<span>Keine kommenden Marker — Klick auf einen Tag legt einen an.</span>'}<span class="tb-strip-hint">Strich = jemand abwesend</span></div>
+    </div>`;
+}
+
+function versionOpenCounts() {
+  const counts = new Map();
+  const seen = new Set();
+  for (const person of data.persons.filter(p => p.type !== 'kontakt')) {
+    const work = personWorkItems(person);
+    if (!work) continue;
+    for (const item of [...work.active, ...work.next]) {
+      if (seen.has(item.key)) continue;
+      seen.add(item.key);
+      for (const v of item.fixVersions) counts.set(v.name, (counts.get(v.name) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+// --- Die Seite --------------------------------------------------------
+function teamboardPeople() {
+  return data.persons.filter(p => p.type !== 'kontakt').slice().sort(comparePersonsByName);
+}
+
+function renderWipBar(count) {
+  const hot = count >= TB_WIP_LIMIT;
+  const cells = Math.max(TB_WIP_LIMIT, count);
+  return `<div class="tb-wip" title="${count} ${count === 1 ? 'Auftrag' : 'Aufträge'} in Arbeit${hot ? ' — viel parallel' : ''}">${
+    Array.from({ length: cells }, (_, i) => `<i class="${i < count ? (hot ? 'is-hot' : 'is-on') : ''}"></i>`).join('')
+  }</div>`;
+}
+
+function renderTeamboardColumn(person) {
+  const today = todayStr();
+  const absence = personAbsenceOnDate(person.id, today);
+  const work = personWorkItems(person);
+  const support = personSupportInMonth(person, currentMonth());
+  const head = `
+    <div class="tb-col-head">
+      <button class="tb-col-person" type="button" onclick="openPersonById('${person.id}')" title="Teammitglied öffnen">
+        ${personAvatar(person, 'sm', { absent: !!absence })}<span>${esc(person.name.split(' ')[0])}</span>
+      </button>
+      ${support ? '<span class="tl-sup-badge" title="Support diesen Monat">sup</span>' : ''}
+      ${absence ? `<span class="tb-col-absent" title="${esc(`${absence.label || 'Abwesend'} ${formatDate(absence.start)} – ${formatDate(absence.end)}`)}">${esc((absence.label || 'abwesend'))} bis ${formatDateShort(absence.end)}</span>` : ''}
+    </div>`;
+  if (!work) {
+    return `<div class="tb-col">${head}<div class="tb-empty">${person.jiraAccountId ? 'Noch kein Jira-Import' : 'Keine Jira Account-ID hinterlegt'}</div></div>`;
+  }
+  const count = work.active.length;
+  const section = (label, items, empty) => `
+    <div class="tb-section-label">${label}${items.length ? ` <span>${items.length}</span>` : ''}</div>
+    ${items.length ? items.map(i => renderWorkCard(i)).join('') : empty ? `<div class="tb-empty">${empty}</div>` : ''}`;
+  return `
+    <div class="tb-col ${absence ? 'is-absent' : ''} ${count >= TB_WIP_LIMIT ? 'is-hot' : ''}">
+      ${head}
+      ${renderWipBar(count)}
+      <div class="tb-col-count">${count} in Arbeit${work.waiting.length ? ` · ${work.waiting.length} wartet` : ''}</div>
+      ${section('In Arbeit', work.active, absence ? 'pausiert' : 'nichts in Arbeit')}
+      ${work.waiting.length ? section('Wartet · Review/QA', work.waiting) : ''}
+      ${section('Als Nächstes', work.next, 'nichts zugewiesen')}
+    </div>`;
+}
+
+function renderTeamboard() {
+  const people = teamboardPeople();
+  const waiting = jiraWaitingTickets();
+  return `
+    <div class="tb-toolbar">
+      <span class="tb-toolbar-note">Aus Jira ${esc(jiraSyncAgeLabel() || '— noch nicht eingespielt')} · ab ${TB_WIP_LIMIT} parallel rot, ab ${TB_AGE_WARN_DAYS} Tagen gelb · Klick auf ein Ticket öffnet Jira</span>
+      ${renderJiraChangesChip()}
+    </div>
+    ${renderMarkerStrip()}
+    ${people.length
+      ? `<div class="tb-board" style="--tb-cols:${people.length}">${people.map(renderTeamboardColumn).join('')}</div>`
+      : '<div class="team-empty-copy">Noch keine Teammitglieder.</div>'}
+    ${waiting.length ? `<button class="dashboard-waiting tb-waiting" onclick="openWaitingQueue()"><strong>Warteschlange · ${waiting.length} Tickets</strong><span>${esc(waitingStatusCounts(waiting))}</span><span>Teamweit ansehen →</span></button>` : ''}
+  `;
+}
+
+function openAbsenceForm(personId = '') {
+  openBlockForm(null, personId);
+  const typ = document.getElementById('blockTyp');
+  if (typ) { typ.value = 'abwesenheit'; onBlockTypChange(); }
+  const label = document.getElementById('blockLabel');
+  if (label) label.focus();
+}
+
+// Kompakte Liste fuer 1:1 und Team-Ansicht: dieselben Karten, gruppiert.
+function renderPersonWorkPanel(person, options = {}) {
+  const { withMrs = false } = options;
+  const work = personWorkItems(person);
+  if (!work) {
+    return `<div class="tb-empty">${person.jiraAccountId ? 'Noch kein Jira-Import.' : 'Keine Jira Account-ID hinterlegt.'}</div>`;
+  }
+  const col = (label, items, empty) => `
+    <div class="tb-panel-col">
+      <div class="tb-section-label">${label}${items.length ? ` <span>${items.length}</span>` : ''}</div>
+      ${items.length ? items.map(i => renderWorkCard(i, { compact: false })).join('') : `<div class="tb-empty">${empty}</div>`}
+    </div>`;
+  const mrs = withMrs ? personOpenMrs(person) : [];
+  return `
+    <div class="tb-panel">
+      ${col('In Arbeit', work.active, 'nichts in Arbeit')}
+      <div class="tb-panel-col">
+        <div class="tb-section-label">Wartet · Review/QA${work.waiting.length ? ` <span>${work.waiting.length}</span>` : ''}</div>
+        ${work.waiting.length ? work.waiting.map(i => renderWorkCard(i)).join('') : '<div class="tb-empty">nichts</div>'}
+        <div class="tb-section-label" style="margin-top:12px">Als Nächstes${work.next.length ? ` <span>${work.next.length}</span>` : ''}</div>
+        ${work.next.length ? work.next.map(i => renderWorkCard(i)).join('') : '<div class="tb-empty">nichts zugewiesen</div>'}
+      </div>
+      ${withMrs ? `
+        <div class="tb-panel-col">
+          <div class="tb-section-label">Merge Requests${mrs.length ? ` <span>${mrs.length}</span>` : ''}</div>
+          ${mrs.length ? mrs.map(renderPersonMrCard).join('') : '<div class="tb-empty">keine offenen</div>'}
+        </div>` : ''}
+    </div>`;
+}
+
+// Offene MRs einer Person, ueber den GitLab-Usernamen aus dem MR-Link am
+// Profil oder den Vornamen als Fallback.
+function personGitlabUsername(person) {
+  const match = String(person.gitlabMrUrl || '').match(/(?:author|assignee)_username=([^&]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+function personOpenMrs(person) {
+  const user = personGitlabUsername(person);
+  if (!user) return [];
+  return gitlabOpenVisible().filter(mr => mr.author && mr.author.username === user)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+function renderPersonMrCard(mr) {
+  const approvals = gitlabApprovalCount(mr);
+  return `
+    <a class="tb-card tb-card-muted" href="${esc(mr.url)}" target="_blank" rel="noopener" title="In GitLab öffnen">
+      <span class="tb-card-key">${esc(mr.project)}!${esc(mr.iid)}</span>
+      <span class="tb-card-title">${esc(mr.title)}</span>
+      <span class="tb-card-age">${approvals
+        ? `<span class="badge badge-done">${approvals} approval${approvals === 1 ? '' : 's'}</span>`
+        : '<span class="badge badge-concern">ohne approval</span>'} ${esc(gitlabAgeLabel(mr.createdAt, 'seit'))}</span>
+    </a>`;
+}
+
+// Eine Zeile mit den naechsten Freeze-/Release-Terminen, fuer den Standup.
+function renderUpcomingReleaseLine() {
+  const today = todayStr();
+  const upcoming = (data.markers || []).filter(m => m.date >= today && markerKind(m))
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+  if (!upcoming.length) return '';
+  const open = versionOpenCounts();
+  return `<div class="release-line">${upcoming.map(m => {
+    const wd = workdaysBetween(today, m.date) - 1;
+    const when = m.date === today ? 'heute' : wd <= 0 ? 'morgen' : `in ${wd} Werktagen`;
+    const n = m.version && open.get(m.version);
+    return `<span class="release-line-item"><span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(markerTitle(m))}</span>${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${when}${n ? ` · ${n} ${n === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`;
+  }).join('')}</div>`;
+}

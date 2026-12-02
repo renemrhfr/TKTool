@@ -499,27 +499,26 @@ function renderMeetingMemberLinks(personId) {
   return bar ? `<div class="meeting-member-links">${bar}</div>` : '';
 }
 
-function meetingStatusExpanded() {
-  return viewState.meetingStatusCollapsed === false;
-}
-
 function toggleMeetingStatusSection() {
-  viewState.meetingStatusCollapsed = meetingStatusExpanded() ? true : false;
+  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed !== true;
   render();
 }
 
+// Im 1:1: woran die Person laut Jira arbeitet, was wartet, ihre offenen
+// MRs. Der Planner-Ausschnitt mit Von-Bis ist weg; Teammeetings brauchen
+// den Abschnitt nicht mehr, die Standup-Runde zeigt die Arbeit selbst.
 function renderMeetingStatusSection(m) {
-  if (!isTeamMeeting(m) && m.type !== 'oneOnOne') return '';
-  const content = renderMeetingTeamStatus(m);
-  if (!content) return '';
-  const expanded = meetingStatusExpanded();
+  if (m.type !== 'oneOnOne' || !m.personId) return '';
+  const person = data.persons.find(p => p.id === m.personId);
+  if (!person) return '';
+  const expanded = viewState.meetingStatusCollapsed !== true;
   return `
     <div class="meeting-section-card ${expanded ? 'is-expanded' : 'is-collapsed'}">
       <button class="meeting-section-toggle" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span>Planung / Status</span>
+        <span>Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
         <span class="meeting-section-toggle-icon" aria-hidden="true">${expanded ? '&#8722;' : '+'}</span>
       </button>
-      ${expanded ? `<div class="meeting-section-content">${content}</div>` : ''}
+      ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
     </div>
   `;
 }
@@ -532,61 +531,64 @@ function renderMeetingStatusSection(m) {
 // landet am Block, nicht am Termin: dann steht er in der Planung und beim
 // naechsten Standup wieder da. Was an keinem Auftrag haengt ("krank",
 // "wartet auf VPN"), bleibt als Notiz pro Person am Meeting.
-function standupBlocksFor(personId, meeting) {
-  const date = meeting.date || todayStr();
-  return (data.blocks || [])
-    .filter(b => b.personId === personId && !isAbsenceBlock(b) && !isBlockParked(b))
-    .map(blockView)
-    .filter(b => b.state !== 'done' && (
-      (b.start <= date && b.end >= date)
-      || isBlockBlocked(b)
-      || blockUpdates(b).some(u => u.meetingId === meeting.id)))
-    .sort((a, b) => (isBlockBlocked(b) - isBlockBlocked(a))
-      || (b.overrun - a.overrun)
-      || !!blockWaitingStatus(a) - !!blockWaitingStatus(b)
-      || a.end.localeCompare(b.end));
+// Woran jemand sitzt, kommt aus Jira (Teamboard): laufende Auftraege und
+// was in Review/QA wartet, dazu Blockiertes und was in diesem Standup
+// schon ein Update bekommen hat.
+function standupItemsFor(person, meeting) {
+  const work = personWorkItems(person);
+  if (!work) return [];
+  const touched = i => i.blockedSince || i.updates.some(u => u.meetingId === meeting.id);
+  return [...work.active, ...work.waiting, ...work.next.filter(touched)]
+    .sort((a, b) => (!!b.blockedSince - !!a.blockedSince)
+      || ((a.state === 'waiting') - (b.state === 'waiting'))
+      || (b.days - a.days));
 }
 
 function standupPersonNote(meeting, personId) {
   return (meeting.standup && meeting.standup[personId]) || '';
 }
 
-function renderStandupBlock(meeting, b) {
-  const key = blockAuftragKey(b);
-  const previous = blockLatestUpdate(b, meeting.id);
-  const own = blockUpdates(b).filter(u => u.meetingId === meeting.id);
-  // Wartet woanders (QA, Review): steht noch da, damit man nachfragen kann,
-  // tritt aber zurueck — die Person muss sich gerade nicht drum kuemmern.
-  const waiting = isBlockBlocked(b) ? '' : blockWaitingStatus(b);
-  const elsewhere = blockJiraElsewhere(b);
+function standupInputId(meetingId, personId, key) {
+  return `su-${meetingId}-${personId}-${String(key).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+}
+
+function renderStandupItem(meeting, item) {
+  const previous = [...item.updates].reverse().find(u => u.meetingId !== meeting.id) || null;
+  const own = item.updates.filter(u => u.meetingId === meeting.id);
+  const waiting = item.blockedSince ? '' : item.waitingStatus;
+  const old = item.state === 'active' && item.days >= TB_AGE_WARN_DAYS;
   const chips = [
-    isBlockBlocked(b) ? `<span class="standup-chip standup-chip-blocked">${esc(blockBlockedLabel(b))}</span>` : '',
-    elsewhere ? `<span class="standup-chip standup-chip-elsewhere" title="${esc(blockJiraElsewhereTitle(b, elsewhere))}">↪ nicht mehr zugewiesen · ${esc(elsewhere.label)}</span>` : '',
-    b.overrun ? `<span class="standup-chip standup-chip-overrun">über seit ${formatDateShort(b.plannedEnd)}</span>` : '',
+    item.blockedSince ? `<span class="standup-chip standup-chip-blocked">blockiert seit ${formatDateShort(item.blockedSince)}</span>` : '',
     waiting ? `<span class="standup-chip standup-chip-waiting" title="Wartet woanders — liegt gerade nicht bei der Person">wartet · ${esc(waiting.toLowerCase())}</span>` : '',
-    !b.overrun && !waiting ? `<span class="standup-chip standup-chip-muted">bis ${formatDateShort(b.end)}</span>` : '',
+    item.state === 'active' && item.since ? `<span class="standup-chip ${old ? 'standup-chip-overrun' : 'standup-chip-muted'}" title="Auftrag in Umsetzung seit ${esc(formatDate(item.since))}">in Arbeit ${esc(workAgeLabel(item))}</span>` : '',
+    item.state === 'next' ? '<span class="standup-chip standup-chip-muted">noch nicht begonnen</span>' : '',
+    item.subtasks.length ? `<span class="standup-chip standup-chip-muted" title="${esc(item.subtasks.map(t => `${t.key} ${t.summary} — ${t.status}`).join('\n'))}">${item.subtasks.length} offen</span>` : '',
+    renderVersionBadges(item),
   ].join('');
+  const keyArg = JSON.stringify(item.key).replace(/"/g, '&quot;');
   return `
-    <div class="standup-block ${isBlockBlocked(b) ? 'is-blocked' : ''} ${waiting ? 'is-waiting' : ''} ${elsewhere ? 'is-elsewhere' : ''}">
+    <div class="standup-block ${item.blockedSince ? 'is-blocked' : ''} ${waiting ? 'is-waiting' : ''}">
       <div class="standup-block-head">
-        <button class="standup-block-title" type="button" onclick="openBlockForm('${b.id}')" title="Block öffnen">${esc(blockDisplayLabel(b))}</button>
-        ${key ? jiraKeyLink(key) : ''}
+        ${jiraUrl(item.key)
+          ? `<a class="standup-block-title" href="${esc(jiraUrl(item.key))}" target="_blank" rel="noopener" title="${esc(workItemTooltip(item))}">${esc(item.title)}</a>`
+          : `<span class="standup-block-title" title="${esc(workItemTooltip(item))}">${esc(item.title)}</span>`}
+        ${jiraKeyLink(item.key)}
         ${chips}
       </div>
       ${previous ? `<div class="standup-previous">zuletzt ${formatDateShort(previous.date)}: ${esc(previous.text)}</div>` : ''}
       ${own.map(u => `
         <div class="standup-own">
           <span>${esc(u.text)}</span>
-          <button class="standup-icon-btn" type="button" title="Als Follow-up übernehmen" onclick="standupFollowUp('${meeting.id}','${b.personId}','${esc(key)}','${u.id}','${b.id}')">→ follow-up</button>
-          <button class="standup-icon-btn" type="button" title="Update löschen" onclick="removeBlockUpdate('${b.id}','${u.id}')">&#x2715;</button>
+          <button class="standup-icon-btn" type="button" title="Als Follow-up übernehmen" onclick="standupFollowUp('${meeting.id}','${item.personId}',${keyArg},'${u.id}','${u.recordId}')">→ follow-up</button>
+          <button class="standup-icon-btn" type="button" title="Update löschen" onclick="removeBlockUpdate('${u.recordId}','${u.id}')">&#x2715;</button>
         </div>`).join('')}
       <div class="standup-input-row">
-        <input class="form-input standup-input" id="su-${meeting.id}-${b.id}" type="text" autocomplete="off"
+        <input class="form-input standup-input" id="${standupInputId(meeting.id, item.personId, item.key)}" type="text" autocomplete="off"
           placeholder="Stand / hängt an … (Enter speichert, springt weiter)"
-          onkeydown="onStandupKey(event,'${meeting.id}','block','${b.id}')">
-        <button class="btn btn-sm ${isBlockBlocked(b) ? 'btn-danger' : 'btn-secondary'}" type="button"
-          onclick="setBlockBlocked('${b.id}', ${!isBlockBlocked(b)}, '${meeting.date || todayStr()}')"
-          title="${isBlockBlocked(b) ? 'Blocker gelöst' : 'Als blockiert markieren'}">${isBlockBlocked(b) ? 'gelöst' : 'blockiert'}</button>
+          onkeydown="onStandupKey(event,'${meeting.id}','work',${JSON.stringify(item.personId + '|' + item.key).replace(/"/g, '&quot;')})">
+        <button class="btn btn-sm ${item.blockedSince ? 'btn-danger' : 'btn-secondary'}" type="button"
+          onclick="setWorkBlocked('${item.personId}',${keyArg}, ${!item.blockedSince}, '${meeting.date || todayStr()}')"
+          title="${item.blockedSince ? 'Blocker gelöst' : 'Als blockiert markieren'}">${item.blockedSince ? 'gelöst' : 'blockiert'}</button>
       </div>
     </div>`;
 }
@@ -599,10 +601,12 @@ function renderStandupRound(m) {
     return `<div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
       <h3>Runde</h3><div class="oneonone-carryover-empty">Teilnehmer wählen, dann erscheint hier die Runde.</div></div>`;
   }
+  let blockedCount = 0;
   const rows = people.map(person => {
     const absence = personAbsenceOnDate(person.id, date);
-    const blocks = absence ? [] : standupBlocksFor(person.id, m);
-    const unplanned = absence ? [] : (jiraUnplannedAuftraege(person) || []);
+    const items = absence ? [] : standupItemsFor(person, m);
+    blockedCount += items.filter(i => i.blockedSince).length;
+    const activeCount = items.filter(i => i.state === 'active').length;
     const note = standupPersonNote(m, person.id);
     return `
       <div class="standup-person ${absence ? 'is-absent' : ''}">
@@ -611,14 +615,11 @@ function renderStandupRound(m) {
           <strong>${esc(person.name)}</strong>
           ${absence
             ? `<span class="standup-chip standup-chip-muted">${esc((absence.label || 'abwesend').toLowerCase())} bis ${formatDateShort(absence.end)}</span>`
-            : `<span class="standup-chip standup-chip-muted">${esc(freeFromLabel(personFreeFrom(person.id)))}</span>`}
+            : `<span class="standup-chip ${activeCount >= TB_WIP_LIMIT ? 'standup-chip-blocked' : 'standup-chip-muted'}">${activeCount} in Arbeit</span>`}
         </div>
         ${absence ? '' : `
           <div class="standup-person-body">
-            ${blocks.map(b => renderStandupBlock(m, b)).join('') || '<div class="standup-previous">Nichts geplant für diesen Tag.</div>'}
-            ${unplanned.length ? `<div class="standup-unplanned">ohne Block: ${unplanned.map(a => `
-              <span class="standup-unplanned-item">${jiraKeyLink(a.key)} ${esc(a.summary)}
-                <button class="standup-icon-btn" type="button" title="Hinten anstellen, 1 Woche" onclick="planAuftrag('${person.id}','${esc(a.key)}',1)">+1 W</button></span>`).join('')}</div>` : ''}
+            ${items.map(i => renderStandupItem(m, i)).join('') || '<div class="standup-previous">Laut Jira gerade nichts in Arbeit.</div>'}
             <div class="standup-input-row">
               <input class="form-input standup-input standup-input-person" id="su-${m.id}-p-${person.id}" type="text" autocomplete="off"
                 value="${esc(note)}" placeholder="Sonstiges (ohne Ticket) …"
@@ -628,8 +629,8 @@ function renderStandupRound(m) {
           </div>`}
       </div>`;
   }).join('');
-  const blockedCount = people.reduce((n, p) => n + standupBlocksFor(p.id, m).filter(isBlockBlocked).length, 0);
   return `
+    ${renderUpcomingReleaseLine()}
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
       <h3>Runde <span class="oneonone-carryover-count">${people.length} Personen${blockedCount ? ` · ${blockedCount} blockiert` : ''} · Stand ${esc(jiraSyncAgeLabel() || 'ohne Jira')}</span></h3>
       ${rows}
@@ -656,9 +657,10 @@ function onStandupKey(event, meetingId, kind, id) {
   const inputs = Array.from(document.querySelectorAll('.standup-input'));
   const next = inputs[inputs.indexOf(event.target) + 1];
   const nextId = next ? next.id : '';
-  if (kind === 'block') {
+  if (kind === 'work') {
     const m = data.meetings.find(x => x.id === meetingId);
-    if (addBlockUpdate(id, event.target.value, meetingId, (m && m.date) || todayStr())) render();
+    const [personId, key] = String(id).split('|');
+    if (addWorkUpdate(personId, key, event.target.value, meetingId, (m && m.date) || todayStr())) render();
   } else {
     setStandupPersonNote(meetingId, id, event.target.value);
   }

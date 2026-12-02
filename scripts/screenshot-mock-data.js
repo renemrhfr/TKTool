@@ -51,20 +51,20 @@ function buildMockData(TODAY) {
   // Auftraege mit Subtasks; jeder Subtask gehoert einer Person.
   const auftraege = [
     ['POL-412', 'Schadensmeldung: Fotos direkt aus der App hochladen', [
-      ['POL-418', 'Upload-Endpoint mit Virenscan', 'lena', 'In Arbeit'],
-      ['POL-419', 'Thumbnails im Sachbearbeiter-Frontend', 'sophie', 'In Arbeit'],
+      ['POL-418', 'Upload-Endpoint mit Virenscan', 'lena', 'Development'],
+      ['POL-419', 'Thumbnails im Sachbearbeiter-Frontend', 'sophie', 'Development'],
       ['POL-420', 'Größenlimit und Fehlermeldungen', 'sophie', 'Offen'],
     ]],
     ['POL-388', 'Tarifrechner: neue Selbstbehaltsstufen 2027', [
       ['POL-391', 'Tarifmatrix aus Excel importieren', 'david', 'Code Review'],
-      ['POL-392', 'Regressionstests gegen Tarif 2026', 'david', 'In Arbeit'],
+      ['POL-392', 'Regressionstests gegen Tarif 2026', 'david', 'Development'],
     ]],
     ['POL-430', 'Kündigungsstrecke barrierefrei machen', [
-      ['POL-431', 'Formular-Labels und Fokusreihenfolge', 'miriam', 'In Arbeit'],
+      ['POL-431', 'Formular-Labels und Fokusreihenfolge', 'miriam', 'Development'],
       ['POL-432', 'Screenreader-Test mit NVDA', 'miriam', 'Offen'],
     ]],
     ['POL-401', 'Partnerportal: SSO über Azure AD', [
-      ['POL-403', 'OIDC-Flow und Token-Refresh', 'jonas', 'In Arbeit'],
+      ['POL-403', 'OIDC-Flow und Token-Refresh', 'jonas', 'Development'],
       ['POL-404', 'Rollen-Mapping aus AD-Gruppen', 'jonas', 'Offen'],
       ['POL-405', 'Logout über alle Tabs', 'jonas', 'Offen'],
     ]],
@@ -72,7 +72,7 @@ function buildMockData(TODAY) {
       ['POL-379', 'Templates migrieren', 'lena', 'QA'],
     ]],
     ['OPS-77', 'Monitoring: Alerts für Batch-Läufe nachziehen', [
-      ['OPS-78', 'Dashboard für Nachtlauf', 'felix', 'In Arbeit'],
+      ['OPS-78', 'Dashboard für Nachtlauf', 'felix', 'Development'],
       ['OPS-79', 'Runbook: Wiederanlauf Inkasso-Batch', 'felix', 'Offen'],
     ]],
     ['POL-440', 'Vertragsübersicht: Filter nach Sparte', [
@@ -89,7 +89,17 @@ function buildMockData(TODAY) {
     ['OPS-81', 'Zertifikatsrotation automatisieren', [
       ['OPS-82', 'Renewal-Job in der Pipeline', 'felix', 'Offen'],
     ]],
+    ['POL-460', 'Partnerportal: Audit-Logging', [
+      ['POL-462', 'Login-Events ins Audit-Log', 'jonas', 'Development'],
+    ]],
   ];
+  // Status des Auftrags: "In Umsetzung" = in Arbeit, "Aufgaben" = zugewiesen,
+  // noch nicht begonnen. Fix Versions mit Release-Datum wie aus Jira.
+  const notStarted = new Set(['POL-440', 'POL-445', 'OPS-81']);
+  const v264 = { name: '26.4', releaseDate: wd(10), released: false };
+  const v265 = { name: '26.5', releaseDate: wd(32), released: false };
+  const versionsOf = { 'POL-412': [v264], 'POL-388': [v264], 'POL-430': [v264], 'POL-401': [v265], 'POL-440': [v265], 'POL-460': [v265], 'POL-445': [v265] };
+  const workSince = { 'POL-412': wd(-6), 'POL-388': wd(-11), 'POL-430': wd(-4), 'POL-401': wd(-12), 'OPS-77': wd(-8), 'POL-460': wd(-3), 'POL-450': wd(-1), 'POL-455': wd(-2), 'POL-377': wd(-9), 'POL-425': wd(-7) };
   const cat = s => (s === 'Offen' ? 'new' : 'indeterminate');
   const assignees = Object.fromEntries(team.map(([k]) => ['acc-' + k, []]));
   const refs = {};
@@ -99,23 +109,27 @@ function buildMockData(TODAY) {
         key: skey, summary: ssum, status, statusCategory: cat(status),
         priority: 'Medium', type: 'Sub-task', updated: day(-1) + 'T09:12:00.000+0200',
         parentKey: key, subtask: true, parentSummary: summary,
+        parentStatus: notStarted.has(key) ? 'Aufgaben' : 'In Umsetzung',
+        parentStatusCategory: notStarted.has(key) ? 'new' : 'indeterminate',
+        fixVersions: [],
       });
     }
     const lead = subs[0][2];
-    refs[key] = { status: 'In Arbeit', statusCategory: 'indeterminate', assignee: 'acc-' + lead,
-      summary, parentKey: 'POL-300', subtask: false, parentSummary: '' };
+    refs[key] = { status: notStarted.has(key) ? 'Aufgaben' : 'In Umsetzung',
+      statusCategory: notStarted.has(key) ? 'new' : 'indeterminate', assignee: 'acc-' + lead,
+      summary, parentKey: 'POL-300', subtask: false, parentSummary: '', fixVersions: versionsOf[key] || [] };
   }
   // Direkt zugewiesene Tickets ohne Subtasks
-  assignees['acc-jonas'].push({ key: 'POL-450', summary: 'Hotfix: Prämienrundung bei Ratenzahlung', status: 'In Arbeit',
+  assignees['acc-jonas'].push({ key: 'POL-450', summary: 'Hotfix: Prämienrundung bei Ratenzahlung', status: 'In Umsetzung',
     statusCategory: 'indeterminate', priority: 'High', type: 'Bug', updated: day(0) + 'T08:40:00.000+0200',
     parentKey: '', subtask: false, parentSummary: '' });
-  refs['POL-450'] = { status: 'In Arbeit', statusCategory: 'indeterminate', assignee: 'acc-jonas',
+  refs['POL-450'] = { status: 'In Umsetzung', statusCategory: 'indeterminate', assignee: 'acc-jonas', fixVersions: [{ name: '26.3.1', releaseDate: wd(-1), released: false }],
     summary: 'Hotfix: Prämienrundung bei Ratenzahlung', parentKey: '', subtask: false, parentSummary: '' };
   // Umgehaengt: Block steht noch bei Jonas, das Ticket liegt jetzt bei Felix
-  assignees['acc-felix'].push({ key: 'POL-455', summary: 'Bonus-Malus-Stufe im Angebot anzeigen', status: 'In Arbeit',
+  assignees['acc-felix'].push({ key: 'POL-455', summary: 'Bonus-Malus-Stufe im Angebot anzeigen', status: 'In Umsetzung',
     statusCategory: 'indeterminate', priority: 'Medium', type: 'Story', updated: day(-1) + 'T14:05:00.000+0200',
     parentKey: '', subtask: false, parentSummary: '' });
-  refs['POL-455'] = { status: 'In Arbeit', statusCategory: 'indeterminate', assignee: 'acc-felix',
+  refs['POL-455'] = { status: 'In Umsetzung', statusCategory: 'indeterminate', assignee: 'acc-felix', fixVersions: [v265],
     summary: 'Bonus-Malus-Stufe im Angebot anzeigen', parentKey: '', subtask: false, parentSummary: '' };
   // Erledigt
   refs['POL-360'] = { status: 'Erledigt', statusCategory: 'done', assignee: 'acc-miriam',
@@ -130,9 +144,9 @@ function buildMockData(TODAY) {
   const jira = {
     generatedAt: day(0) + 'T06:15:00.000Z',
     source: 'https://jira.example.com',
-    assignees, refs, resolved, truncated: false,
+    assignees, refs, resolved, workSince, truncated: false,
     changes: [
-      { key: 'POL-391', summary: 'Tarifmatrix aus Excel importieren', from: 'In Arbeit', to: 'Code Review', kind: 'waiting' },
+      { key: 'POL-391', summary: 'Tarifmatrix aus Excel importieren', from: 'Development', to: 'Code Review', kind: 'waiting' },
       { key: 'POL-365', summary: 'Schaden-API: Pagination für Belege', from: 'QA', to: 'Erledigt', kind: 'done' },
     ],
   };
@@ -173,8 +187,8 @@ function buildMockData(TODAY) {
   away('sophie', 'Urlaub', wd(22), wd(26));
 
   const markers = [
-    { id: id('m'), label: 'Release 26.4', date: wd(10), color: '#3b82f6' },
-    { id: id('m'), label: 'Code Freeze', date: wd(7), color: '#ef4444' },
+    { id: id('m'), label: 'Release 26.4', date: wd(10), color: '#3b82f6', kind: 'release', version: '26.4' },
+    { id: id('m'), label: 'Code Freeze 26.4', date: wd(7), color: '#ef4444', kind: 'freeze', version: '26.4' },
   ];
 
   // --- Items ---------------------------------------------------------
@@ -184,7 +198,7 @@ function buildMockData(TODAY) {
     items.push({ id: id('i'), type, status, text, personId: null, meetingId: null,
       date, month: date ? month(date) : month(day(0)), notes: null, ...extra });
   };
-  item('todo', 'todo', 'Kapazitätsplanung Q4 an Bereichsleitung schicken', { date: day(0) });
+  item('todo', 'todo', 'Kapazitätsplanung Q4 an Bereichsleitung schicken', { date: day(0), deadline: true });
   item('todo', 'todo', 'Feedback zu Lenas Architektur-Proposal (Schaden-API v2)', { date: day(-1), personId: P.lena });
   item('todo', 'todo', 'Onboarding-Checkliste für Sophie aktualisieren', { date: day(3), personId: P.sophie });
   item('todo', 'todo', 'Recruiting: zwei Lebensläufe Backend sichten', { date: day(4) });
@@ -258,7 +272,7 @@ function buildMockData(TODAY) {
     { id: id('r'), month: month(day(-31)), summary: 'Mahnstufen live, Schadensmeldung angefangen. David überlastet, Thema fürs 1:1.', createdAt: day(-30), updatedAt: day(-30) },
   ];
   const settings = [
-    { id: 'jira-status', excluded: ['Storniert'], seen: ['Offen', 'In Arbeit', 'Code Review', 'QA', 'Erledigt', 'Storniert'], handover: ['Code Review', 'QA'] },
+    { id: 'jira-status', excluded: ['Storniert'], seen: ['Offen', 'Development', 'Code Review', 'QA', 'Erledigt', 'Storniert', 'Aufgaben', 'In Umsetzung'], handover: ['Code Review', 'QA'], work: ['In Umsetzung'] },
   ];
 
   // --- GitLab --------------------------------------------------------

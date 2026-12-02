@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.94';
+const APP_VERSION = '1.0.95';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -603,10 +603,24 @@ async function loadJiraSync() {
 // benannt werden koennen, auch wenn er selbst nicht im Snapshot steht (er
 // gehoert oft jemand anderem). Jira liefert beides im parent-Feld mit.
 function jiraHierarchyFields(f) {
+  const pf = f.parent && f.parent.fields ? f.parent.fields : null;
   return {
     subtask: !!(f.issuetype && f.issuetype.subtask),
-    parentSummary: f.parent && f.parent.fields ? String(f.parent.fields.summary || '') : '',
+    parentSummary: pf ? String(pf.summary || '') : '',
+    // Der Status des Auftrags kommt mit jedem Subtask mit. Das Teamboard
+    // braucht ihn, um "in Umsetzung" von "zugewiesen, noch nicht begonnen"
+    // zu trennen, auch wenn der Auftrag selbst jemand anderem gehoert.
+    parentStatus: pf && pf.status ? String(pf.status.name || '') : '',
+    parentStatusCategory: pf && pf.status && pf.status.statusCategory ? String(pf.status.statusCategory.key || '') : '',
   };
+}
+
+// Fix Versions mit Release-Datum aus Jira. Daran haengt, ob ein Auftrag vor
+// einem Code Freeze fertig sein muss.
+function jiraFixVersions(f) {
+  return (Array.isArray(f.fixVersions) ? f.fixVersions : [])
+    .map(v => ({ name: String(v.name || ''), releaseDate: v.releaseDate ? String(v.releaseDate) : '', released: !!v.released }))
+    .filter(v => v.name);
 }
 
 function jiraSnapshotFromResponse(parsed) {
@@ -647,8 +661,13 @@ function jiraSnapshotFromResponse(parsed) {
         // Auftrag -> Epic. Welche es ist, sagt erst subtask — daran haengt,
         // welcher Auftrag in der Planung einen Block bekommt.
         parentKey: f.parent ? String(f.parent.key || '').toUpperCase() : '',
+        fixVersions: jiraFixVersions(f),
+        statusChangedAt: f.statuscategorychangedate ? String(f.statuscategorychangedate) : '',
         ...jiraHierarchyFields(f),
       });
+    }
+    if (f.parent && f.parent.fields && f.parent.fields.status && f.parent.fields.status.name) {
+      seenStatuses.push(String(f.parent.fields.status.name));
     }
     // Abgeschlossene Auftraege des Teams, fuer den Wochenabschluss. Kommen
     // ueber denselben Request, zaehlen aber nie als offene Tickets.
@@ -670,8 +689,11 @@ function jiraSnapshotFromResponse(parsed) {
         assignee: accountId,
         summary: String(f.summary || ''),
         parentKey: f.parent ? String(f.parent.key || '').toUpperCase() : '',
+        fixVersions: jiraFixVersions(f),
+        statusChangedAt: f.statuscategorychangedate ? String(f.statuscategorychangedate) : '',
         ...jiraHierarchyFields(f),
       };
+      if (status) seenStatuses.push(status);
     }
   }
 
@@ -706,6 +728,7 @@ async function importJiraJson(text) {
     throw new Error('Das ist kein gültiges JSON — beim Kopieren etwas abgeschnitten?');
   }
   const snapshot = jiraSnapshotFromResponse(parsed);
+  snapshot.workSince = jiraWorkSinceFor(jiraSyncData, snapshot);
   const diff = jiraSnapshotDiff(jiraSyncData, snapshot);
   snapshot.changes = jiraSnapshotChanges(jiraSyncData, snapshot);
   await writeJiraSync(snapshot);

@@ -100,18 +100,19 @@ function weeklyReviewData() {
     if (!soon && (!last || daysSince(last, today) > 14)) {
       signals.push({ tone: 'warn', text: last ? `Kein 1:1 seit ${daysSince(last, today)} Tagen` : 'Noch nie ein 1:1', action: `openNextOneOnOne('${person.id}')` });
     }
-    const parallel = personActiveBlocks(person.id, today).length;
-    if (parallel >= 3) {
-      signals.push({ tone: 'warn', text: `${parallel} Tickets parallel`, action: `navigate('planung',{planungPerson:'${person.id}'})` });
+    const work = personWorkItems(person);
+    const parallel = work ? work.active.length : 0;
+    if (parallel >= TB_WIP_LIMIT) {
+      signals.push({ tone: 'warn', text: `${parallel} Aufträge parallel`, action: `navigate('planung')` });
+    }
+    const blocked = work ? [...work.active, ...work.waiting, ...work.next].filter(i => i.blockedSince) : [];
+    if (blocked.length) {
+      signals.push({ tone: 'warn', text: `${blocked.length} blockiert, ältester seit ${formatDateShort(blocked.map(i => i.blockedSince).sort()[0])}`, action: `navigate('planung')` });
     }
     const since30 = toISO(addDays(parseISO(today), -30));
     const journal = data.items.filter(i => i.personId === person.id && (i.type === 'highlight' || i.type === 'concern') && i.date && i.date >= since30);
     if (!journal.length) {
       signals.push({ tone: 'muted', text: 'Kein Journal-Eintrag in 30 Tagen', action: `openCapture({ captureMode: 'teammate' })` });
-    }
-    const unplanned = jiraSyncData ? (jiraUnplannedAuftraege(person) || []).length : 0;
-    if (unplanned) {
-      signals.push({ tone: 'warn', text: `${unplanned} ${unplanned === 1 ? 'Auftrag' : 'Aufträge'} ohne Block`, action: `navigate('planung',{planungPerson:'${person.id}',planungShowInbox:true})` });
     }
     return { person, signals };
   }).filter(entry => entry.signals.length);
