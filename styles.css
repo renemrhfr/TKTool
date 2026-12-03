@@ -6193,7 +6193,10 @@ body[data-theme] .dashboard-sync:hover {
 .tb-empty { font-size: 12.5px; color: var(--text-muted); font-style: italic; }
 
 .tb-card { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--border); border-left: 3px solid var(--purple); border-radius: 8px; padding: 7px 9px; margin-bottom: 7px; font-size: 12.5px; color: var(--text); background: var(--surface); text-decoration: none; }
-a.tb-card:hover { background: var(--surface-hover); }
+.tb-card[role=button] { cursor: pointer; }
+.tb-card[role=button]:hover, a.tb-card:hover { background: var(--surface-hover); }
+a.tb-card-key { text-decoration: none; }
+a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .tb-card-blocked { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
 .tb-card-old { border-left-color: var(--warning); }
 .tb-card-muted { border-left-color: var(--border); color: var(--text-secondary); }
@@ -6285,3 +6288,24 @@ input[type="time"].form-input {
 }
 input[type="date"].form-input::-webkit-date-and-time-value,
 input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; }
+
+/* Status & Notiz zu einem Auftrag (Klick auf eine Teamboard-Karte) */
+.wi-modal { display: flex; flex-direction: column; gap: 8px; }
+.wi-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.wi-meta { font-size: 12.5px; color: var(--text-muted); }
+.wi-meta a { color: var(--blue); }
+.wi-section { font-size: 10.5px; letter-spacing: .07em; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; }
+.wi-subtasks, .wi-updates { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.wi-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-muted); }
+.wi-status { font-size: 11.5px; color: var(--text-muted); margin-left: 4px; }
+.wi-mrs { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.wi-mr { display: flex; align-items: center; gap: 6px; }
+.wi-blocked { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-top: 4px; }
+.wi-blocked.is-on { color: var(--danger); font-weight: 600; }
+.wi-save { align-self: flex-end; }
+.wi-updates li { display: flex; gap: 8px; align-items: baseline; }
+.wi-date { flex: none; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; width: 42px; }
+.wi-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wi-del { flex: none; border: none; background: none; color: var(--text-muted); cursor: pointer; opacity: 0; font-size: 11px; }
+.wi-updates li:hover .wi-del { opacity: 1; }
+.wi-del:hover { color: var(--danger); }

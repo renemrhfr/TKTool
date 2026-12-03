@@ -189,8 +189,8 @@ function buildMockData(TODAY) {
   away('miriam', 'Urlaub', wd(31), wd(35));
 
   const markers = [
-    { id: id('m'), label: 'Release 26.04.00.0', date: wd(10), color: '#3b82f6', kind: 'release', version: '26.04.00.0' },
-    { id: id('m'), label: 'Code Freeze 26.04.00.0', date: wd(7), color: '#ef4444', kind: 'freeze', version: '26.04.00.0' },
+    { id: id('m'), label: 'Release 26.04.00.0', date: wd(10), color: '#ef4444', kind: 'release', version: '26.04.00.0' },
+    { id: id('m'), label: 'Code Freeze 26.04.00.0', date: wd(7), color: '#3b82f6', kind: 'freeze', version: '26.04.00.0' },
   ];
 
   // --- Items ---------------------------------------------------------

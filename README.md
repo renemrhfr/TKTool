@@ -125,7 +125,7 @@ the Auftrag entered a work status. Jira only reports when the status
 Auftrag was in work (`workSince` in `jira-tickets.json`). From three
 Aufträge in parallel the person's bar turns red, from ten days a card turns
 yellow. Hovering a card lists its open subtasks and the latest standup
-updates; a click opens Jira.
+updates. A click opens a small dialog to enter a status note, mark the Auftrag as blocked and see its history; the ticket number (or Ctrl/⌘-click on the card) opens Jira.
 
 What Jira doesn't know — standup updates and "blockiert seit" — is stored per
 person and Auftrag. Technically that is a block without dates, so syncing,

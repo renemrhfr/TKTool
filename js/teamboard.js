@@ -155,8 +155,8 @@ function setWorkBlocked(personId, key, blocked, date = todayStr()) {
 // Marker sind Freeze oder Release und haengen an einer Fix Version. Das
 // Release-Datum kann auch aus Jira kommen (Fix Version mit releaseDate).
 const MARKER_KINDS = [
-  { val: 'freeze', label: 'Code Freeze', color: '#ef4444' },
-  { val: 'release', label: 'Release', color: '#3b82f6' },
+  { val: 'freeze', label: 'Code Freeze', color: '#3b82f6' },
+  { val: 'release', label: 'Release', color: '#ef4444' },
 ];
 
 function markerKind(marker) {
@@ -288,7 +288,7 @@ function workItemTooltip(item) {
     lines.push('', 'Standup:');
     recent.forEach(u => lines.push(`  ${formatDateShort(u.date)}: ${u.text}`));
   }
-  if (jiraUrl(item.key)) lines.push('', 'Klick öffnet Jira');
+  lines.push('', jiraUrl(item.key) ? 'Klick: Status & Notiz · Strg/⌘-Klick oder Ticketnummer: Jira' : 'Klick: Status & Notiz');
   return lines.join('\n');
 }
 
@@ -302,8 +302,6 @@ function renderWorkCard(item, options = {}) {
     : workAgeLabel(item);
   const mrs = workItemMrs(item);
   const open = item.subtasks.length ? `${item.subtasks.length} offen` : '';
-  const tag = href ? 'a' : 'div';
-  const attrs = href ? `href="${esc(href)}" target="_blank" rel="noopener"` : '';
   const cls = [
     'tb-card',
     item.blockedSince ? 'tb-card-blocked' : '',
@@ -311,13 +309,89 @@ function renderWorkCard(item, options = {}) {
     item.state !== 'active' ? 'tb-card-muted' : '',
   ].filter(Boolean).join(' ');
   return `
-    <${tag} class="${cls}" ${attrs} title="${esc(workItemTooltip(item))}">
-      <span class="tb-card-top"><span class="tb-card-key">${esc(item.key)}</span>${renderVersionBadges(item)}</span>
+    <div class="${cls}" role="button" tabindex="0" title="${esc(workItemTooltip(item))}"
+      onclick="onWorkCardClick(event, '${item.personId}', '${esc(item.key)}')" onkeydown="if (event.key === 'Enter') onWorkCardClick(event, '${item.personId}', '${esc(item.key)}')">
+      <span class="tb-card-top">${href
+        ? `<a class="tb-card-key" href="${esc(href)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="In Jira öffnen">${esc(item.key)} ↗</a>`
+        : `<span class="tb-card-key">${esc(item.key)}</span>`}${renderVersionBadges(item)}</span>
       <span class="tb-card-title">${esc(item.title)}</span>
       <span class="tb-card-age ${item.blockedSince ? 'is-danger' : old ? 'is-warn' : ''}">${esc([age, open].filter(Boolean).join(' · '))}</span>
       ${mrs.map(mr => `<span class="tb-card-mr">${renderMrChip(mr, { mini: true })}</span>`).join('')}
       ${!compact && item.lastUpdate ? `<span class="tb-card-update">${formatDateShort(item.lastUpdate.date)}: ${esc(item.lastUpdate.text)}</span>` : ''}
-    </${tag}>`;
+    </div>`;
+}
+
+// Klick auf die Karte: Status & Notiz. Strg/⌘-Klick oder mittlere Taste: Jira.
+function onWorkCardClick(event, personId, key) {
+  if ((event.ctrlKey || event.metaKey) && jiraUrl(key)) {
+    window.open(jiraUrl(key), '_blank', 'noopener');
+    return;
+  }
+  openWorkItemModal(personId, key);
+}
+
+function findWorkItem(personId, key) {
+  const person = data.persons.find(p => p.id === personId);
+  const work = person && personWorkItems(person);
+  if (!work) return null;
+  return [...work.active, ...work.waiting, ...work.next].find(i => i.key === key) || null;
+}
+
+function openWorkItemModal(personId, key) {
+  const person = data.persons.find(p => p.id === personId);
+  const item = findWorkItem(personId, key);
+  if (!person || !item) return;
+  const href = jiraUrl(item.key);
+  const updates = item.updates.slice().reverse();
+  const mrs = workItemMrs(item);
+  const state = item.state === 'active' ? `in Arbeit${item.since ? ` seit ${formatDate(item.since)}` : ''}`
+    : item.state === 'waiting' ? `wartet · ${item.waitingStatus}` : 'als Nächstes';
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">${esc(item.key)} · ${esc(person.name.split(' ')[0])}</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body wi-modal">
+      <div class="wi-title">${esc(item.title)}</div>
+      <div class="wi-meta">${esc(state)}${item.fixVersions.length ? ' · ' + renderVersionBadges(item) : ''}${href ? ` · <a href="${esc(href)}" target="_blank" rel="noopener">In Jira öffnen ↗</a>` : ''}</div>
+      ${item.subtasks.length ? `<div class="wi-section">Offene Subtasks</div>
+        <ul class="wi-subtasks">${item.subtasks.map(t => `<li><span class="wi-key">${esc(t.key)}</span> ${esc(t.summary)} <span class="wi-status">${esc(t.status)}</span></li>`).join('')}</ul>` : ''}
+      ${mrs.length ? `<div class="wi-section">Merge Requests</div><div class="wi-mrs">${mrs.map(mr => `<div class="wi-mr">${renderMrChip(mr, { mini: true })}<span>${esc(mr.title)}</span></div>`).join('')}</div>` : ''}
+      <label class="wi-blocked ${item.blockedSince ? 'is-on' : ''}">
+        <input type="checkbox" ${item.blockedSince ? 'checked' : ''} onchange="toggleWorkItemBlocked('${personId}', '${esc(item.key)}', this.checked)">
+        blockiert${item.blockedSince ? ` seit ${formatDate(item.blockedSince)}` : ''}
+      </label>
+      <div class="wi-section">Status / Notiz</div>
+      <textarea class="form-textarea" id="wiUpdate" placeholder="z.B. hängt an Freigabe vom Fachbereich" onkeydown="if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') saveWorkItemUpdate('${personId}', '${esc(item.key)}')"></textarea>
+      <button class="btn btn-primary wi-save" onclick="saveWorkItemUpdate('${personId}', '${esc(item.key)}')">Eintragen</button>
+      ${updates.length ? `<div class="wi-section">Verlauf</div>
+        <ul class="wi-updates">${updates.map(u => `<li><span class="wi-date">${formatDateShort(u.date)}</span><span class="wi-text">${esc(u.text)}</span>
+          <button class="wi-del" title="Eintrag löschen" onclick="deleteWorkItemUpdate('${personId}', '${esc(item.key)}', '${u.recordId}', '${u.id}')">&#x2715;</button></li>`).join('')}</ul>` : ''}
+    </div>`;
+  openOverlay();
+  setTimeout(() => document.getElementById('wiUpdate')?.focus(), 30);
+}
+
+function saveWorkItemUpdate(personId, key) {
+  const el = document.getElementById('wiUpdate');
+  if (!el || !addWorkUpdate(personId, key, el.value)) return;
+  render();
+  openWorkItemModal(personId, key);
+  toast('Eingetragen');
+}
+
+function toggleWorkItemBlocked(personId, key, blocked) {
+  setWorkBlocked(personId, key, blocked);
+  openWorkItemModal(personId, key);
+}
+
+function deleteWorkItemUpdate(personId, key, recordId, updateId) {
+  const r = data.blocks.find(b => b.id === recordId);
+  if (!r) return;
+  r.updates = blockUpdates(r).filter(u => u.id !== updateId);
+  saveData(data);
+  render();
+  openWorkItemModal(personId, key);
 }
 
 // --- Marker-Leiste ----------------------------------------------------
