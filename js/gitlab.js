@@ -283,7 +283,7 @@ function renderGitlabFilter() {
       ${projects.length ? `
         <div class="jira-status-filter">
           ${projects.map(project => `
-            <button type="button" class="jira-status-chip ${excluded.includes(project) ? 'off' : 'on'}"
+            <button type="button" class="jira-status-chip ${excluded.includes(project) ? '' : 'picked'}"
               data-project="${esc(project).replace(/"/g, '&quot;')}" onclick="toggleGitlabProject(this.dataset.project)">${esc(project)}</button>
           `).join('')}
         </div>

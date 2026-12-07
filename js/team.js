@@ -61,7 +61,7 @@ function renderJiraStatusFilter() {
       <label class="form-label">Status &mdash; welche zählen</label>
       <div class="jira-status-filter">
         ${known.map(status => `
-          <button type="button" class="jira-status-chip ${isJiraStatusExcluded(status) ? 'off' : 'on'}"
+          <button type="button" class="jira-status-chip ${isJiraStatusExcluded(status) ? '' : 'picked'}"
             onclick="toggleJiraStatusFilter(${JSON.stringify(status).replace(/"/g, '&quot;')})">${esc(status)}</button>
         `).join('')}
       </div>
@@ -89,7 +89,7 @@ function renderJiraHandoverFilter() {
       <label class="form-label">Status &mdash; wartet woanders</label>
       <div class="jira-status-filter">
         ${known.map(status => `
-          <button type="button" class="jira-status-chip ${isJiraHandoverStatus(status) ? 'handover' : ''}"
+          <button type="button" class="jira-status-chip ${isJiraHandoverStatus(status) ? 'picked' : ''}"
             onclick="toggleJiraHandoverFilter(${JSON.stringify(status).replace(/"/g, '&quot;')})">${esc(status)}</button>
         `).join('')}
       </div>
@@ -113,7 +113,7 @@ function renderJiraWorkFilter() {
       <label class="form-label">Status &mdash; Auftrag in Arbeit</label>
       <div class="jira-status-filter">
         ${known.map(status => `
-          <button type="button" class="jira-status-chip ${isJiraWorkStatus(status) ? 'work' : ''}"
+          <button type="button" class="jira-status-chip ${isJiraWorkStatus(status) ? 'picked' : ''}"
             onclick="toggleJiraWorkFilter(${JSON.stringify(status).replace(/"/g, '&quot;')})">${esc(status)}</button>
         `).join('')}
       </div>
