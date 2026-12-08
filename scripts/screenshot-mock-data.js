@@ -101,13 +101,15 @@ function buildMockData(TODAY) {
   const versionsOf = { 'POL-412': [v264], 'POL-388': [v264], 'POL-430': [v264], 'POL-401': [v265], 'POL-440': [v265], 'POL-460': [v265], 'POL-445': [v265] };
   const workSince = { 'POL-412': wd(-6), 'POL-388': wd(-11), 'POL-430': wd(-4), 'POL-401': wd(-12), 'OPS-77': wd(-8), 'POL-460': wd(-3), 'POL-450': wd(-1), 'POL-455': wd(-2), 'POL-377': wd(-9), 'POL-425': wd(-7) };
   const cat = s => (s === 'Offen' ? 'new' : 'indeterminate');
+  // Tickets, an denen sich laenger nichts tut (Jira "updated").
+  const stillSince = { 'POL-431': -7, 'POL-379': -6 };
   const assignees = Object.fromEntries(team.map(([k]) => ['acc-' + k, []]));
   const refs = {};
   for (const [key, summary, subs] of auftraege) {
     for (const [skey, ssum, who, status] of subs) {
       assignees['acc-' + who].push({
         key: skey, summary: ssum, status, statusCategory: cat(status),
-        priority: 'Medium', type: 'Sub-task', updated: day(-1) + 'T09:12:00.000+0200',
+        priority: 'Medium', type: 'Sub-task', updated: day(stillSince[skey] || -1) + 'T09:12:00.000+0200',
         parentKey: key, subtask: true, parentSummary: summary,
         parentStatus: notStarted.has(key) ? 'Aufgaben' : 'In Umsetzung',
         parentStatusCategory: notStarted.has(key) ? 'new' : 'indeterminate',
@@ -206,6 +208,8 @@ function buildMockData(TODAY) {
   item('todo', 'todo', 'Recruiting: zwei Lebensläufe Backend sichten', { date: day(4) });
   item('todo', 'waiting', 'Freigabe Budget Fortbildung (Davids Kubernetes-Kurs)', { date: day(-9), personId: P.david, notes: 'liegt bei HR' });
   item('todo', 'waiting', 'Rückmeldung Aktuariat zur Tarifmatrix', { date: day(-4), personId: 'p_andrea' });
+  // Weitergegeben mit Frist: laeuft heute ab
+  item('todo', 'waiting', 'Review für Davids Tarifmatrix-MR machen', { date: day(0), deadline: true, personId: P.jonas });
   item('todo', 'todo', 'Runbook-Review mit Felix', { date: day(5), personId: P.felix });
   item('todo', 'backlog', 'Team-Retro-Format mal umstellen (Sailboat?)', { date: '' });
   item('todo', 'backlog', 'Pairing-Rotation für Q1 überlegen', { date: '' });

@@ -6218,17 +6218,44 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 /* ============================================================
    UEBERSICHT — Braucht dich, Meine Todos
    ============================================================ */
-.ny-card { margin-bottom: 18px; }
-.ny-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
-.ny-row.is-danger { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
-.ny-row.is-warn { border-left-color: var(--warning); }
-.ny-row.is-taken { opacity: .7; }
-.ny-main { flex: 1; min-width: 0; }
-.ny-title { font-weight: 600; color: var(--text); }
-.ny-meta { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
-.ny-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-.ny-taken { font-size: 12px; color: var(--success); font-weight: 600; white-space: nowrap; }
-.ny-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; border: 1px solid var(--border); border-radius: 7px; color: var(--accent); background: var(--surface); text-decoration: none; }
+/* Posteingang (js/triage.js): eine Zeile pro Signal, Auswahl per j/k.
+   Farbe steht nie allein: Zeichen (‼ / !) und Kuerzel sagen dasselbe. */
+.tg-card { margin-bottom: 18px; }
+.tg-head-side { display: flex; gap: 14px; align-items: center; }
+.tg-link { border: none; background: none; padding: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.tg-link:hover { color: var(--accent); }
+.tg-card kbd, .tf-key, .modal kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev, var(--surface)); color: var(--text-secondary); }
+.tg-list { display: flex; flex-direction: column; }
+.tg-row { display: grid; grid-template-columns: 5.6em 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 7px 10px; border-left: 3px solid transparent; border-radius: 6px; cursor: pointer; }
+.tg-row + .tg-row { margin-top: 1px; }
+.tg-row:hover { background: var(--surface-hover); }
+.tg-row.is-sel { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-left-color: var(--accent); }
+.tg-row.is-handled { opacity: .55; }
+.tg-sig { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding-top: 2px; white-space: nowrap; }
+.tg-glyph { display: inline-block; width: 1.3em; }
+.tg-row.is-danger .tg-sig, .tg-glyph.is-danger { color: var(--danger); }
+.tg-row.is-warn .tg-sig, .tg-glyph.is-warn { color: var(--warning); }
+.tg-noavatar { width: 24px; }
+.tg-main { min-width: 0; }
+.tg-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-subject { font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.tg-row.is-sel .tg-title { white-space: normal; }
+.tg-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-row.is-sel .tg-meta { white-space: normal; }
+.tg-handled { color: var(--success); font-weight: 600; margin-right: 6px; }
+.tg-age { color: var(--text-muted); font-size: 12px; white-space: nowrap; padding-top: 2px; }
+.tg-hints { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+.tg-calm { color: var(--text-muted); font-size: 14px; padding: 18px 0 8px; text-align: center; }
+.tg-led { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tg-led.is-danger { color: var(--danger); }
+.tg-led.is-warn { color: var(--warning); }
+.tg-led.is-ok { color: var(--success); }
+.tf-key { margin-left: auto; opacity: .55; }
+.tg-help { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tg-help td { padding: 3px 12px 3px 0; vertical-align: top; color: var(--text-secondary); }
+.tg-help td:first-child { white-space: nowrap; width: 1%; }
+.tg-help-sigs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
+.tg-help-sig b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); margin-right: 3px; }
 .ny-empty { color: var(--text-muted); font-size: 14px; }
 .ny-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text-muted); margin: 0 4px; }
 

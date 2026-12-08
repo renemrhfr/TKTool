@@ -6302,17 +6302,44 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 /* ============================================================
    UEBERSICHT — Braucht dich, Meine Todos
    ============================================================ */
-.ny-card { margin-bottom: 18px; }
-.ny-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
-.ny-row.is-danger { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
-.ny-row.is-warn { border-left-color: var(--warning); }
-.ny-row.is-taken { opacity: .7; }
-.ny-main { flex: 1; min-width: 0; }
-.ny-title { font-weight: 600; color: var(--text); }
-.ny-meta { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
-.ny-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-.ny-taken { font-size: 12px; color: var(--success); font-weight: 600; white-space: nowrap; }
-.ny-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; border: 1px solid var(--border); border-radius: 7px; color: var(--accent); background: var(--surface); text-decoration: none; }
+/* Posteingang (js/triage.js): eine Zeile pro Signal, Auswahl per j/k.
+   Farbe steht nie allein: Zeichen (‼ / !) und Kuerzel sagen dasselbe. */
+.tg-card { margin-bottom: 18px; }
+.tg-head-side { display: flex; gap: 14px; align-items: center; }
+.tg-link { border: none; background: none; padding: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.tg-link:hover { color: var(--accent); }
+.tg-card kbd, .tf-key, .modal kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev, var(--surface)); color: var(--text-secondary); }
+.tg-list { display: flex; flex-direction: column; }
+.tg-row { display: grid; grid-template-columns: 5.6em 24px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 7px 10px; border-left: 3px solid transparent; border-radius: 6px; cursor: pointer; }
+.tg-row + .tg-row { margin-top: 1px; }
+.tg-row:hover { background: var(--surface-hover); }
+.tg-row.is-sel { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-left-color: var(--accent); }
+.tg-row.is-handled { opacity: .55; }
+.tg-sig { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding-top: 2px; white-space: nowrap; }
+.tg-glyph { display: inline-block; width: 1.3em; }
+.tg-row.is-danger .tg-sig, .tg-glyph.is-danger { color: var(--danger); }
+.tg-row.is-warn .tg-sig, .tg-glyph.is-warn { color: var(--warning); }
+.tg-noavatar { width: 24px; }
+.tg-main { min-width: 0; }
+.tg-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-subject { font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.tg-row.is-sel .tg-title { white-space: normal; }
+.tg-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-row.is-sel .tg-meta { white-space: normal; }
+.tg-handled { color: var(--success); font-weight: 600; margin-right: 6px; }
+.tg-age { color: var(--text-muted); font-size: 12px; white-space: nowrap; padding-top: 2px; }
+.tg-hints { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+.tg-calm { color: var(--text-muted); font-size: 14px; padding: 18px 0 8px; text-align: center; }
+.tg-led { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tg-led.is-danger { color: var(--danger); }
+.tg-led.is-warn { color: var(--warning); }
+.tg-led.is-ok { color: var(--success); }
+.tf-key { margin-left: auto; opacity: .55; }
+.tg-help { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tg-help td { padding: 3px 12px 3px 0; vertical-align: top; color: var(--text-secondary); }
+.tg-help td:first-child { white-space: nowrap; width: 1%; }
+.tg-help-sigs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
+.tg-help-sig b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); margin-right: 3px; }
 .ny-empty { color: var(--text-muted); font-size: 14px; }
 .ny-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text-muted); margin: 0 4px; }
 
@@ -7911,7 +7938,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.108';
+const APP_VERSION = '1.0.109';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13857,16 +13884,6 @@ function renderDashboardSyncButtons() {
 }
 let openTeamFocusPersonId = null;
 
-// Die Zahl am Avatar zaehlt nicht die Arbeit, sondern den Handlungsbedarf:
-// Jira-Auftraege, an denen die Person arbeitet, die aber noch keinen Block
-// haben. Zehn saubere Tickets sind kein Signal — und nur ein Signal gehoert
-// an den Avatar, der aus drei Metern Abstand noch lesbar ist.
-function teamFocusAttentionBadge(entry) {
-  const blocked = entry.work ? [...entry.work.active, ...entry.work.waiting, ...entry.work.next].filter(i => i.blockedSince).length : 0;
-  if (!blocked) return {};
-  return { count: blocked, countTone: 'warn', countTitle: `${blocked} blockiert` };
-}
-
 // "urlaub bis 12.08." — ohne das Enddatum weiss man nur, dass jemand heute
 // weg ist, nicht ob man morgen wieder mit ihm rechnen kann.
 function teamFocusAbsenceLabel(absence) {
@@ -13998,7 +14015,7 @@ function renderReviews() {
       </div>
     </div>
 
-    ${renderNeedsYouCard(needsYouEntries())}
+    ${renderTriageCard()}
     <div class="review-grid">
       ${renderMyTodosCard()}
       <div class="card review-team-focus-card">
@@ -14006,7 +14023,7 @@ function renderReviews() {
           <span class="card-title">Teamfokus</span>
         </div>
         <div class="review-team-focus-list">
-        ${peopleAttention.length ? peopleAttention.map(entry => {
+        ${peopleAttention.length ? peopleAttention.map((entry, index) => {
           const cardStateClass = entry.absenceToday ? 'absent' : entry.attentionLevel;
           const supportThisMonth = personSupportInMonth(entry.person, currentMonthLabel);
           const workingBlocks = teamFocusWorkingBlocks(entry);
@@ -14017,10 +14034,12 @@ function renderReviews() {
             <div class="tf-card-summary" onclick="toggleTeamFocusCard('${entry.person.id}')">
               <div class="tf-card-head">
                 <button class="tf-person-link" type="button" onclick="event.stopPropagation(); openPersonById('${entry.person.id}')" title="Teammitglied öffnen">
-                  ${personAvatar(entry.person, 'md', { absent: !!entry.absenceToday, ...teamFocusAttentionBadge(entry) })}
+                  ${personAvatar(entry.person, 'md', { absent: !!entry.absenceToday })}
                 </button>
                 <div class="tf-name-line">
                   <button class="review-row-title tf-name-link" type="button" onclick="event.stopPropagation(); openPersonById('${entry.person.id}')" title="Teammitglied öffnen">${esc(entry.person.name)}</button>
+                  ${triagePersonLed(entry.person.id)}
+                  <kbd class="tf-key" title="Taste ${index + 1} klappt die Arbeit auf">${index + 1}</kbd>
                   ${supportThisMonth ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(currentMonthLabel))}">sup</span>` : ''}
                   ${entry.absenceToday ? `<span class="tf-absent-mark" title="${esc(`${entry.absenceToday.label || 'Abwesend'} · ${formatDate(entry.absenceToday.start)} – ${formatDate(entry.absenceToday.end)}`)}">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
                 </div>
@@ -14075,11 +14094,9 @@ function renderReviews() {
 // ------------------------------------------------------------
 // BRAUCHT DICH — was das Team gerade von dir braucht
 // ------------------------------------------------------------
-// Ganz oben auf der Uebersicht: Blocker, zu viel parallel, Auftraege nach
-// dem Code Freeze, liegengebliebene Reviews. Jeder Eintrag hat einen Knopf,
-// mit dem man ihn sofort zu seiner eigenen Aufgabe macht ("Als Todo").
-// Der Eintrag bleibt stehen, bis die Ursache weg ist, zeigt dann aber, dass
-// man sich schon kuemmert.
+// Blocker, zu viel parallel, Auftraege nach dem Code Freeze, liegengebliebene
+// Reviews. Angezeigt und abgearbeitet wird das im Posteingang (js/triage.js),
+// der weitere Signale dazunimmt.
 function needsYouOpenTodo(sourceRef) {
   return data.items.find(i => i.sourceRef === sourceRef && i.status !== 'done') || null;
 }
@@ -14095,7 +14112,7 @@ function needsYouEntries() {
     for (const item of all.filter(i => i.blockedSince)) {
       const days = Math.max(0, workdaysBetween(item.blockedSince, today) - 1);
       entries.push({
-        tone: 'danger', person, key: item.key, sourceRef: `blocked:${person.id}:${item.key}`,
+        tone: 'danger', person, key: item.key, sourceRef: `blocked:${person.id}:${item.key}`, since: item.blockedSince,
         title: `${first} ist blockiert`, subject: item.title,
         meta: `⛔ seit ${formatDateShort(item.blockedSince)}${days ? ` (${days} ${days === 1 ? 'Werktag' : 'Werktage'})` : ''}${item.lastUpdate ? ` · „${item.lastUpdate.text}“` : ''}`,
         todoText: `${item.key}: Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
@@ -14105,7 +14122,7 @@ function needsYouEntries() {
     }
     if (work.active.length >= TB_WIP_LIMIT) {
       entries.push({
-        tone: 'danger', person, sourceRef: `wip:${person.id}`,
+        tone: 'danger', person, sourceRef: `wip:${person.id}`, level: work.active.length,
         title: `${first} hat ${work.active.length} Aufträge parallel`,
         meta: work.active.map(i => `${i.title}${i.since ? ` (${workAgeLabel(i)})` : ''}`).join(' · '),
         actions: `<button class="btn btn-primary btn-sm" onclick="openOneOnOnePointForm('${person.id}')">1:1-Punkt</button>
@@ -14130,7 +14147,7 @@ function needsYouEntries() {
       if (mr.draft || gitlabApprovalCount(mr) || !(Date.parse(mr.createdAt) <= cutoff)) continue;
       const author = mr.author ? (data.persons.find(p => personGitlabUsername(p) === mr.author.username) || null) : null;
       entries.push({
-        tone: 'warn', person: author, sourceRef: `mr:${mr.url}`,
+        tone: 'warn', person: author, sourceRef: `mr:${mr.url}`, since: mr.createdAt,
         title: `MR ${gitlabAgeLabel(mr.createdAt, 'seit')} ohne Review`, key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: mr.author ? `@${mr.author.name}` : '',
         todoText: `Review für ${mr.project}!${mr.iid} organisieren (${mr.title})`,
@@ -14153,36 +14170,6 @@ function addNeedsYouTodo(sourceRef) {
   saveData(data);
   toast('Als Todo für heute angelegt');
   render();
-}
-
-function renderNeedsYouRow(entry) {
-  const taken = entry.todoText ? needsYouOpenTodo(entry.sourceRef) : null;
-  const actions = entry.actions || `
-    ${taken
-      ? `<button class="ny-taken" type="button" onclick="openEditItem('${taken.id}')" title="${esc(taken.text)}" style="border:none;background:none;cursor:pointer">✓ du kümmerst dich</button>`
-      : `<button class="btn btn-primary btn-sm" onclick="addNeedsYouTodo(${JSON.stringify(entry.sourceRef).replace(/"/g, '&quot;')})" title="${esc(entry.todoText)}">Als Todo</button>`}
-    ${entry.resolve ? `<button class="btn btn-secondary btn-sm" onclick="${entry.resolve}" title="Blocker als gelöst markieren">gelöst</button>` : ''}
-    ${entry.href ? `<a class="ny-icon" href="${esc(entry.href)}" target="_blank" rel="noopener" title="${esc(entry.hrefTitle || 'Öffnen')}">↗</a>` : ''}`;
-  return `
-    <div class="ny-row is-${entry.tone} ${taken ? 'is-taken' : ''}">
-      ${entry.person ? personAvatar(entry.person, 'md') : ''}
-      <div class="ny-main">
-        <div class="ny-title">${esc(entry.title)}${entry.key ? `<span class="ny-key">${esc(entry.key)}</span>` : ''}${entry.subject ? ` ${esc(entry.subject)}` : ''}</div>
-        ${entry.meta ? `<div class="ny-meta">${esc(entry.meta)}</div>` : ''}
-      </div>
-      <div class="ny-actions">${actions}</div>
-    </div>`;
-}
-
-function renderNeedsYouCard(entries) {
-  return `
-    <div class="card ny-card">
-      <div class="card-header">
-        <span class="card-title">Braucht dich${entries.length ? ` <span class="review-due-section-count">${entries.length}</span>` : ''}</span>
-        <span class="search-summary">Blocker, zu viel parallel, Freeze, liegengebliebene Reviews</span>
-      </div>
-      ${entries.length ? entries.map(renderNeedsYouRow).join('') : '<div class="ny-empty">Gerade nichts — niemand blockiert, nichts liegt herum.</div>'}
-    </div>`;
 }
 
 // ------------------------------------------------------------
@@ -14239,15 +14226,19 @@ function renderMyTodoRow(item, today) {
 
 // Wartet nur: wie lange schon. Wer nachhakt, schreibt das in die Notizen.
 function renderMyWaitingRow(item, today) {
-  const since = itemFieldChangedAt(item, 'status') || item.date || '';
+  const since = waitingSince(item);
   const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
+  const due = item.deadline && item.date;
+  const dueChip = due
+    ? `<span class="mt-chip ${item.date <= today ? 'is-danger' : ''}">${item.date === today ? 'Frist heute' : item.date < today ? `abgelaufen ${formatDateShort(item.date)}` : `bis ${formatWeekdayShort(item.date)} ${formatDateShort(item.date)}`}</span>`
+    : '';
   return `
     <div class="mt-row">
       <button class="mt-main" type="button" onclick="openEditItem('${item.id}')">
         <span class="mt-title">${esc(item.text)}</span>${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
         ${item.notes ? `<span class="mt-meta">${esc(previewText(item.notes))}</span>` : ''}
       </button>
-      ${since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">wartet ${esc(daysAgoLabel(since, today))}</span>` : ''}
+      ${dueChip || (since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">wartet ${esc(daysAgoLabel(since, today))}</span>` : '')}
     </div>`;
 }
 
@@ -14258,7 +14249,7 @@ function renderMyTodosCard() {
   const dueNow = open.filter(i => i.status === 'todo' && i.date && i.date <= today)
     .sort((a, b) => (!!b.deadline - !!a.deadline) || a.date.localeCompare(b.date));
   const waiting = open.filter(i => i.status === 'waiting')
-    .sort((a, b) => (itemFieldChangedAt(a, 'status') || a.date || '').localeCompare(itemFieldChangedAt(b, 'status') || b.date || ''));
+    .sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)));
   const thisWeek = open.filter(i => i.status === 'todo' && i.date > today && i.date <= weekEnd).length;
   const undated = open.filter(i => i.status === 'todo' && !i.date).length;
   return `
@@ -14273,6 +14264,593 @@ function renderMyTodosCard() {
       <div class="mt-foot">${thisWeek ? `Diese Woche noch ${thisWeek}` : 'Diese Woche sonst nichts'}${undated ? ` · ohne Datum ${undated}` : ''} · <button type="button" onclick="navigate('overview')">alle Aufgaben →</button></div>
     </div>`;
 }
+
+</script>
+<script data-source="./js/triage.js">
+// ============================================================
+// TRIAGE — "Braucht dich" als Posteingang, abzuarbeiten per Tastatur
+// ============================================================
+// Die Uebersicht zeigt oben alles, was gerade Aufmerksamkeit braucht, als
+// eine Liste, sortiert nach Dringlichkeit. Signale entstehen beim Rendern
+// aus den Daten (Jira-/GitLab-Snapshot, Todos, Blocker) — es gibt keinen
+// Hintergrund-Push. Jeder Eintrag hat Farbe UND Zeichen (‼ / !) plus ein
+// Kuerzel, Farbe allein reicht nicht.
+//
+// Abarbeiten:
+//   - echte Todos (Frist, wartet) werden erledigt, verschoben, weitergegeben
+//     oder urgiert — das aendert das Todo selbst. Ein weitergegebenes Todo
+//     ("Warte auf ...") hat eine Frist; laeuft sie ab, steht es hier, man
+//     erinnert die Person und drueckt u: Vermerk im Todo, neue Frist.
+//   - Signale aus Jira/GitLab kann man nicht erledigen, nur ansehen:
+//     "gesehen" blendet sie aus, bis sie schaerfer werden; "zurueckstellen"
+//     bis zu einem Tag. Beides liegt in data.settings (id 'triage'), damit es
+//     auf allen Geraeten gilt.
+
+// Schwellen an einer Stelle. Tage sind Kalendertage, wie im Rest der Uebersicht.
+const TRIAGE_RULES = {
+  stillDays: 5,              // Ticket in Arbeit ohne Bewegung (Jira "updated")
+  ageDays: 10,               // Auftrag so lange in Arbeit -> gelb (wie TB_AGE_WARN_DAYS im Teamboard)
+  waitingDays: 5,            // Todo "Warte auf ..." ohne Frist: so lange ohne Rueckmeldung
+  handoffWorkdays: 2,        // Weitergeben: Frist standardmaessig in x Werktagen
+  urgeWorkdays: 2,           // Urgiert: naechste Erinnerung in x Werktagen
+};
+
+const TRIAGE_SETTING_ID = 'triage';
+const TRIAGE_GLYPH = { danger: '‼', warn: '!' };
+const TRIAGE_LABEL = {
+  BLK: 'blockiert', WIP: 'parallel', REL: 'Release', MR: 'Review', CI: 'Pipeline',
+  UNA: 'Approval', ALT: 'lange in Arbeit', STL: 'still', FRI: 'Frist', WRT: 'wartet',
+};
+
+let triageSelRef = null;
+let triageShowHandled = false;
+let triageUndo = null;
+
+// --- Zustand (gesehen / zurueckgestellt) ---------------------------------
+function triageSetting() {
+  let s = (data.settings || []).find(x => x.id === TRIAGE_SETTING_ID);
+  if (!s) {
+    s = { id: TRIAGE_SETTING_ID, seen: {}, snoozed: {} };
+    (data.settings = data.settings || []).push(s);
+  }
+  s.seen = s.seen || {};
+  s.snoozed = s.snoozed || {};
+  return s;
+}
+
+function triageReadSetting() {
+  return (data.settings || []).find(x => x.id === TRIAGE_SETTING_ID) || { seen: {}, snoozed: {} };
+}
+
+// Wie "scharf" ein Eintrag gerade ist. Gesehen bleibt gesehen, bis dieser
+// Wert steigt: rot statt gelb, oder ein vierter Auftrag parallel.
+function triageLevel(entry) {
+  return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
+}
+
+// Warum ein Eintrag gerade nicht im Posteingang steht, oder ''.
+function triageHandledReason(entry) {
+  if (entry.todoItem) return '';
+  if (entry.taken) return entry.taken.status === 'waiting' ? `weitergegeben an ${personName(entry.taken.personId).split(' ')[0] || '…'}` : 'du kümmerst dich';
+  const s = triageReadSetting();
+  const until = s.snoozed && s.snoozed[entry.sourceRef];
+  if (until && until > todayStr()) return `zurück ${formatWeekdayShort(until)} ${formatDateShort(until)}`;
+  const seen = s.seen && s.seen[entry.sourceRef];
+  if (seen && seen.level >= triageLevel(entry)) return 'gesehen';
+  return '';
+}
+
+// --- Eintraege --------------------------------------------------------------
+function waitingSince(item) {
+  // Mit Frist ist das Datum die Frist, nicht der Beginn des Wartens.
+  return [itemFieldChangedAt(item, 'status'), item.deadline ? '' : item.date, item.nudgedAt].filter(Boolean).sort().pop() || '';
+}
+
+function triageEntries() {
+  const today = todayStr();
+  const entries = needsYouEntries().map(e => ({ ...e }));
+  const byRef = new Map(entries.map(e => [e.sourceRef, e]));
+
+  // Jira: Auftraege lange in Arbeit, Tickets ohne Bewegung. Ein Eintrag pro
+  // Auftrag und Person, damit sich nichts doppelt.
+  for (const person of data.persons.filter(p => p.type !== 'kontakt').sort(comparePersonsByName)) {
+    const work = personWorkItems(person);
+    if (!work) continue;
+    const first = person.name.split(' ')[0];
+    for (const item of [...work.active, ...work.waiting]) {
+      if (item.blockedSince) continue; // steht schon als Blocker drin
+      const still = item.tickets
+        .filter(t => t.statusCategory !== 'done' && t.updated)
+        .map(t => ({ t, days: Math.max(0, daysBetween(String(t.updated).slice(0, 10), today) - 1) }))
+        .filter(x => x.days >= TRIAGE_RULES.stillDays)
+        .sort((a, b) => b.days - a.days);
+      const old = item.state === 'active' && item.days >= TRIAGE_RULES.ageDays;
+      if (!old && !still.length) continue;
+      const stillText = still.map(x => `${x.t.key} ${x.days} T ohne Bewegung (${x.t.status})`).join(' · ');
+      entries.push({
+        tone: 'warn', code: old ? 'ALT' : 'STL', person, key: item.key, subject: item.title,
+        sourceRef: `work:${person.id}:${item.key}`,
+        title: old ? `${first}: seit ${item.days} Tagen in Arbeit` : `${first}: ${still[0].t.key} seit ${still[0].days} Tagen ohne Bewegung`,
+        meta: [old ? `${item.status} · Schwelle ${TRIAGE_RULES.ageDays} Tage` : '', stillText, item.lastUpdate ? `„${item.lastUpdate.text}“` : ''].filter(Boolean).join(' · '),
+        since: old ? item.since : String(still[0].t.updated).slice(0, 10),
+        todoText: `${item.key}: mit ${first} schauen, wo es hängt`,
+        href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
+      });
+    }
+  }
+
+  // GitLab: rote Pipeline (an den Review-Eintrag haengen, wenn es den gibt),
+  // gemerged ohne Approval.
+  if (typeof gitlabOpenVisible === 'function' && gitlabSyncData) {
+    for (const mr of gitlabOpenVisible().filter(m => !m.draft && m.pipeline === 'failed')) {
+      const existing = byRef.get(`mr:${mr.url}`);
+      if (existing) { existing.meta = [existing.meta, 'Pipeline rot'].filter(Boolean).join(' · '); continue; }
+      const author = mr.author ? (data.persons.find(p => personGitlabUsername(p) === mr.author.username) || null) : null;
+      entries.push({
+        tone: 'warn', code: 'CI', person: author, sourceRef: `ci:${mr.url}`,
+        title: 'Pipeline rot', key: `${mr.project}!${mr.iid}`, subject: mr.title,
+        meta: mr.author ? `@${mr.author.name}` : '', since: mr.createdAt,
+        todoText: `${mr.project}!${mr.iid}: rote Pipeline ansprechen (${mr.title})`,
+        href: mr.url, hrefTitle: 'In GitLab öffnen',
+      });
+    }
+    for (const mr of gitlabMergedRecently().filter(m => !gitlabApprovalCount(m))) {
+      const author = mr.author ? (data.persons.find(p => personGitlabUsername(p) === mr.author.username) || null) : null;
+      entries.push({
+        tone: 'warn', code: 'UNA', person: author, sourceRef: `una:${mr.url}`,
+        title: 'Gemerged ohne Approval', key: `${mr.project}!${mr.iid}`, subject: mr.title,
+        meta: `${mr.mergedBy ? `gemerged von @${mr.mergedBy.name}` : ''}${mr.targetBranch ? ` nach ${mr.targetBranch}` : ''}`,
+        since: mr.mergedAt,
+        todoText: `${mr.project}!${mr.iid} ohne Approval gemerged — mit ${mr.author ? mr.author.name.split(' ')[0] : 'Autor'} klären`,
+        href: mr.url, hrefTitle: 'In GitLab öffnen',
+      });
+    }
+  }
+
+  // Eigene Todos: harte Frist erreicht, oder zu lange auf jemanden gewartet.
+  for (const item of data.items.filter(i => i.type === 'todo' && !i.deleted)) {
+    const person = item.personId ? data.persons.find(p => p.id === item.personId) || null : null;
+    if (item.status === 'todo' && item.deadline && item.date && item.date <= today) {
+      entries.push({
+        tone: 'danger', code: 'FRI', person, todoItem: item, sourceRef: `todo:${item.id}`,
+        title: item.date === today ? 'Frist heute' : `Frist war ${formatWeekdayShort(item.date)} ${formatDateShort(item.date)}`,
+        subject: item.text, meta: [person ? `@${person.name}` : '', previewText(item.notes)].filter(Boolean).join(' · '),
+        since: item.date,
+      });
+    }
+    if (item.status === 'waiting') {
+      const who = person ? person.name.split(' ')[0] : '';
+      const since = waitingSince(item);
+      if (item.deadline && item.date) {
+        // Mit Frist: erst wenn sie da ist.
+        if (item.date > today) continue;
+        entries.push({
+          tone: 'danger', code: 'WRT', person, todoItem: item, sourceRef: `wait:${item.id}`,
+          title: item.date === today ? `Läuft heute ab${who ? ` · liegt bei ${who}` : ''}` : `Abgelaufen ${formatWeekdayShort(item.date)} ${formatDateShort(item.date)}${who ? ` · liegt bei ${who}` : ''}`,
+          subject: item.text, meta: previewText(item.notes), since,
+        });
+        continue;
+      }
+      const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
+      if (days < TRIAGE_RULES.waitingDays) continue;
+      entries.push({
+        tone: 'warn', code: 'WRT', person, todoItem: item, sourceRef: `wait:${item.id}`,
+        title: `Wartest seit ${days} Tagen${who ? ` auf ${who}` : ''}`,
+        subject: item.text, meta: previewText(item.notes), since,
+      });
+    }
+  }
+
+  // Codes fuer die Eintraege aus needsYouEntries nachtragen.
+  const codeOf = ref => ({ blocked: 'BLK', wip: 'WIP', release: 'REL', mr: 'MR' }[ref.split(':')[0]] || '');
+  for (const e of entries) {
+    e.code = e.code || codeOf(e.sourceRef);
+    e.taken = e.todoItem ? null : needsYouOpenTodo(e.sourceRef);
+    e.handled = triageHandledReason(e);
+    e.age = e.since ? Math.max(0, daysBetween(String(e.since).slice(0, 10), today) - 1) : null;
+  }
+  const rank = { danger: 2, warn: 1 };
+  return entries.sort((a, b) => (rank[b.tone] - rank[a.tone]) || ((b.age ?? -1) - (a.age ?? -1)) || a.sourceRef.localeCompare(b.sourceRef));
+}
+
+function triageVisible(entries) {
+  return entries.filter(e => triageShowHandled || !e.handled);
+}
+
+// --- Darstellung ------------------------------------------------------------
+function triageAgeLabel(days) {
+  if (days == null) return '';
+  if (days === 0) return 'heute';
+  if (days === 1) return '1 Tag';
+  return `${days} Tage`;
+}
+
+// Was mit dem gewaehlten Eintrag geht, als Tasten-Hinweise.
+function triageKeysFor(entry) {
+  const keys = [['⏎', entry.todoItem ? 'öffnen' : entry.hrefTitle || 'öffnen']];
+  if (entry.todoItem) {
+    keys.push(['e', 'erledigt']);
+    if (entry.code === 'WRT') keys.push(['u', 'urgiert']);
+    else keys.push(['s', 'morgen']);
+    keys.push(['d', 'weitergeben']);
+  } else {
+    keys.push(['e', 'gesehen'], ['s', 'morgen']);
+    if (entry.todoText && !entry.taken) keys.push(['t', 'als Todo'], ['d', 'weitergeben']);
+    if (entry.resolve) keys.push(['b', 'Blocker gelöst']);
+  }
+  if (entry.person && entry.person.type !== 'kontakt') keys.push(['n', '1:1-Punkt']);
+  return keys;
+}
+
+function renderTriageRow(entry, selected) {
+  const glyph = TRIAGE_GLYPH[entry.tone] || '·';
+  const hints = selected
+    ? `<div class="tg-hints">${triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('')}</div>`
+    : '';
+  return `
+    <div class="tg-row is-${entry.tone}${selected ? ' is-sel' : ''}${entry.handled ? ' is-handled' : ''}" data-ref="${esc(entry.sourceRef)}"
+      onclick="selectTriage(this.dataset.ref)" ondblclick="triageAction('open')">
+      <span class="tg-sig" title="${esc(TRIAGE_LABEL[entry.code] || '')}"><span class="tg-glyph">${glyph}</span>${esc(entry.code)}</span>
+      ${entry.person ? personAvatar(entry.person, 'sm') : '<span class="tg-noavatar"></span>'}
+      <div class="tg-main">
+        <div class="tg-title">${esc(entry.title)}${entry.key ? `<span class="ny-key">${esc(entry.key)}</span>` : ''}${entry.subject ? `<span class="tg-subject">${esc(entry.subject)}</span>` : ''}</div>
+        ${entry.meta || entry.handled ? `<div class="tg-meta">${entry.handled ? `<span class="tg-handled">${esc(entry.handled)}</span>` : ''}${esc(entry.meta || '')}</div>` : ''}
+        ${hints}
+      </div>
+      <span class="tg-age">${esc(triageAgeLabel(entry.age))}</span>
+    </div>`;
+}
+
+function renderTriageCard() {
+  const all = triageEntries();
+  const open = all.filter(e => !e.handled);
+  const visible = triageVisible(all);
+  if (!visible.some(e => e.sourceRef === triageSelRef)) triageSelRef = visible.length ? visible[0].sourceRef : null;
+  const handledCount = all.length - open.length;
+  return `
+    <div class="card tg-card" id="triageCard">
+      <div class="card-header">
+        <span class="card-title">Braucht dich${open.length ? ` <span class="review-due-section-count">${open.length}</span>` : ''}</span>
+        <span class="tg-head-side">
+          ${handledCount ? `<button class="tg-link" type="button" onclick="toggleTriageHandled()">${triageShowHandled ? 'erledigte ausblenden' : `${handledCount} erledigt`} <kbd>a</kbd></button>` : ''}
+          <button class="tg-link" type="button" onclick="openTriageHelp()" title="Alle Tastenkürzel">Tastatur <kbd>?</kbd></button>
+        </span>
+      </div>
+      ${visible.length
+        ? `<div class="tg-list">${visible.map(e => renderTriageRow(e, e.sourceRef === triageSelRef)).join('')}</div>`
+        : '<div class="tg-calm">Nichts braucht dich gerade.</div>'}
+    </div>`;
+}
+
+// LED pro Person fuer den Teamfokus: schlimmster offener Eintrag, mit Zeichen.
+function triagePersonLed(personId) {
+  const mine = triageEntries().filter(e => !e.handled && e.person && e.person.id === personId);
+  if (!mine.length) return '<span class="tg-led is-ok" title="Nichts offen">·</span>';
+  const tone = mine.some(e => e.tone === 'danger') ? 'danger' : 'warn';
+  const title = mine.map(e => `${TRIAGE_GLYPH[e.tone]} ${e.title}`).join('\n');
+  return `<span class="tg-led is-${tone}" title="${esc(title)}">${TRIAGE_GLYPH[tone]} ${mine.length}</span>`;
+}
+
+// Nur den Posteingang neu zeichnen: schneller, und die Seite springt nicht.
+function rerenderTriage() {
+  const card = document.getElementById('triageCard');
+  if (!card) return render();
+  card.outerHTML = renderTriageCard();
+  document.querySelector('.tg-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+function selectTriage(ref) {
+  triageSelRef = ref;
+  rerenderTriage();
+}
+
+function toggleTriageHandled() {
+  triageShowHandled = !triageShowHandled;
+  rerenderTriage();
+}
+
+// --- Aktionen ---------------------------------------------------------------
+function triageSelected() {
+  return triageVisible(triageEntries()).find(e => e.sourceRef === triageSelRef) || null;
+}
+
+function triageMove(delta) {
+  const list = triageVisible(triageEntries());
+  if (!list.length) return;
+  const i = list.findIndex(e => e.sourceRef === triageSelRef);
+  const next = delta === Infinity ? list.length - 1 : delta === -Infinity ? 0 : Math.max(0, Math.min(list.length - 1, i + delta));
+  selectTriage(list[next].sourceRef);
+}
+
+// Nach einer Aktion steht die Auswahl auf dem naechsten Eintrag, wie in
+// einem Mailprogramm.
+function triageAdvanceFrom(ref) {
+  const list = triageVisible(triageEntries());
+  const before = list.findIndex(e => e.sourceRef === ref);
+  return () => {
+    const after = triageVisible(triageEntries());
+    if (after.some(e => e.sourceRef === ref)) return;
+    const next = after[Math.min(Math.max(before, 0), after.length - 1)];
+    triageSelRef = next ? next.sourceRef : null;
+  };
+}
+
+// saveData tauscht die Objekte in data aus: Rueckgaengig darf sich deshalb
+// keine Objekte merken, nur Ids und die alten Feldwerte.
+function triageRemember(label, restore) {
+  triageUndo = { label, restore, ref: triageSelRef };
+}
+
+function triageRememberItem(label, item, fields) {
+  const id = item.id;
+  const prev = Object.fromEntries(fields.map(f => [f, item[f] ?? null]));
+  triageRemember(label, () => {
+    const current = data.items.find(i => i.id === id);
+    if (current) Object.assign(current, prev);
+  });
+}
+
+function triageRememberSetting(label, field, ref) {
+  const prev = triageSetting()[field][ref];
+  triageRemember(label, () => {
+    const s = triageSetting();
+    const next = { ...s[field] };
+    if (prev === undefined) delete next[ref]; else next[ref] = prev;
+    s[field] = next;
+  });
+}
+
+function addWorkdaysISO(fromISO, n) {
+  let d = parseISO(fromISO);
+  for (let left = n; left > 0;) {
+    d = addDays(d, 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) left--;
+  }
+  return toISO(d);
+}
+
+function nextMondayISO() {
+  const d = parseISO(todayStr());
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+  return toISO(d);
+}
+
+function triageAction(action) {
+  const entry = triageSelected();
+  if (!entry && action !== 'undo') return;
+  const advance = entry ? triageAdvanceFrom(entry.sourceRef) : () => {};
+  const done = msg => { advance(); saveData(data); if (msg) toast(msg); render(); };
+
+  switch (action) {
+    case 'open':
+      if (entry.todoItem) return openEditItem(entry.todoItem.id);
+      if (entry.href) return window.open(entry.href, '_blank', 'noopener');
+      return toast('Kein Link für diesen Eintrag');
+
+    case 'done': {
+      if (entry.todoItem) {
+        const item = entry.todoItem;
+        triageRememberItem('erledigt', item, ['status']);
+        item.status = 'done';
+        return done('Erledigt · z macht es rückgängig');
+      }
+      const s = triageSetting();
+      triageRememberSetting('gesehen', 'seen', entry.sourceRef);
+      s.seen = { ...s.seen, [entry.sourceRef]: { level: triageLevel(entry), at: todayStr() } };
+      return done('Gesehen · kommt wieder, wenn es schlimmer wird');
+    }
+
+    case 'snooze':
+    case 'snoozeWeek': {
+      const until = action === 'snoozeWeek' ? nextMondayISO() : nextWorkdayOnOrAfter(toISO(addDays(parseISO(todayStr()), 1)));
+      if (entry.todoItem) {
+        if (entry.code === 'WRT') return toast('Wartet auf jemanden: u für urgiert');
+        const item = entry.todoItem;
+        triageRememberItem('verschoben', item, ['date', 'month']);
+        item.date = until; item.month = until.slice(0, 7);
+        return done(`Auf ${formatWeekdayShort(until)} ${formatDateShort(until)} verschoben`);
+      }
+      const s = triageSetting();
+      triageRememberSetting('zurückgestellt', 'snoozed', entry.sourceRef);
+      s.snoozed = { ...s.snoozed, [entry.sourceRef]: until };
+      return done(`Zurückgestellt bis ${formatWeekdayShort(until)} ${formatDateShort(until)}`);
+    }
+
+    case 'urge': {
+      if (entry.code !== 'WRT') return;
+      const item = entry.todoItem;
+      triageRememberItem('urgiert', item, ['nudgedAt', 'notes', 'date', 'month']);
+      const today = todayStr();
+      item.nudgedAt = today;
+      item.notes = [item.notes, `Urgiert ${formatDateShort(today)}`].filter(Boolean).join('\n');
+      let next = '';
+      if (item.deadline) {
+        next = addWorkdaysISO(today, TRIAGE_RULES.urgeWorkdays);
+        item.date = next; item.month = next.slice(0, 7);
+      }
+      return done(next ? `Urgiert · nächste Erinnerung ${formatWeekdayShort(next)} ${formatDateShort(next)}` : 'Urgiert · Wartezeit läuft neu');
+    }
+
+    case 'todo':
+      if (!entry.todoText || entry.taken || entry.todoItem) return;
+      addNeedsYouTodo(entry.sourceRef);
+      advance(); render();
+      return;
+
+    case 'resolve':
+      if (!entry.resolve) return;
+      // Die Funktion steht als Aufruf-String am Eintrag (wie am Knopf).
+      new Function(entry.resolve)();
+      return;
+
+    case 'handoff':
+      return openTriageHandoff(entry);
+
+    case 'note':
+      if (!entry.person || entry.person.type === 'kontakt') return;
+      openOneOnOnePointForm(entry.person.id);
+      setTimeout(() => {
+        const text = document.getElementById('oneOnOnePointText');
+        if (text && !text.value) text.value = [entry.title, entry.key, entry.subject].filter(Boolean).join(' ');
+        const link = document.getElementById('oneOnOnePointLink');
+        if (link && entry.href) link.value = entry.href;
+      }, 0);
+      return;
+
+    case 'undo': {
+      if (!triageUndo) return toast('Nichts rückgängig zu machen');
+      const { label, restore, ref } = triageUndo;
+      triageUndo = null;
+      restore();
+      triageSelRef = ref;
+      saveData(data);
+      toast(`${label} rückgängig gemacht`);
+      render();
+      return;
+    }
+  }
+}
+
+// --- Weitergeben: Todo "Warte auf …" fuer eine Person ----------------------
+// Bei einem eigenen Todo wird genau dieses Todo umgehaengt. Bei einem
+// Signal entsteht ein neues Todo mit Bezug (sourceRef), damit der Eintrag
+// im Posteingang als "weitergegeben an …" erledigt ist.
+function openTriageHandoff(entry) {
+  const item = entry.todoItem;
+  if (!item && (!entry.todoText || entry.taken)) return;
+  const people = data.persons.slice().sort((a, b) => (a.type === 'kontakt') - (b.type === 'kontakt') || comparePersonsByName(a, b));
+  const preselect = item ? '' : (entry.person ? entry.person.id : '');
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Weitergeben</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body" onkeydown="if(event.key==='Enter'&&event.target.tagName!=='TEXTAREA'){event.preventDefault();saveTriageHandoff(${JSON.stringify(entry.sourceRef).replace(/"/g, '&quot;')})}">
+      <div class="form-group">
+        <label class="form-label" for="handoffPerson">An wen?</label>
+        <select class="form-select" id="handoffPerson">
+          <option value="">Person wählen…</option>
+          ${people.map(p => `<option value="${p.id}" ${p.id === preselect ? 'selected' : ''}>${esc(p.name)}${p.type === 'kontakt' ? ' (Kontakt)' : ''}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="handoffText">Was soll passieren?</label>
+        <input class="form-input" id="handoffText" value="${esc(item ? item.text : entry.todoText)}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="handoffDate">Bis wann?</label>
+        <input type="date" class="form-input" id="handoffDate" value="${addWorkdaysISO(todayStr(), TRIAGE_RULES.handoffWorkdays)}">
+      </div>
+      <div class="one-on-one-point-hint">Landet in „Meine Todos“ unter „Warte auf andere“. Läuft die Frist ab, steht es hier wieder — dann erinnern und <kbd>u</kbd> für urgiert.</div>
+      <button class="btn btn-primary" style="width:100%" onclick="saveTriageHandoff(${JSON.stringify(entry.sourceRef).replace(/"/g, '&quot;')})">Weitergeben <kbd>⏎</kbd></button>
+    </div>`;
+  openOverlay();
+  setTimeout(() => document.getElementById('handoffPerson')?.focus(), 0);
+}
+
+function saveTriageHandoff(sourceRef) {
+  const entry = triageEntries().find(e => e.sourceRef === sourceRef);
+  const personId = document.getElementById('handoffPerson').value;
+  const text = document.getElementById('handoffText').value.trim();
+  const due = document.getElementById('handoffDate').value || '';
+  if (!entry) return closeOverlay();
+  if (!personId) { toast('Person wählen'); document.getElementById('handoffPerson').focus(); return; }
+  if (!text) { document.getElementById('handoffText').focus(); return; }
+  const advance = triageAdvanceFrom(sourceRef);
+  const today = todayStr();
+  const who = personName(personId).split(' ')[0];
+  if (entry.todoItem) {
+    const item = entry.todoItem;
+    triageRememberItem('weitergegeben', item, ['status', 'personId', 'text', 'date', 'month', 'nudgedAt', 'deadline']);
+    Object.assign(item, { status: 'waiting', personId, text, date: due || today, month: (due || today).slice(0, 7), deadline: !!due, nudgedAt: today });
+  } else {
+    const item = {
+      id: uid(), type: 'todo', status: 'waiting', text, personId, meetingId: null,
+      date: due || today, month: (due || today).slice(0, 7), deadline: !!due, nudgedAt: today,
+      notes: [entry.title, entry.href].filter(Boolean).join(' · ') || null, sourceRef,
+    };
+    data.items.push(item);
+    triageRemember('weitergegeben', () => { data.items = data.items.filter(i => i.id !== item.id); });
+  }
+  advance();
+  saveData(data);
+  closeOverlay();
+  toast(`An ${who} weitergegeben${due ? ` · Frist ${formatWeekdayShort(due)} ${formatDateShort(due)}` : ''}`);
+  render();
+}
+
+// --- Hilfe --------------------------------------------------------------------
+function openTriageHelp() {
+  const rows = [
+    ['j / k  oder  ↓ / ↑', 'nächster / vorheriger Eintrag'],
+    ['g / G', 'erster / letzter Eintrag'],
+    ['⏎', 'öffnen: Jira, GitLab oder das Todo'],
+    ['e', 'erledigt (Todo) bzw. gesehen (Signal, kommt wieder wenn es schlimmer wird)'],
+    ['s / S', 'auf morgen / nächsten Montag zurückstellen'],
+    ['d', 'weitergeben: Todo „Warte auf …“ für eine Person'],
+    ['t', 'als eigenes Todo für heute übernehmen'],
+    ['u', 'urgiert (bei „wartet“): Vermerk im Todo, neue Frist'],
+    ['n', 'Punkt fürs nächste 1:1 mit der Person'],
+    ['b', 'Blocker als gelöst markieren'],
+    ['z', 'letzte Aktion rückgängig'],
+    ['a', 'erledigte und zurückgestellte einblenden'],
+    ['1 – 9', 'Teamfokus: Arbeit der Person auf-/zuklappen'],
+    ['Strg+K', 'Erfassen (wie bisher)'],
+  ];
+  const signals = Object.entries(TRIAGE_LABEL).map(([code, label]) => `<span class="tg-help-sig"><b>${code}</b> ${esc(label)}</span>`).join('');
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Tastatur auf der Übersicht</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <table class="tg-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>
+      <div class="form-label" style="margin-top:14px">Zeichen</div>
+      <div class="tg-help-sigs"><span class="tg-help-sig"><b class="tg-glyph is-danger">‼</b> heute kümmern</span><span class="tg-help-sig"><b class="tg-glyph is-warn">!</b> im Blick behalten</span>${signals}</div>
+      <div class="one-on-one-point-hint" style="margin-top:12px">Schwellen: Ticket ${TRIAGE_RULES.stillDays} Tage ohne Bewegung, Auftrag ${TRIAGE_RULES.ageDays} Tage in Arbeit, Todo ${TRIAGE_RULES.waitingDays} Tage wartend, MR ${GITLAB_STALE_DAYS} Tage ohne Review, ab ${TB_WIP_LIMIT} Aufträgen parallel.</div>
+    </div>`;
+  openOverlay();
+}
+
+// --- Tastatur -----------------------------------------------------------------
+function teamFocusPersonIds() {
+  return [...document.querySelectorAll('.tf-card[data-person-id]')].map(c => c.dataset.personId);
+}
+
+document.addEventListener('keydown', e => {
+  if (currentView !== 'reviews' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isTypingTarget(e.target) || isOverlayOpen()) return;
+  const map = {
+    j: () => triageMove(1), ArrowDown: () => triageMove(1),
+    k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
+    g: () => triageMove(-Infinity), G: () => triageMove(Infinity),
+    Enter: () => triageAction('open'),
+    e: () => triageAction('done'),
+    s: () => triageAction('snooze'), S: () => triageAction('snoozeWeek'),
+    d: () => triageAction('handoff'),
+    t: () => triageAction('todo'),
+    u: () => triageAction('urge'),
+    n: () => triageAction('note'),
+    b: () => triageAction('resolve'),
+    z: () => triageAction('undo'),
+    a: () => toggleTriageHandled(),
+    '?': () => openTriageHelp(),
+  };
+  if (/^[1-9]$/.test(e.key)) {
+    const id = teamFocusPersonIds()[Number(e.key) - 1];
+    if (!id) return;
+    e.preventDefault();
+    toggleTeamFocusCard(id);
+    document.querySelector(`.tf-card[data-person-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
+  }
+  // Pfeiltasten nur abfangen, wenn es einen Posteingang gibt — sonst scrollt die Seite.
+  if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.tg-row'))) return;
+  // Enter auf einem fokussierten Knopf gehoert dem Knopf.
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('button, a')) return;
+  e.preventDefault();
+  map[e.key]();
+});
 
 </script>
 <script data-source="./js/search.js">
