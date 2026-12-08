@@ -737,9 +737,9 @@ function renderMeetingDetailBody(m) {
   // braucht die Breite, also eine Spalte.
   if (m.type === 'oneOnOne' && person) {
     return `
+      ${renderMeetingQuick(m)}
       <div class="mf-grid">
         <div class="mf-col">
-          ${renderMeetingQuick(m)}
           ${prep}
           ${notes}
           ${followups}

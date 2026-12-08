@@ -187,7 +187,7 @@ function toggleOverviewPerson(personId) {
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
 // letzte" immer dieselbe Antwort. Der Klick fuehrt in jedem Zustand ans Ziel —
 // notfalls legt er das Gespraech gleich an.
-// Alles zum 1:1 in einem Kasten: Termin, offene Punkte, Mitnehmen, + Punkt.
+// Alles zum 1:1 in einem Kasten: Termin, neue Punkte, offen, + Punkt.
 function renderTeamFocusOneOnOneMetric(entry) {
   const p = entry.person;
   const meeting = entry.nextOneOnOne || entry.unscheduledOneOnOne
@@ -201,8 +201,8 @@ function renderTeamFocusOneOnOneMetric(entry) {
     : entry.unscheduledOneOnOne ? '1:1 einplanen'
     : `Neues 1:1 mit ${p.name} anlegen`;
   const parts = [`<span class="ov-11-when">${esc(value)}</span>`];
-  if (points) parts.push(`<span class="ov-11-num">${points}</span> ${points === 1 ? 'Punkt' : 'Punkte'}`);
-  if (carryover) parts.push(`<span class="ov-11-num">${carryover}</span> mitnehmen`);
+  if (points) parts.push(`<span class="ov-11-num">${points}</span> ${points === 1 ? 'neuer Punkt' : 'neue Punkte'}`);
+  if (carryover) parts.push(`<span class="ov-11-num">${carryover}</span> offen`);
   return `
     <div class="ov-11${entry.nextOneOnOne ? '' : ' is-warn'}">
       <button class="ov-11-main" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${p.id}')" title="${esc(title)}">

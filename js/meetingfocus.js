@@ -108,7 +108,7 @@ function renderMeetingInsightLine(m) {
   return parts.length ? `<div class="mf-insights">${parts.join(' · ')}</div>` : '';
 }
 
-// --- 1:1: Mitnehmen als eine Liste --------------------------------------
+// --- 1:1: Offen als eine Liste --------------------------------------
 // Push-Richtung und Wins/Concerns: intern, deshalb ein Kasten, der nur im
 // Sudo Mode lesbar ist (sonst der verschwommene Hinweis wie im Team).
 function renderMeetingPrivate(m, person) {
@@ -155,7 +155,7 @@ function renderOneOnOneTakeaways(m) {
   const total = c.openFollowUps.length + c.openTodos.length;
   return `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen` : 'nichts offen'}</span></div>
+      <div class="mf-section-head"><span class="mf-section-title">Offen ${total ? `<span class="mf-count">${total}</span>` : ""}</span><span class="mf-section-note">aus früheren 1:1s und deine Todos mit der Person</span></div>
       ${rows.join('')}
     </section>`;
 }
