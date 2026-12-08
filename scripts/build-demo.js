@@ -85,10 +85,10 @@ function demoHandles() {
 }
 
 const banner = `
-<div id="demoBanner" style="position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:10px;align-items:center;
+<div id="demoBanner" style="position:fixed;left:12px;bottom:58px;z-index:900;display:flex;gap:10px;align-items:center;
   padding:6px 10px;border-radius:6px;font:12px/1.3 system-ui,sans-serif;background:rgba(20,24,30,.82);color:#e8edf2;
   box-shadow:0 2px 10px rgba(0,0,0,.25)">
-  <span>Demo &middot; erfundene Daten</span>
+  <span>Demo-Daten</span>
   <button type="button" onclick="resetDemo()" style="font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.35);
     border-radius:4px;padding:2px 8px;cursor:pointer">zur&uuml;cksetzen</button>
 </div>`;
