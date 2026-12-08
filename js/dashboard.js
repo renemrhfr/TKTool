@@ -187,25 +187,29 @@ function toggleOverviewPerson(personId) {
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
 // letzte" immer dieselbe Antwort. Der Klick fuehrt in jedem Zustand ans Ziel —
 // notfalls legt er das Gespraech gleich an.
+// Alles zum 1:1 in einem Kasten: Termin, offene Punkte, Mitnehmen, + Punkt.
 function renderTeamFocusOneOnOneMetric(entry) {
+  const p = entry.person;
   const meeting = entry.nextOneOnOne || entry.unscheduledOneOnOne
-    || { id: '', type: 'oneOnOne', personId: entry.person.id, date: todayStr() };
+    || { id: '', type: 'oneOnOne', personId: p.id, date: todayStr() };
   const carryover = carryoverCount(oneOnOneCarryover(meeting));
   const points = oneOnOneOpenPrepCount(entry.nextOneOnOne || entry.unscheduledOneOnOne);
   const value = entry.nextOneOnOne
     ? oneOnOneDueLabel(entry.nextOneOnOne.date)
     : entry.unscheduledOneOnOne ? 'nicht terminiert' : 'keines geplant';
-  const noteParts = [
-    points ? `${points} ${points === 1 ? 'Punkt' : 'Punkte'}` : '',
-    carryover ? `${carryover} mitzunehmen` : '',
-  ].filter(Boolean);
   const title = entry.nextOneOnOne ? 'Nächstes 1:1 öffnen'
     : entry.unscheduledOneOnOne ? '1:1 einplanen'
-    : `Neues 1:1 mit ${entry.person.name} anlegen`;
+    : `Neues 1:1 mit ${p.name} anlegen`;
+  const parts = [`<span class="ov-11-when">${esc(value)}</span>`];
+  if (points) parts.push(`<span class="ov-11-num">${points}</span> ${points === 1 ? 'Punkt' : 'Punkte'}`);
+  if (carryover) parts.push(`<span class="ov-11-num">${carryover}</span> mitnehmen`);
   return `
-    <button class="ov-oneonone ${entry.nextOneOnOne ? '' : 'is-warn'}" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${entry.person.id}')" title="${esc(title)}">
-      1:1 ${esc(value)}${noteParts.length ? ` · ${esc(noteParts.join(' · '))}` : ''}
-    </button>`;
+    <div class="ov-11${entry.nextOneOnOne ? '' : ' is-warn'}">
+      <button class="ov-11-main" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${p.id}')" title="${esc(title)}">
+        <span class="ov-11-tag">1:1</span>${parts.join('<span class="ov-11-sep">·</span>')}
+      </button>
+      <button class="ov-11-add" type="button" onclick="event.stopPropagation(); openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
+    </div>`;
 }
 
 // Woran die Person gerade arbeitet — die Zahl allein zwingt zum Aufklappen.
@@ -277,7 +281,6 @@ function renderOverviewTeam() {
           </div>
           <div class="ov-person-actions">
             ${renderTeamFocusOneOnOneMetric(entry)}
-            <button class="ov-point" type="button" onclick="openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
             ${renderMemberLinkBar(p)}
           </div>
         </div>

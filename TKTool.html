@@ -5874,9 +5874,16 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-person-main { min-width: 0; }
 .ov-person-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); flex-wrap: wrap; }
 .ov-person.is-absent .ov-person-name > span:first-child { color: var(--text-muted); }
-.ov-oneonone, .ov-point { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
-.ov-oneonone.is-warn { color: var(--warning); }
-.ov-oneonone:hover, .ov-point:hover { color: var(--accent); }
+.ov-person-actions .member-link-bar { margin-top: 0; }
+.ov-person-actions .member-link { height: 26px; }
+.ov-11 { display: inline-flex; align-items: stretch; height: 26px; border: 1px solid var(--border); background: var(--bg-elev); font-size: 12px; white-space: nowrap; }
+.ov-11 button { border: 0; background: none; font: inherit; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; }
+.ov-11 button:hover { background: var(--interactive-hover-bg); color: var(--text); }
+.ov-11-add { border-left: 1px solid var(--border) !important; color: var(--text-muted) !important; }
+.ov-11-tag { font-weight: 700; color: var(--text); }
+.ov-11.is-warn .ov-11-when { color: var(--warning); }
+.ov-11-num { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.ov-11-sep { color: var(--text-muted); opacity: .6; }
 .ov-person-detail { padding: 4px 10px 12px 44px; }
 .ov-led { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; white-space: nowrap; padding-top: 3px; }
 .ov-led.is-danger { color: var(--danger); }
@@ -5952,7 +5959,7 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 .ov-chip.is-absent .ov-chip-name { color: var(--text-muted); }
 .ov-chip-away { font-size: 11.5px; color: var(--text-muted); }
 .ov-team .ov-person.is-open { margin-top: 8px; padding: 12px 14px; border-top: 0; }
-.ov-person-top { display: flex; gap: 10px; align-items: flex-start; }
+.ov-person-top { display: flex; gap: 10px; align-items: center; }
 .ov-person-top .ov-person-main { flex: 1; }
 .ov-person-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; font-size: 12.5px; }
 .ov-team .ov-person-detail { padding: 8px 0 0 36px; }
@@ -7979,7 +7986,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.127';
+const APP_VERSION = '1.0.128';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13827,25 +13834,29 @@ function toggleOverviewPerson(personId) {
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
 // letzte" immer dieselbe Antwort. Der Klick fuehrt in jedem Zustand ans Ziel —
 // notfalls legt er das Gespraech gleich an.
+// Alles zum 1:1 in einem Kasten: Termin, offene Punkte, Mitnehmen, + Punkt.
 function renderTeamFocusOneOnOneMetric(entry) {
+  const p = entry.person;
   const meeting = entry.nextOneOnOne || entry.unscheduledOneOnOne
-    || { id: '', type: 'oneOnOne', personId: entry.person.id, date: todayStr() };
+    || { id: '', type: 'oneOnOne', personId: p.id, date: todayStr() };
   const carryover = carryoverCount(oneOnOneCarryover(meeting));
   const points = oneOnOneOpenPrepCount(entry.nextOneOnOne || entry.unscheduledOneOnOne);
   const value = entry.nextOneOnOne
     ? oneOnOneDueLabel(entry.nextOneOnOne.date)
     : entry.unscheduledOneOnOne ? 'nicht terminiert' : 'keines geplant';
-  const noteParts = [
-    points ? `${points} ${points === 1 ? 'Punkt' : 'Punkte'}` : '',
-    carryover ? `${carryover} mitzunehmen` : '',
-  ].filter(Boolean);
   const title = entry.nextOneOnOne ? 'Nächstes 1:1 öffnen'
     : entry.unscheduledOneOnOne ? '1:1 einplanen'
-    : `Neues 1:1 mit ${entry.person.name} anlegen`;
+    : `Neues 1:1 mit ${p.name} anlegen`;
+  const parts = [`<span class="ov-11-when">${esc(value)}</span>`];
+  if (points) parts.push(`<span class="ov-11-num">${points}</span> ${points === 1 ? 'Punkt' : 'Punkte'}`);
+  if (carryover) parts.push(`<span class="ov-11-num">${carryover}</span> mitnehmen`);
   return `
-    <button class="ov-oneonone ${entry.nextOneOnOne ? '' : 'is-warn'}" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${entry.person.id}')" title="${esc(title)}">
-      1:1 ${esc(value)}${noteParts.length ? ` · ${esc(noteParts.join(' · '))}` : ''}
-    </button>`;
+    <div class="ov-11${entry.nextOneOnOne ? '' : ' is-warn'}">
+      <button class="ov-11-main" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${p.id}')" title="${esc(title)}">
+        <span class="ov-11-tag">1:1</span>${parts.join('<span class="ov-11-sep">·</span>')}
+      </button>
+      <button class="ov-11-add" type="button" onclick="event.stopPropagation(); openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
+    </div>`;
 }
 
 // Woran die Person gerade arbeitet — die Zahl allein zwingt zum Aufklappen.
@@ -13917,7 +13928,6 @@ function renderOverviewTeam() {
           </div>
           <div class="ov-person-actions">
             ${renderTeamFocusOneOnOneMetric(entry)}
-            <button class="ov-point" type="button" onclick="openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
             ${renderMemberLinkBar(p)}
           </div>
         </div>
