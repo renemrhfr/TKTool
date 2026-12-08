@@ -309,6 +309,7 @@ function openCapture(prefill = {}) {
         <div class="form-group" id="captureDateGroup">
           <label class="form-label">Datum</label>
           <input type="date" class="form-input" id="captureDate" value="${captureStatus === 'backlog' ? '' : (prefill.date || todayStr())}">
+          <label class="form-check-inline" id="captureDeadlineGroup" title="Nur echte Fristen werden auf der Übersicht rot — ein selbst gesetztes Datum rutscht einfach in „Heute dran“."><input type="checkbox" id="captureDeadline" ${prefill.deadline ? 'checked' : ''}> harte Frist</label>
         </div>
       </div>
       <div class="form-group" id="captureMonthGroup">
@@ -385,6 +386,7 @@ function saveCapture() {
         : document.getElementById('captureMonth').value,
       notes: document.getElementById('captureNotes').value.trim() || null,
     };
+    if (type === 'todo' && date && document.getElementById('captureDeadline')?.checked) item.deadline = true;
   }
 
   data.items.push(item);

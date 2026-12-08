@@ -165,7 +165,10 @@ function renderDashboardSyncButtons() {
     : '';
   return jira + gitlab;
 }
-let openTeamFocusPersonId = null;
+// ------------------------------------------------------------
+// TEAM — eine Zeile pro Person, Taste 1–9 klappt die Tickets auf
+// ------------------------------------------------------------
+let openOverviewPersonId = null;
 
 // "urlaub bis 12.08." — ohne das Enddatum weiss man nur, dass jemand heute
 // weg ist, nicht ob man morgen wieder mit ihm rechnen kann.
@@ -174,25 +177,11 @@ function teamFocusAbsenceLabel(absence) {
   return absence.end ? `${label} bis ${formatDateShort(absence.end)}` : label;
 }
 
-function teamFocusWorkingBlocks(entry) {
-  return entry.activeBlocks.map(block => ({ block, kind: 'active' }));
-}
-
-function toggleTeamFocusCard(personId) {
-  openTeamFocusPersonId = openTeamFocusPersonId === personId ? null : personId;
-  document.querySelectorAll('.tf-card[data-person-id]').forEach(card => {
-    const open = card.dataset.personId === openTeamFocusPersonId;
-    const personName = card.dataset.personName || 'Teammitglied';
-    card.classList.toggle('tf-card-open', open);
-    const toggle = card.querySelector('.tf-card-toggle');
-    const detail = card.querySelector('.tf-card-detail');
-    if (toggle) {
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', `Tickets von ${personName} ${open ? 'einklappen' : 'ausklappen'}`);
-      toggle.title = `Arbeit ${open ? 'einklappen' : 'ausklappen'}`;
-    }
-    if (detail) detail.hidden = !open;
-  });
+function toggleOverviewPerson(personId) {
+  openOverviewPersonId = openOverviewPersonId === personId ? null : personId;
+  const card = document.getElementById('overviewTeam');
+  if (card) card.outerHTML = renderOverviewTeam();
+  document.querySelector(`.ov-person[data-person-id="${personId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -210,85 +199,99 @@ function renderTeamFocusOneOnOneMetric(entry) {
     points ? `${points} ${points === 1 ? 'Punkt' : 'Punkte'}` : '',
     carryover ? `${carryover} mitzunehmen` : '',
   ].filter(Boolean);
-  const note = noteParts.length
-    ? noteParts.join(' · ')
-    : entry.nextOneOnOne ? 'nichts offen' : 'anlegen';
   const title = entry.nextOneOnOne ? 'Nächstes 1:1 öffnen'
     : entry.unscheduledOneOnOne ? '1:1 einplanen'
     : `Neues 1:1 mit ${entry.person.name} anlegen`;
   return `
-    <button class="tf-metric tf-metric-action ${entry.nextOneOnOne ? 'tf-sig-ok' : 'tf-sig-warn'}" type="button" onclick="event.preventDefault(); event.stopPropagation(); openNextOneOnOne('${entry.person.id}')" title="${esc(title)}">
-      <span class="tf-metric-label">1:1</span>
-      <span class="tf-metric-value">${esc(value)}</span>
-      <span class="tf-metric-note">${esc(note)}</span>
+    <button class="ov-oneonone ${entry.nextOneOnOne ? '' : 'is-warn'}" type="button" onclick="event.stopPropagation(); openNextOneOnOne('${entry.person.id}')" title="${esc(title)}">
+      1:1 ${esc(value)}${noteParts.length ? ` · ${esc(noteParts.join(' · '))}` : ''}
     </button>`;
 }
 
-// Statt "Jetzt 1 · Als Nächstes 0" steht da, woran die Person gerade
-// arbeitet — die Zahl allein zwingt zum Aufklappen.
+// Woran die Person gerade arbeitet — die Zahl allein zwingt zum Aufklappen.
 function renderTeamFocusNow(entry) {
   const work = entry.work;
-  if (!work) return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Kein Jira-Stand</span></span>';
+  if (!work) return '<span class="ov-now is-empty">kein Jira-Stand</span>';
   const active = work.active;
   const current = active.find(i => i.blockedSince) || active[0];
   if (current) {
     const count = active.length;
     const all = active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title} (${workAgeLabel(i) || i.status})`).join('\n');
-    return `
-      <span class="tf-now"${count > 1 ? ` title="${esc(all)}"` : ''}>
-        <span class="tf-now-label">${count > 1 ? `Arbeitet an <span class="tf-now-count${count >= TB_WIP_LIMIT ? ' is-high' : ''}">${count} parallel</span>` : `Arbeitet an · ${esc(workAgeLabel(current) || current.status)}`}</span>
-        <span class="tf-now-title">${current.blockedSince ? `<span class="blocked-mark" title="blockiert seit ${esc(formatDateShort(current.blockedSince))}">⛔</span>` : ''}${esc(current.title)}</span>
-      </span>`;
+    return `<span class="ov-now"${count > 1 ? ` title="${esc(all)}"` : ''}>${count > 1 ? `<span class="ov-now-count${count >= TB_WIP_LIMIT ? ' is-high' : ''}">${count}×</span> ` : ''}${current.blockedSince ? '⛔ ' : ''}${esc(current.title)}${count === 1 && current.since ? ` <span class="ov-now-age">${esc(workAgeLabel(current))}</span>` : ''}</span>`;
   }
-  if (work.waiting.length) {
-    return `<span class="tf-now tf-now-next"><span class="tf-now-label">Wartet · ${esc(work.waiting[0].waitingStatus)}</span><span class="tf-now-title">${esc(work.waiting[0].title)}</span></span>`;
-  }
-  if (work.next.length) {
-    return `<span class="tf-now tf-now-next"><span class="tf-now-label">Als Nächstes</span><span class="tf-now-title">${esc(work.next[0].title)}</span></span>`;
-  }
-  return '<span class="tf-now tf-now-empty"><span class="tf-now-label">Nichts in Arbeit</span></span>';
+  if (work.waiting.length) return `<span class="ov-now is-empty">wartet · ${esc(work.waiting[0].waitingStatus)}: ${esc(work.waiting[0].title)}</span>`;
+  if (work.next.length) return `<span class="ov-now is-empty">als Nächstes: ${esc(work.next[0].title)}</span>`;
+  return '<span class="ov-now is-empty">nichts in Arbeit</span>';
+}
+
+function overviewTeamEntries() {
+  const today = todayStr();
+  return data.persons
+    .filter(person => person.type !== 'kontakt')
+    .sort(comparePersonsByName)
+    .map(person => {
+      const nextOneOnOne = personNextOneOnOne(person.id);
+      return {
+        person,
+        absenceToday: personAbsenceOnDate(person.id, today),
+        work: personWorkItems(person),
+        nextOneOnOne,
+        unscheduledOneOnOne: nextOneOnOne ? null : personUnscheduledOneOnOne(person.id),
+      };
+    });
+}
+
+function renderOverviewTeam() {
+  const month = currentMonth();
+  const entries = overviewTeamEntries();
+  if (openOverviewPersonId && !entries.some(e => e.person.id === openOverviewPersonId)) openOverviewPersonId = null;
+  return `
+    <div class="card ov-team" id="overviewTeam">
+      <div class="ov-group-head">
+        <span class="ov-group-title">Team</span>
+        <span class="ov-group-side"><button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button></span>
+      </div>
+      ${entries.length ? entries.map((entry, index) => {
+        const p = entry.person;
+        const open = p.id === openOverviewPersonId;
+        const sup = personSupportInMonth(p, month);
+        return `
+          <div class="ov-person${open ? ' is-open' : ''}${entry.absenceToday ? ' is-absent' : ''}" data-person-id="${esc(p.id)}">
+            <div class="ov-person-head" onclick="toggleOverviewPerson('${p.id}')" title="Tickets ${open ? 'einklappen' : 'zeigen'} (Taste ${index + 1})">
+              ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : '<span class="ov-person-key"></span>'}
+              <button class="ov-person-avatar" type="button" onclick="event.stopPropagation(); openPersonById('${p.id}')" title="Teammitglied öffnen">
+                ${personAvatar(p, 'sm', { absent: !!entry.absenceToday })}
+              </button>
+              <div class="ov-person-main">
+                <div class="ov-person-name">
+                  <span>${esc(p.name)}</span>
+                  ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
+                  ${entry.absenceToday ? `<span class="tf-absent-mark" title="${esc(`${entry.absenceToday.label || 'Abwesend'} · ${formatDate(entry.absenceToday.start)} – ${formatDate(entry.absenceToday.end)}`)}">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
+                </div>
+                <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
+                <div class="ov-person-line">${renderTeamFocusOneOnOneMetric(entry)}
+                  <button class="ov-point" type="button" onclick="event.stopPropagation(); openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
+                </div>
+              </div>
+              ${triagePersonLed(p.id)}
+            </div>
+            ${open ? `<div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>` : ''}
+          </div>`;
+      }).join('') : '<div class="ov-empty">Keine Teammitglieder vorhanden</div>'}
+    </div>`;
 }
 
 function renderReviews() {
-  const currentMonthLabel = currentMonth();
-  const dueItems = data.items
-    .filter(item => item.status !== 'done' && item.status !== 'backlog' && item.date && item.date <= todayStr())
-    .sort(compareByDueDate);
+  const today = todayStr();
   const upcomingMeetings = data.meetings
-    .filter(meeting => meeting.type !== 'oneOnOne' && meeting.date && meeting.date >= todayStr())
+    .filter(meeting => meeting.type !== 'oneOnOne' && meeting.date && meeting.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
   const upcomingMarkers = (data.markers || [])
-    .filter(marker => marker.date && marker.date >= todayStr())
+    .filter(marker => marker.date && marker.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
-  const today = todayStr();
-  const peopleAttention = data.persons
-    .filter(person => person.type !== 'kontakt')
-    .map(person => {
-      const absenceToday = personAbsenceOnDate(person.id, today);
-      const activeBlocks = personActiveBlocks(person.id, today);
-      // Ohne Fenster: die Liste scrollt ohnehin, und "ab 12.08." sagt mehr
-      // als eine Stichtagsgrenze, die man nicht mehr einstellen kann.
-      const upcomingBlocks = personUpcomingBlocks(person.id, today);
-      const drift = null;
-      const work = personWorkItems(person);
-      const nextOneOnOne = personNextOneOnOne(person.id);
-      const unscheduledOneOnOne = nextOneOnOne ? null : personUnscheduledOneOnOne(person.id);
-      const oneOnOneMissing = !nextOneOnOne;
-      const entry = {
-        person, absenceToday, activeBlocks, upcomingBlocks,
-        drift, work, nextOneOnOne, unscheduledOneOnOne, oneOnOneMissing,
-      };
-      entry.attentionLevel = 'low';
-      return entry;
-    })
-    .sort((a, b) => comparePersonsByName(a.person, b.person));
-
-  if (openTeamFocusPersonId && !peopleAttention.some(entry => entry.person.id === openTeamFocusPersonId)) {
-    openTeamFocusPersonId = null;
-  }
-
+  const month = currentMonth();
   return `
     <div class="section-header">
       ${renderDashboardLinks()}
@@ -298,79 +301,28 @@ function renderReviews() {
       </div>
     </div>
 
-    ${renderTriageCard()}
-    <div class="review-grid">
-      ${renderMyTodosCard()}
-      <div class="card review-team-focus-card">
-        <div class="card-header">
-          <span class="card-title">Teamfokus</span>
+    ${renderQuickAdd()}
+
+    <div class="ov-grid">
+      <div class="ov-col-main">
+        ${renderOverviewList()}
+      </div>
+      <div class="ov-col-side">
+        ${renderOverviewTeam()}
+        <div class="card review-schedule-card">
+          <div class="card-header"><span class="card-title">Nächste Meetings</span></div>
+          ${renderReviewMeetingList(upcomingMeetings, 'Keine kommenden Meetings')}
         </div>
-        <div class="review-team-focus-list">
-        ${peopleAttention.length ? peopleAttention.map((entry, index) => {
-          const cardStateClass = entry.absenceToday ? 'absent' : entry.attentionLevel;
-          const supportThisMonth = personSupportInMonth(entry.person, currentMonthLabel);
-          const workingBlocks = teamFocusWorkingBlocks(entry);
-          const open = entry.person.id === openTeamFocusPersonId;
-          const detailId = `team-focus-${entry.person.id}`;
-          return `
-          <div class="tf-card tf-card-${cardStateClass}${open ? ' tf-card-open' : ''}" data-person-id="${esc(entry.person.id)}" data-person-name="${esc(entry.person.name)}">
-            <div class="tf-card-summary" onclick="toggleTeamFocusCard('${entry.person.id}')">
-              <div class="tf-card-head">
-                <button class="tf-person-link" type="button" onclick="event.stopPropagation(); openPersonById('${entry.person.id}')" title="Teammitglied öffnen">
-                  ${personAvatar(entry.person, 'md', { absent: !!entry.absenceToday })}
-                </button>
-                <div class="tf-name-line">
-                  <button class="review-row-title tf-name-link" type="button" onclick="event.stopPropagation(); openPersonById('${entry.person.id}')" title="Teammitglied öffnen">${esc(entry.person.name)}</button>
-                  ${triagePersonLed(entry.person.id)}
-                  <kbd class="tf-key" title="Taste ${index + 1} klappt die Arbeit auf">${index + 1}</kbd>
-                  ${supportThisMonth ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(currentMonthLabel))}">sup</span>` : ''}
-                  ${entry.absenceToday ? `<span class="tf-absent-mark" title="${esc(`${entry.absenceToday.label || 'Abwesend'} · ${formatDate(entry.absenceToday.start)} – ${formatDate(entry.absenceToday.end)}`)}">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
-                </div>
-              </div>
-              <div class="tf-metric-row">
-                ${renderTeamFocusOneOnOneMetric(entry)}
-              </div>
-              <div class="tf-work-metric">
-                ${renderTeamFocusNow(entry)}
-              </div>
-              <span class="tf-card-actions">
-                <button class="tf-point-add" type="button" onclick="event.stopPropagation(); openOneOnOnePointForm('${entry.person.id}')" title="Punkt fürs nächste 1:1 notieren" aria-label="Punkt fürs 1:1 mit ${esc(entry.person.name)} notieren">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>
-                </button>
-                <button class="tf-card-toggle" type="button" aria-expanded="${open}" aria-controls="${esc(detailId)}" onclick="event.stopPropagation(); toggleTeamFocusCard('${entry.person.id}')" title="Arbeit ${open ? 'einklappen' : 'ausklappen'}" aria-label="Tickets von ${esc(entry.person.name)} ${open ? 'einklappen' : 'ausklappen'}">
-                  <span aria-hidden="true">⌄</span>
-                </button>
-              </span>
-            </div>
-            <div class="tf-card-detail" id="${esc(detailId)}"${open ? '' : ' hidden'}>
-              <div class="tf-blocks">
-                <div class="tf-blocks-head"><span>Arbeit laut Jira</span>
-                  <button class="tf-blocks-link" type="button" onclick="navigate('planung')">Teamboard öffnen →</button></div>
-                ${renderPersonWorkPanel(entry.person)}
-              </div>
-            </div>
-          </div>`;
-        }).join('') : '<div style="color:var(--text-muted);font-size:14px">Keine Teammitglieder vorhanden</div>'}
+        <div class="card review-schedule-card">
+          <div class="card-header"><span class="card-title">Events</span></div>
+          ${renderReviewMarkerList(upcomingMarkers, 'Keine kommenden Events')}
         </div>
-      </div>
-
-      <div class="review-side-column">
-      <div class="card review-schedule-card">
-        <div class="card-header"><span class="card-title">Nächste Meetings</span></div>
-        ${renderReviewMeetingList(upcomingMeetings, 'Keine kommenden Meetings')}
-      </div>
-
-      <div class="card review-schedule-card">
-        <div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(upcomingMarkers, 'Keine kommenden Events')}
-      </div>
-
       </div>
     </div>
 
     ${renderGitlabMergeRequests()}
-    ${renderMonthlyFocusPanel(currentMonthLabel)}
-    ${renderMonthImpactPanel(currentMonthLabel)}
+    ${renderMonthlyFocusPanel(month)}
+    ${renderMonthImpactPanel(month)}
   `;
 }
 
@@ -453,97 +405,4 @@ function addNeedsYouTodo(sourceRef) {
   saveData(data);
   toast('Als Todo für heute angelegt');
   render();
-}
-
-// ------------------------------------------------------------
-// MEINE TODOS — eine Liste statt "Überfällig" und "Heute"
-// ------------------------------------------------------------
-// Ein selbst gesetztes Datum heisst "da will ich es anschauen", nicht
-// "Frist". Rot wird deshalb nur, was als harte Frist markiert ist; alles
-// andere steht in "Heute dran", mit dem Alter dahinter.
-function itemFieldChangedAt(item, field) {
-  const at = item && item._syncFields && item._syncFields[field] && item._syncFields[field].changedAt;
-  return at ? String(at).slice(0, 10) : '';
-}
-
-function daysAgoLabel(iso, today = todayStr()) {
-  if (!iso) return '';
-  const days = Math.max(0, daysBetween(iso, today) - 1);
-  if (days === 0) return 'heute';
-  if (days === 1) return 'seit gestern';
-  return `seit ${days} Tagen`;
-}
-
-function moveItemToNextWorkday(id) {
-  const item = data.items.find(i => i.id === id);
-  if (!item) return;
-  const next = nextWorkdayOnOrAfter(toISO(addDays(parseISO(todayStr()), 1)));
-  item.date = next;
-  item.month = next.slice(0, 7);
-  saveData(data);
-  toast(`Auf ${formatWeekdayShort(next)} ${formatDateShort(next)} verschoben`);
-  render();
-}
-
-function renderMyTodoRow(item, today) {
-  const linkedMeeting = item.meetingId ? data.meetings.find(m => m.id === item.meetingId) : null;
-  const deadline = item.deadline && item.date;
-  const deadlineChip = deadline
-    ? `<span class="mt-chip is-danger">${item.date === today ? 'Frist heute' : `Frist ${formatDateShort(item.date)}`}</span>` : '';
-  const meta = [
-    linkedMeeting ? meetingTitleText(linkedMeeting) : '',
-    item.sourceRef ? 'aus „Braucht dich“' : '',
-    previewText(item.notes),
-  ].filter(Boolean).join(' · ');
-  return `
-    <div class="mt-row ${deadline ? 'is-deadline' : ''}">
-      <button class="mt-check" type="button" onclick="toggleItem('${item.id}')" title="Erledigt">&#10003;</button>
-      <button class="mt-main" type="button" onclick="openEditItem('${item.id}')">
-        <span class="mt-title">${esc(item.text)}</span>${deadlineChip}${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
-        ${meta ? `<span class="mt-meta">${esc(meta)}</span>` : ''}
-      </button>
-      ${deadline ? '' : `<span class="mt-age">${esc(daysAgoLabel(item.date, today))}</span>`}
-      <button class="btn btn-secondary btn-sm" type="button" onclick="moveItemToNextWorkday('${item.id}')" title="Auf den nächsten Werktag schieben">morgen</button>
-    </div>`;
-}
-
-// Wartet nur: wie lange schon. Wer nachhakt, schreibt das in die Notizen.
-function renderMyWaitingRow(item, today) {
-  const since = waitingSince(item);
-  const days = since ? Math.max(0, daysBetween(since, today) - 1) : 0;
-  const due = item.deadline && item.date;
-  const dueChip = due
-    ? `<span class="mt-chip ${item.date <= today ? 'is-danger' : ''}">${item.date === today ? 'Frist heute' : item.date < today ? `abgelaufen ${formatDateShort(item.date)}` : `bis ${formatWeekdayShort(item.date)} ${formatDateShort(item.date)}`}</span>`
-    : '';
-  return `
-    <div class="mt-row">
-      <button class="mt-main" type="button" onclick="openEditItem('${item.id}')">
-        <span class="mt-title">${esc(item.text)}</span>${item.personId ? `<span class="mt-chip">@${esc(personName(item.personId).split(' ')[0])}</span>` : ''}
-        ${item.notes ? `<span class="mt-meta">${esc(previewText(item.notes))}</span>` : ''}
-      </button>
-      ${dueChip || (since ? `<span class="mt-chip ${days >= 5 ? 'is-warn' : ''}">wartet ${esc(daysAgoLabel(since, today))}</span>` : '')}
-    </div>`;
-}
-
-function renderMyTodosCard() {
-  const today = todayStr();
-  const weekEnd = toISO(addDays(parseISO(today), 6));
-  const open = data.items.filter(i => !isGrowthEntry(i) && i.status !== 'done');
-  const dueNow = open.filter(i => i.status === 'todo' && i.date && i.date <= today)
-    .sort((a, b) => (!!b.deadline - !!a.deadline) || a.date.localeCompare(b.date));
-  const waiting = open.filter(i => i.status === 'waiting')
-    .sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)));
-  const thisWeek = open.filter(i => i.status === 'todo' && i.date > today && i.date <= weekEnd).length;
-  const undated = open.filter(i => i.status === 'todo' && !i.date).length;
-  return `
-    <div class="card review-due-card">
-      <div class="card-header">
-        <span class="card-title">Meine Todos</span>
-        <span class="search-summary">${dueNow.length} heute dran</span>
-      </div>
-      <div class="mt-label">Heute dran</div>
-      ${dueNow.length ? dueNow.map(i => renderMyTodoRow(i, today)).join('') : '<div class="ny-empty">Nichts für heute.</div>'}
-      ${waiting.length ? `<div class="mt-label">Warte auf andere</div>${waiting.map(i => renderMyWaitingRow(i, today)).join('')}` : ''}
-      <div class="mt-foot">${thisWeek ? `Diese Woche noch ${thisWeek}` : 'Diese Woche sonst nichts'}${undated ? ` · ohne Datum ${undated}` : ''} · <button type="button" onclick="navigate('overview')">alle Aufgaben →</button></div>
-    </div>`;
 }

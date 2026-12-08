@@ -1324,10 +1324,9 @@ function openOneOnOnePointForm(personId) {
   setTimeout(() => document.getElementById('oneOnOnePointText')?.focus(), 0);
 }
 
-function saveOneOnOnePoint(personId) {
-  const text = document.getElementById('oneOnOnePointText').value.trim();
-  if (!text) { document.getElementById('oneOnOnePointText').focus(); return; }
-  const link = normalizeExternalUrl(document.getElementById('oneOnOnePointLink').value);
+// Haengt einen Punkt ans naechste 1:1 (legt eines ohne Datum an, wenn es
+// keines gibt). Speichert nicht selbst. Auch von der Schnellerfassung genutzt.
+function addOneOnOnePoint(personId, text, link = '') {
   let meeting = oneOnOnePointTarget(personId);
   if (!meeting) {
     meeting = {
@@ -1340,6 +1339,14 @@ function saveOneOnOnePoint(personId) {
   // Beobachtung ist — Feedback nach zwei Wochen landet schwaecher.
   const line = `${text}${link ? ` — ${link}` : ''} (notiert ${formatDateShort(todayStr())})`;
   meeting.prep = serializePrepBullets([...parsePrepBullets(meeting.prep), { text: line, done: false }]);
+  return meeting;
+}
+
+function saveOneOnOnePoint(personId) {
+  const text = document.getElementById('oneOnOnePointText').value.trim();
+  if (!text) { document.getElementById('oneOnOnePointText').focus(); return; }
+  const link = normalizeExternalUrl(document.getElementById('oneOnOnePointLink').value);
+  const meeting = addOneOnOnePoint(personId, text, link);
   saveData(data);
   closeOverlay();
   toast(meeting.date ? `Punkt fürs 1:1 am ${formatDateShort(meeting.date)} notiert` : 'Punkt notiert — 1:1 noch ohne Datum');
