@@ -352,7 +352,6 @@ function renderMeetings() {
   const selectedId = currentView === 'meetings:detail' && ordered.some(m => m.id === viewState.meetingId)
     ? viewState.meetingId
     : null;
-  const selected = selectedId ? data.meetings.find(m => m.id === selectedId) : null;
 
   const totalCount = data.meetings.length;
   const oneOnOneCount = data.meetings.filter(m => m.type === 'oneOnOne').length;
@@ -428,31 +427,9 @@ function renderMeetings() {
         <aside class="meetings-sidebar card">
           ${meetingListContent}
         </aside>
-        ${selected ? `
-          <section class="meetings-detail-panel card">
-            <div class="meetings-detail-header">
-              <div class="meetings-detail-title-row">
-                <span class="section-title">${meetingDisplayTitle(selected)}</span>
-                <button class="meetings-detail-date" title="Datum ändern" onclick="openScheduleMeetingDate('${selected.id}')">${selected.date ? meetingRelativeDate(selected.date) : 'ohne Datum'}</button>
-              </div>
-              <div class="meetings-detail-actions">
-                ${selected.personId ? `<button class="btn btn-secondary btn-sm" onclick="openPersonById('${selected.personId}')">@${esc(personName(selected.personId))}</button>` : ''}
-                ${selected.type === 'oneOnOne' && selected.personId ? renderMeetingMemberLinks(selected.personId) : ''}
-                ${selected.type !== 'oneOnOne' ? renderMeetingFormatPicker(`setMeetingFormat('${selected.id}','%')`, meetingFormat(selected)) : ''}
-                ${selected.type !== 'oneOnOne' ? `<button class="btn btn-secondary btn-sm" onclick="openMeetingTitleForm('${selected.id}')">Titel bearbeiten</button>` : ''}
-                ${selected.type === 'oneOnOne' && !selected.date ? `<button class="btn btn-secondary btn-sm" onclick="openScheduleMeetingDate('${selected.id}')">Einplanen</button>` : ''}
-                <button class="btn btn-primary btn-sm" onclick="openMeetingFollowUp('${selected.id}')">+ Follow-up</button>
-                <button class="btn btn-secondary btn-sm" onclick="exportMeeting('${selected.id}')">Export .md</button>
-                <button class="btn btn-secondary btn-sm" onclick="deleteMeeting('${selected.id}')">Löschen</button>
-              </div>
-            </div>
-            ${renderMeetingDetailBody(selected)}
-          </section>
-        ` : `
-          <section class="meetings-detail-panel card">
-            ${renderMeetingsDetailPlaceholder(groups.kommend)}
-          </section>
-        `}
+        <section class="meetings-detail-panel card">
+          ${renderMeetingsDetailPlaceholder(groups.kommend)}
+        </section>
       </div>
     ` : `
       <div class="empty-state">
@@ -768,90 +745,35 @@ function renderMeetingDetailBody(m) {
           ${followups}
         </div>
         <div class="mf-col mf-col-side">
-          ${renderMeetingPush(person)}
+          ${renderMeetingPrivate(m, person)}
           ${renderOneOnOneTakeaways(m)}
           ${renderMeetingStatusSection(m)}
         </div>
       </div>`;
   }
-  // Standup/Team: links deine Punkte und die Runde, rechts der Rest.
+  // Standup/Team/Meeting: links Teilnehmer, deine Punkte, Mitschrift und die
+  // Runde; rechts die Erfassung und was daraus entstanden ist.
   return `
     <div class="mf-grid mf-grid-standup">
       <div class="mf-col">
+        ${participantCard}
         ${prep}
+        ${notes}
         ${renderStandupRound(m)}
       </div>
       <div class="mf-col mf-col-side">
-        ${renderUpcomingReleaseLine()}
+        ${meetingFormat(m) !== 'meeting' ? renderUpcomingReleaseLine() : ''}
         ${renderMeetingQuick(m)}
-        ${participantCard}
         ${renderSeriesCarryover(m)}
-        ${notes}
         ${followups}
       </div>
     </div>
   `;
 }
 
-function openMeetingFollowUp(meetingId) {
-  const meeting = data.meetings.find(entry => entry.id === meetingId);
-  if (!meeting) return;
-  openCapture({
-    meetingId: meeting.id,
-    personId: meeting.personId || null,
-    month: meeting.date ? meeting.date.slice(0, 7) : currentMonth(),
-    date: meeting.date || todayStr(),
-    status: 'todo',
-    type: 'todo',
-  });
-}
-
 function updateMeetingField(id, field, value) {
   const m = data.meetings.find(m => m.id === id);
   if (m) { m[field] = value; saveData(data); }
-}
-
-function openMeetingTitleForm(id) {
-  const meeting = data.meetings.find(m => m.id === id);
-  if (!meeting || meeting.type === 'oneOnOne') return;
-  document.getElementById('modal').innerHTML = `
-    <div class="modal-header">
-      <span class="modal-title">Meeting-Titel bearbeiten</span>
-      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Titel</label>
-        <input
-          class="form-input"
-          id="editMeetingTitle"
-          value="${esc(meeting.title || '')}"
-          placeholder="z.B. Standup, TK-Meeting, Retro..."
-          autofocus
-          onkeydown="if(event.key==='Enter'){saveMeetingTitle('${meeting.id}')}"
-        >
-      </div>
-      <button class="btn btn-primary" style="width:100%" onclick="saveMeetingTitle('${meeting.id}')">Speichern</button>
-    </div>
-  `;
-  openOverlay();
-  setTimeout(() => {
-    const input = document.getElementById('editMeetingTitle');
-    input?.focus();
-    input?.select();
-  }, 100);
-}
-
-function saveMeetingTitle(id) {
-  const meeting = data.meetings.find(m => m.id === id);
-  if (!meeting || meeting.type === 'oneOnOne') return;
-  const title = document.getElementById('editMeetingTitle')?.value.trim();
-  if (!title) { toast('Titel nötig'); return; }
-  meeting.title = title;
-  saveData(data);
-  closeOverlay();
-  toast('Titel aktualisiert');
-  render();
 }
 
 function openScheduleMeetingDate(id) {

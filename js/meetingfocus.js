@@ -3,8 +3,8 @@
 // ============================================================
 // Ein geoeffnetes Meeting nimmt die ganze Breite ein (Liste weg, Esc
 // fuehrt zurueck). Oben eine Zeile mit den Tasten, darunter nur, was im
-// Gespraech gebraucht wird. Alles Seltene (Titel, Art, Export, Loeschen)
-// steht klein rechts im Kopf.
+// Gespraech gebraucht wird. Alles Seltene (Art, Export, Loeschen)
+// steht klein rechts im Kopf, der Titel wird direkt angeklickt.
 //
 //   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht (du)
 //   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
@@ -43,22 +43,43 @@ function renderMeetingFocusHead(m) {
     <div class="mf-head">
       <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
       <div class="mf-title">
-        ${person ? personAvatar(person, 'sm') : ''}
-        <span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span>
+        ${person
+          ? `<button type="button" class="mf-person-link" onclick="openPersonById('${person.id}')" title="Zu ${esc(person.name)}">${personAvatar(person, 'sm')}<span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span></button>`
+          : `<span class="mf-title-text is-editable" contenteditable="plaintext-only" spellcheck="false" title="Klicken zum Ändern"
+              onkeydown="onMeetingTitleKey(event)" onblur="saveMeetingTitleInline('${m.id}', this)">${esc(m.title || '')}</span>`}
         <button type="button" class="mf-date" title="Datum ändern" onclick="openScheduleMeetingDate('${m.id}')">${m.date ? esc(meetingRelativeDate(m.date)) : 'ohne Datum · einplanen'}</button>
         ${m.type === 'oneOnOne' && m.personId ? renderMeetingMemberLinks(m.personId) : ''}
       </div>
       <div class="mf-more">
-        ${person ? `<button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">Person</button>` : ''}
         ${m.type !== 'oneOnOne' ? renderMeetingFormatPicker(`setMeetingFormat('${m.id}','%')`, meetingFormat(m)) : ''}
-        ${m.type !== 'oneOnOne' ? `<button type="button" class="mf-more-btn" onclick="openMeetingTitleForm('${m.id}')">Titel</button>` : ''}
-        <button type="button" class="mf-more-btn" onclick="openMeetingFollowUp('${m.id}')" title="Follow-up mit allen Feldern">Formular</button>
         <button type="button" class="mf-more-btn" onclick="exportMeeting('${m.id}')">Export .md</button>
         <button type="button" class="mf-more-btn is-danger" onclick="deleteMeeting('${m.id}')">Löschen</button>
         <button type="button" class="mf-more-btn" onclick="openMeetingFocusHelp()" title="Alle Tasten"><kbd>?</kbd> Tasten</button>
       </div>
     </div>
     ${renderMeetingInsightLine(m)}`;
+}
+
+// Titel direkt im Kopf aendern: Enter speichert, Esc verwirft.
+function onMeetingTitleKey(e) {
+  if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  if (e.key === 'Escape') {
+    e.preventDefault(); e.stopPropagation();
+    const m = mfMeeting();
+    e.target.textContent = m ? m.title || '' : '';
+    e.target.blur();
+  }
+}
+
+function saveMeetingTitleInline(id, el) {
+  const meeting = data.meetings.find(m => m.id === id);
+  if (!meeting) return;
+  const title = el.textContent.replace(/\s+/g, ' ').trim();
+  if (!title) { el.textContent = meeting.title || ''; toast('Titel nötig'); return; }
+  if (title === meeting.title) return;
+  meeting.title = title;
+  saveData(data);
+  toast('Titel gespeichert');
 }
 
 // Insights als eine Zeile statt Tabelle.
@@ -88,14 +109,20 @@ function renderMeetingInsightLine(m) {
 }
 
 // --- 1:1: Mitnehmen als eine Liste --------------------------------------
-// Push-Richtung: worauf du die Person gerade hinbewegen willst. Steht oben
-// rechts als eigener Kasten, nicht versteckt in einer Zeile.
-function renderMeetingPush(person) {
+// Push-Richtung und Wins/Concerns: intern, deshalb ein Kasten, der nur im
+// Sudo Mode lesbar ist (sonst der verschwommene Hinweis wie im Team).
+function renderMeetingPrivate(m, person) {
+  if (!isSudoMode()) return `<section class="mf-box mf-private-box">${sudoLockedPlaceholder('Push · Wins / Concerns')}</section>`;
+  const signals = oneOnOneCarryover(m).recentSignals;
   return `
-    <section class="mf-box mf-push-box">
+    <section class="mf-box mf-push-box mf-private-box">
       <div class="mf-section-head"><span class="mf-section-title">Push</span>
         <button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">ändern</button></div>
       <div class="mf-push-text">${person.pushDirection ? esc(person.pushDirection) : '<span class="mf-muted">Keine Push-Richtung gesetzt.</span>'}</div>
+      <div class="mf-section-head mf-subhead"><span class="mf-section-title">Wins / Concerns</span><span class="mf-section-note"><kbd>h</kbd> <kbd>c</kbd> erfassen</span></div>
+      ${signals.length
+        ? signals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('')
+        : '<div class="mf-muted">Nichts in letzter Zeit.</div>'}
     </section>`;
 }
 
@@ -125,14 +152,11 @@ function renderOneOnOneTakeaways(m) {
     ...c.openFollowUps.map(i => mfTakeawayRow(i, 'FUP', 'warn')),
     ...c.openTodos.map(i => mfTakeawayRow(i, 'TODO', 'muted')),
   ];
-  const signals = !isSudoMode()
-    ? `<div class="mf-locked">Concerns / Wins: Sudo Mode mit Cmd/Ctrl+Shift+S</div>`
-    : c.recentSignals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('');
-  const total = carryoverCount(c);
+  const total = c.openFollowUps.length + c.openTodos.length;
   return `
     <section class="mf-section mf-box">
       <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen` : 'nichts offen'}</span></div>
-      ${rows.join('')}${signals}
+      ${rows.join('')}
     </section>`;
 }
 
