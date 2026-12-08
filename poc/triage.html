@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TK · Triage (POC)</title>
+<!--
+  POC: TKTool als Werkzeug statt Dashboard.
+  Eine Datei, Vanilla JS, keine Abhaengigkeiten. Liest die Dateien des
+  TKTool-Datenordners (tktool-data.json, jira-tickets.json, gitlab-mrs.json)
+  nur lesend. Der Triage-Zustand (erledigt, zurueckgestellt, Notizen) liegt
+  im localStorage dieses Browsers, nicht in den Daten des Tools.
+
+  Aufbau, von oben nach unten:
+    CONFIG    Schwellen der Regeln, per ":set" ueberschreibbar
+    DATEN     Mockdaten im Format des Tools, Laden des Datenordners
+    SIGNALE   Regeln -> Eintraege (ein Eintrag pro Auftrag/MR/Person/Todo)
+    TRIAGE    erledigt / zurueckgestellt / Notiz / weitergegeben, Undo
+    ANZEIGE   LED-Zeile, Liste, Detail
+    TASTATUR  Kuerzel, Befehlszeile
+-->
+<style>
+  :root {
+    --bg: #15181b; --surface: #1c2024; --line: #2a3036;
+    --text: #d6d2c4; --dim: #7d8580; --faint: #4c5450;
+    --crit: #f07067; --warn: #e0b45c; --ok: #7fb08a; --accent: #7fb3c8;
+    --sel: #232a30;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.5 var(--mono); }
+  body { display: flex; flex-direction: column; }
+  button { font: inherit; }
+
+  header { display: flex; align-items: baseline; gap: 16px; padding: 10px 18px 6px; color: var(--dim); }
+  header .brand { color: var(--text); letter-spacing: .08em; }
+  header .stand { margin-left: auto; font-size: 12px; }
+  header .src-mock { color: var(--warn); }
+
+  #leds { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 4px 18px 10px; border-bottom: 1px solid var(--line); }
+  .led { color: var(--dim); white-space: nowrap; cursor: default; }
+  .led .n { color: var(--faint); margin-right: 4px; }
+  .led .dot { display: inline-block; width: 1.4em; text-align: center; }
+  .led.is-filter { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  .sev-crit { color: var(--crit); }
+  .sev-warn { color: var(--warn); }
+  .sev-ok { color: var(--ok); }
+
+  main { flex: 1; overflow: auto; padding: 6px 0; }
+  .row { display: grid; grid-template-columns: 2.2em 9.5em 6.5em minmax(0, 1fr) 4.5em minmax(0, 22em); gap: 0 12px;
+         padding: 3px 18px; white-space: nowrap; border-left: 2px solid transparent; }
+  .row > * { overflow: hidden; text-overflow: ellipsis; }
+  .row.is-sel { background: var(--sel); border-left-color: var(--accent); }
+  .row .codes { color: var(--dim); }
+  .row .who { color: var(--text); }
+  .row .key { color: var(--accent); margin-right: 8px; }
+  .row .since { color: var(--dim); text-align: right; }
+  .row .why { color: var(--dim); }
+  .row.is-handled { opacity: .45; }
+  .row .mark { color: var(--faint); }
+  .row.head > * { color: var(--faint); }
+  .head { color: var(--faint); font-size: 12px; padding-top: 2px; padding-bottom: 6px; }
+
+  .calm { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--faint); gap: 6px; }
+  .calm .big { color: var(--dim); font-size: 16px; }
+
+  #detail { border-top: 1px solid var(--line); padding: 10px 18px 12px; min-height: 8.5em; color: var(--dim); }
+  #detail .t { color: var(--text); }
+  #detail .reason { display: grid; grid-template-columns: 2.2em 3.5em 1fr; gap: 0 12px; }
+  #detail .facts { margin-top: 6px; }
+  #detail .note { color: var(--accent); }
+
+  footer { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 6px 18px; min-height: 2.4em; color: var(--faint); }
+  #prompt { display: none; color: var(--accent); }
+  #cmd { display: none; flex: 1; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; padding: 0; }
+  footer.is-input #prompt, footer.is-input #cmd { display: inline; }
+  footer.is-input #hints { display: none; }
+  #hints .k { color: var(--dim); }
+  #msg { margin-left: auto; color: var(--dim); }
+  #msg.is-error { color: var(--crit); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(10, 12, 14, .82); display: none; align-items: flex-start; justify-content: center; padding-top: 7vh; }
+  .overlay.is-open { display: flex; }
+  .panel { background: var(--surface); border: 1px solid var(--line); padding: 16px 22px; max-width: 920px; width: calc(100% - 40px); max-height: 82vh; overflow: auto; }
+  .panel h2 { font-size: 14px; font-weight: normal; color: var(--text); margin: 0 0 10px; letter-spacing: .06em; }
+  .panel h3 { font-size: 12px; font-weight: normal; color: var(--faint); margin: 14px 0 4px; text-transform: uppercase; letter-spacing: .08em; }
+  .panel table { border-collapse: collapse; width: 100%; }
+  .panel td { padding: 1px 14px 1px 0; vertical-align: top; color: var(--dim); }
+  .panel td:first-child { color: var(--text); white-space: nowrap; }
+  .panel .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .panel .missing { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">TK · TRIAGE</span>
+  <span id="count"></span>
+  <span class="stand" id="stand"></span>
+</header>
+<div id="leds"></div>
+<main id="list"></main>
+<section id="detail"></section>
+<footer id="footer">
+  <span id="prompt">:</span><input id="cmd" autocomplete="off" spellcheck="false">
+  <span id="hints"></span>
+  <span id="msg"></span>
+</footer>
+<div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+<input type="file" id="filepick" multiple accept=".json,application/json" style="display:none">
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIG — alle Schwellen an einer Stelle. ":set key wert" ueberschreibt,
+// ":set key" setzt zurueck. Tage sind Kalendertage.
+// ============================================================
+const CONFIG_DEFAULTS = {
+  'ticket.stillWarn':  { v: 5,  d: 'Ticket ohne Bewegung (Tage seit updated) → gelb' },
+  'ticket.stillCrit':  { v: 10, d: 'Ticket ohne Bewegung → rot' },
+  'ticket.openWarn':   { v: 30, d: 'Ticket offen seit (Tage seit created) → gelb' },
+  'auftrag.ageWarn':   { v: 10, d: 'Auftrag in Arbeit seit → gelb' },
+  'auftrag.ageCrit':   { v: 20, d: 'Auftrag in Arbeit seit → rot' },
+  'wip.limit':         { v: 3,  d: 'Aufträge parallel in Arbeit → rot' },
+  'release.soonDays':  { v: 5,  d: 'Fix Version in ≤ x Tagen, Auftrag noch in Arbeit → gelb' },
+  'mr.ageWarn':        { v: 5,  d: 'MR offen seit → gelb' },
+  'mr.ageCrit':        { v: 10, d: 'MR offen seit → rot' },
+  'mr.approvalDays':   { v: 2,  d: 'MR ohne Approval nach x Tagen → gelb' },
+  'mr.notesWarn':      { v: 15, d: 'Kommentare auf MR → gelb (Diskussion)' },
+  'mr.threadsWarn':    { v: 5,  d: 'Ungelöste Threads auf MR → gelb' },
+  'todo.waitingDays':  { v: 7,  d: 'Todo „wartet auf andere“ seit → gelb (nachhaken)' },
+};
+const STORE_KEY = 'tktool-triage-poc';
+
+// Codes: drei Zeichen, damit Farbe nie allein steht.
+const RULES = {
+  BLK: 'Blockiert (am Auftrag markiert)',
+  WIP: 'Zu viele Aufträge parallel',
+  REL: 'Fix Version vorbei oder knapp',
+  ALT: 'Auftrag lange in Arbeit',
+  STL: 'Ticket ohne Bewegung',
+  OFF: 'Ticket lange offen',
+  MRA: 'MR lange offen',
+  APR: 'MR ohne Approval',
+  CI:  'Pipeline rot',
+  DSK: 'Viel Diskussion auf MR',
+  UNA: 'Gemerged ohne Approval',
+  TDO: 'Eigene Frist überschritten',
+  WRT: 'Wartest lange auf jemanden',
+};
+const SEV = { crit: 2, warn: 1 };
+const GLYPH = { 2: '‼', 1: '!', 0: '·' };
+const SEV_CLASS = { 2: 'sev-crit', 1: 'sev-warn', 0: 'sev-ok' };
+
+// ============================================================
+// Hilfen
+// ============================================================
+const DAY = 86400000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayStr = () => isoDay(new Date());
+function isoDay(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function daysSince(iso) {
+  const t = Date.parse(String(iso).length === 10 ? iso + 'T00:00:00' : iso);
+  return Number.isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : null;
+}
+function daysUntil(isoDate) {
+  const t = Date.parse(isoDate + 'T00:00:00');
+  const today = Date.parse(todayStr() + 'T00:00:00');
+  return Math.round((t - today) / DAY);
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso);
+  return d.toLocaleDateString('de-AT', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+function fmtTime(iso) {
+  if (!iso) return '–';
+  const d = new Date(iso);
+  const sameDay = isoDay(d) === todayStr();
+  return (sameDay ? '' : fmtDate(iso) + ' ') + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+}
+const ageLabel = days => days == null ? '' : days === 0 ? 'heute' : `${days} T`;
+const firstName = p => p ? p.name.split(' ')[0] : '–';
+
+// ============================================================
+// TRIAGE-ZUSTAND (localStorage)
+// done:    { entryId: { codes: { CODE: sev }, at } }   erledigt/gesehen
+// snoozed: { entryId: 'YYYY-MM-DD' }                   zurueck ab diesem Tag
+// notes:   [{ at, entryId, title, text, to }]
+// cfg:     { key: zahl }                               ueberschriebene Schwellen
+// ============================================================
+let state = loadState();
+const undoStack = [];
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return { done: s.done || {}, snoozed: s.snoozed || {}, notes: s.notes || [], cfg: s.cfg || {} };
+  } catch { return { done: {}, snoozed: {}, notes: [], cfg: {} }; }
+}
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* Sandbox ohne Storage */ } }
+function remember(label) { undoStack.push({ label, json: JSON.stringify(state) }); if (undoStack.length > 50) undoStack.shift(); }
+function cfg(key) { return key in state.cfg ? state.cfg[key] : CONFIG_DEFAULTS[key].v; }
+
+// ============================================================
+// DATEN — gleiche Struktur wie tktool-data.json / jira-tickets.json /
+// gitlab-mrs.json. Felder, die das Tool heute (noch) nicht abfragt, sind
+// markiert: created (Jira), updatedAt/userNotesCount/... (GitLab).
+// ============================================================
+let source = { kind: 'mock', store: null, jira: null, gitlab: null, dir: null };
+
+function buildMock() {
+  const now = new Date();
+  const day = n => isoDay(new Date(now.getTime() + n * DAY));
+  const at = (n, time = '09:00') => `${day(n)}T${time}:00.000+01:00`;
+  const team = [
+    ['lena', 'Lena Hofer', 'lhofer'], ['jonas', 'Jonas Berger', 'jberger'], ['miriam', 'Miriam Novak', 'mnovak'],
+    ['david', 'David Steiner', 'dsteiner'], ['sophie', 'Sophie Wagner', 'swagner'], ['felix', 'Felix Gruber', 'fgruber'],
+  ];
+  const persons = team.map(([k, name, gl]) => ({ id: 'p_' + k, name, type: 'team', jiraAccountId: 'acc-' + k, gitlabUsername: gl }));
+  persons.push({ id: 'p_andrea', name: 'Andrea Huber', type: 'kontakt' });
+
+  const v1 = { name: '26.12.00.0', releaseDate: day(3), released: false };
+  const vHot = { name: '26.11.01.0', releaseDate: day(-1), released: false };
+  // [key, summary, parent, parentSummary, status, cat, updated, created]
+  const tickets = {
+    lena: [
+      ['POL-418', 'Upload-Endpoint mit Virenscan', 'POL-412', 'Schadensmeldung: Fotos direkt aus der App', 'Development', 'indeterminate', -1, -9],
+      ['POL-379', 'Templates migrieren', 'POL-377', 'Polizzen-PDF: Rendering auf neuen Service', 'QA', 'indeterminate', -7, -21],
+    ],
+    jonas: [
+      ['POL-403', 'OIDC-Flow und Token-Refresh', 'POL-401', 'Partnerportal: SSO über Azure AD', 'Development', 'indeterminate', -2, -14],
+      ['POL-462', 'Login-Events ins Audit-Log', 'POL-460', 'Partnerportal: Audit-Logging', 'Development', 'indeterminate', -1, -5],
+      ['POL-450', 'Hotfix: Prämienrundung bei Ratenzahlung', '', '', 'In Umsetzung', 'indeterminate', 0, -2],
+    ],
+    miriam: [
+      ['POL-431', 'Formular-Labels und Fokusreihenfolge', 'POL-430', 'Kündigungsstrecke barrierefrei', 'Development', 'indeterminate', -12, -15],
+      ['POL-441', 'Backend-Query und Index', 'POL-440', 'Vertragsübersicht: Filter nach Sparte', 'Offen', 'new', -3, -6],
+    ],
+    david: [
+      ['POL-391', 'Tarifmatrix aus Excel importieren', 'POL-388', 'Tarifrechner: Selbstbehaltsstufen 2027', 'Code Review', 'indeterminate', -3, -18],
+      ['POL-392', 'Regressionstests gegen Tarif 2026', 'POL-388', 'Tarifrechner: Selbstbehaltsstufen 2027', 'Development', 'indeterminate', -6, -18],
+    ],
+    sophie: [
+      ['POL-419', 'Thumbnails im Sachbearbeiter-Frontend', 'POL-412', 'Schadensmeldung: Fotos direkt aus der App', 'Development', 'indeterminate', 0, -8],
+      ['POL-420', 'Größenlimit und Fehlermeldungen', 'POL-412', 'Schadensmeldung: Fotos direkt aus der App', 'Offen', 'new', -4, -8],
+    ],
+    felix: [
+      ['OPS-78', 'Dashboard für Nachtlauf', 'OPS-77', 'Monitoring: Alerts für Batch-Läufe', 'Development', 'indeterminate', -1, -25],
+      ['OPS-82', 'Renewal-Job in der Pipeline', 'OPS-81', 'Zertifikatsrotation automatisieren', 'Offen', 'new', -20, -44],
+    ],
+  };
+  const notStarted = new Set(['POL-440', 'OPS-81']);
+  const versions = { 'POL-430': [v1], 'POL-412': [v1], 'POL-450': [vHot] };
+  const assignees = {}, refs = {};
+  for (const [who, list] of Object.entries(tickets)) {
+    assignees['acc-' + who] = list.map(([key, summary, parent, parentSummary, status, cat, upd, created]) => {
+      const sub = !!parent;
+      const pStatus = notStarted.has(parent) ? 'Aufgaben' : 'In Umsetzung';
+      if (sub && !refs[parent]) refs[parent] = { status: pStatus, statusCategory: notStarted.has(parent) ? 'new' : 'indeterminate', assignee: 'acc-' + who, summary: parentSummary, parentKey: '', subtask: false, fixVersions: versions[parent] || [] };
+      if (!sub) refs[key] = { status, statusCategory: cat, assignee: 'acc-' + who, summary, parentKey: '', subtask: false, fixVersions: versions[key] || [] };
+      return {
+        key, summary, status, statusCategory: cat, priority: 'Medium', type: sub ? 'Sub-task' : 'Bug',
+        updated: at(upd, '10:15'), created: at(created, '08:30'), // created: holt das Tool heute nicht
+        parentKey: parent, subtask: sub, parentSummary,
+        parentStatus: sub ? pStatus : '', parentStatusCategory: sub ? (notStarted.has(parent) ? 'new' : 'indeterminate') : '',
+        fixVersions: sub ? [] : (versions[key] || []), statusChangedAt: '',
+      };
+    });
+  }
+  const jira = {
+    generatedAt: at(0, '07:55'), source: 'https://jira.example.com', assignees, refs, resolved: [], truncated: false,
+    workSince: { 'POL-412': day(-6), 'POL-388': day(-16), 'POL-430': day(-4), 'POL-401': day(-8), 'OPS-77': day(-22), 'POL-460': day(-3), 'POL-450': day(-1), 'POL-377': day(-9) },
+  };
+
+  const gl = u => ({ username: u, name: (persons.find(p => p.gitlabUsername === u) || { name: u }).name });
+  const mr = (project, iid, title, author, created, extra = {}) => ({
+    iid: String(iid), project, title, url: `https://gitlab.example.com/tk/${project}/-/merge_requests/${iid}`,
+    draft: false, targetBranch: 'develop', sourceBranch: '', createdAt: at(created, '09:40'), mergedAt: '',
+    author: gl(author), mergedBy: null, approvedBy: [], pipeline: 'success',
+    // Ab hier: heute nicht abgefragt
+    updatedAt: at(Math.min(0, created + 1), '11:00'), userNotesCount: 3, userDiscussionsCount: 2,
+    resolvableDiscussionsCount: 2, resolvedDiscussionsCount: 2, reviewers: [],
+    ...extra,
+  });
+  const gitlab = {
+    generatedAt: at(0, '08:02'), source: 'https://gitlab.example.com/tk', truncated: false,
+    open: [
+      mr('schaden-api', 214, 'Upload-Endpoint mit Virenscan (POL-418)', 'lhofer', -6, { pipeline: 'failed', sourceBranch: 'feature/POL-418-upload' }),
+      mr('tarifrechner', 88, 'Tarifmatrix 2027 aus Excel importieren', 'dsteiner', -3, { approvedBy: ['lhofer'], sourceBranch: 'feature/POL-388-tarifmatrix', userNotesCount: 23, userDiscussionsCount: 11, resolvableDiscussionsCount: 11, resolvedDiscussionsCount: 4 }),
+      mr('tarifrechner', 91, 'Regressionstests gegen Tarif 2026', 'dsteiner', -1, { pipeline: 'failed', sourceBranch: 'test/tarif-2026' }),
+      mr('kundenportal', 57, 'Kündigungsstrecke: ARIA-Labels', 'mnovak', 0, { draft: true, pipeline: 'running', sourceBranch: 'feature/pol-430-aria' }),
+      mr('partnerportal', 31, 'SSO: Azure-AD-Login mit Rollenmapping', 'jberger', -11, { sourceBranch: 'feature/POL-401-sso' }),
+      mr('schaden-api', 216, 'Thumbnails: Lazy Loading', 'swagner', 0, { sourceBranch: 'feature/POL-419-thumbs' }),
+    ],
+    merged: [
+      { ...mr('kundenportal', 54, 'Logging: PII aus Request-Bodies maskieren', 'jberger', -3), mergedAt: at(-2, '15:45'), mergedBy: gl('jberger') },
+      { ...mr('schaden-api', 209, 'OpenAPI-Spec auf 3.1 gehoben', 'lhofer', -5), mergedAt: at(-4, '13:20'), mergedBy: gl('lhofer'), approvedBy: ['dsteiner'] },
+    ],
+  };
+
+  const items = [
+    { id: 'i1', type: 'todo', status: 'todo', text: 'Kapazitätsplanung Q1 an Bereichsleitung schicken', date: day(-1), deadline: true, personId: null },
+    { id: 'i2', type: 'todo', status: 'waiting', text: 'Freigabe Budget Fortbildung (Davids Kubernetes-Kurs)', date: day(-9), personId: 'p_david', notes: 'liegt bei HR' },
+    { id: 'i3', type: 'todo', status: 'waiting', text: 'Rückmeldung Aktuariat zur Tarifmatrix', date: day(-3), personId: 'p_andrea' },
+    { id: 'i4', type: 'todo', status: 'todo', text: 'Onboarding-Checkliste für Sophie', date: day(2), personId: 'p_sophie' },
+  ];
+  const blocks = [
+    { id: 'b1', personId: 'p_david', typ: 'ticket', start: '', end: '', jiraRef: 'POL-388', blockedSince: day(-3),
+      updates: [{ date: day(-1), text: 'wartet auf Aktuariat wegen Rundungsregel' }] },
+  ];
+  const settings = [{ id: 'jira-status', handover: ['Code Review', 'QA'], work: ['In Umsetzung'] }];
+  return { store: { persons, items, blocks, settings }, jira, gitlab };
+}
+
+// --- Datenordner lesen (nur lesend) ---------------------------------
+const FILES = { 'tktool-data.json': 'store', 'jira-tickets.json': 'jira', 'gitlab-mrs.json': 'gitlab' };
+
+async function openFolder() {
+  if (window.showDirectoryPicker) {
+    try {
+      const dir = await window.showDirectoryPicker({ mode: 'read' });
+      await readFolder(dir);
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return say('Abgebrochen');
+      // z.B. im iframe nicht erlaubt -> Dateiauswahl
+    }
+  }
+  $('filepick').click();
+}
+
+async function readFolder(dir) {
+  const next = { kind: 'ordner', store: null, jira: null, gitlab: null, dir };
+  for (const [name, slot] of Object.entries(FILES)) {
+    try { next[slot] = JSON.parse(await (await (await dir.getFileHandle(name)).getFile()).text()); } catch { /* fehlt */ }
+  }
+  applySource(next, dir.name);
+}
+
+async function readFiles(files) {
+  const next = { kind: 'dateien', store: null, jira: null, gitlab: null, dir: null };
+  for (const f of files) {
+    const slot = FILES[f.name];
+    if (!slot) continue;
+    try { next[slot] = JSON.parse(await f.text()); } catch { return say(`${f.name}: kein gültiges JSON`, true); }
+  }
+  applySource(next, `${[...files].length} Dateien`);
+}
+
+function applySource(next, label) {
+  if (!next.store) return say('tktool-data.json nicht gefunden – das ist der Datenordner?', true);
+  source = next;
+  recompute();
+  const missing = Object.entries(FILES).filter(([, s]) => !next[s]).map(([n]) => n);
+  say(`Geladen: ${label}${missing.length ? ` · fehlt: ${missing.join(', ')}` : ''}`);
+}
+
+async function reload() {
+  if (source.kind === 'mock') { source = { kind: 'mock', ...buildMock() }; recompute(); return say('Mockdaten neu berechnet'); }
+  if (source.dir) return readFolder(source.dir);
+  say('Dateien neu wählen: :open');
+}
+
+// ============================================================
+// SIGNALE — aus den Daten berechnet, bei jedem Laden neu.
+// Ein Eintrag pro Gegenstand (Auftrag einer Person, MR, Person, Todo);
+// mehrere Regeln am selben Gegenstand werden zu Gruenden desselben Eintrags.
+// ============================================================
+let entries = [];
+let dataHas = {};
+
+function settingOf(id) { return ((source.store && source.store.settings) || []).find(s => s.id === id) || {}; }
+function lower(list) { return (list || []).map(s => String(s).toLowerCase()); }
+
+function buildEntries() {
+  const store = source.store || {}, jira = source.jira, gitlab = source.gitlab;
+  const persons = (store.persons || []).filter(p => p.type !== 'kontakt');
+  const byAcc = new Map(persons.filter(p => p.jiraAccountId).map(p => [p.jiraAccountId.trim(), p]));
+  const glName = p => p.gitlabUsername || ((String(p.gitlabMrUrl || '').match(/(?:author|assignee)_username=([^&]+)/) || [])[1]) || '';
+  const byGl = new Map(persons.map(p => [glName(p), p]).filter(([u]) => u));
+  const out = new Map();
+  const entry = (id, base) => out.get(id) || out.set(id, { id, reasons: [], notes: [], ...base }).get(id);
+  const add = (e, code, sev, text, since) => e.reasons.push({ code, sev, text, since });
+
+  const statusSet = settingOf('jira-status');
+  const handover = lower(statusSet.handover), work = lower(statusSet.work);
+  const isHandover = s => handover.includes(String(s || '').toLowerCase());
+  const inWork = (s, cat) => cat !== 'done' && (work.length ? work.includes(String(s || '').toLowerCase()) : cat === 'indeterminate' && !isHandover(s));
+  const jiraUrl = key => jira && jira.source ? `${jira.source.replace(/\/$/, '')}/browse/${key}` : '';
+
+  dataHas = {
+    jira: !!jira, gitlab: !!gitlab,
+    created: false, mrNotes: false, mrThreads: false,
+  };
+
+  // --- Jira: pro Person und Auftrag -----------------------------------
+  // Release haengt am Auftrag, nicht an der Person: nur einmal melden.
+  const releaseSeen = new Set();
+  if (jira) {
+    for (const [acc, list] of Object.entries(jira.assignees || {})) {
+      const person = byAcc.get(acc);
+      if (!person) continue;
+      const groups = new Map();
+      for (const t of list || []) {
+        if (t.created) dataHas.created = true;
+        const sub = t.subtask && t.parentKey;
+        const key = sub ? t.parentKey : String(t.key).toUpperCase();
+        if (!groups.has(key)) {
+          const ref = (jira.refs || {})[key];
+          groups.set(key, {
+            key, tickets: [],
+            title: ref ? ref.summary : sub ? t.parentSummary : t.summary,
+            status: ref ? ref.status : sub ? t.parentStatus : t.status,
+            cat: ref ? ref.statusCategory : sub ? t.parentStatusCategory : t.statusCategory,
+            fixVersions: (ref && ref.fixVersions) || t.fixVersions || [],
+            since: (jira.workSince || {})[key] || (ref && ref.statusChangedAt ? ref.statusChangedAt.slice(0, 10) : ''),
+          });
+        }
+        groups.get(key).tickets.push(t);
+      }
+      const active = [];
+      for (const g of groups.values()) {
+        const allHandover = g.tickets.every(t => isHandover(t.status));
+        const isActive = inWork(g.status, g.cat) && !allHandover;
+        if (isActive) active.push(g);
+        const e = () => entry(`jira:${person.id}:${g.key}`, {
+          kind: 'jira', person, key: g.key, title: g.title, url: jiraUrl(g.key),
+          facts: [`Auftrag: ${g.status || '–'}`, ...g.tickets.map(t => `${t.key} ${t.status}: ${t.summary}`),
+            ...g.fixVersions.map(v => `Fix Version ${v.name}${v.releaseDate ? ` · ${fmtDate(v.releaseDate)}` : ''}`)],
+        });
+
+        const blk = (store.blocks || []).find(b => b.personId === person.id && b.typ !== 'abwesenheit' && b.blockedSince
+          && String(b.jiraRef || '').toUpperCase() === g.key);
+        if (blk) {
+          const last = (blk.updates || []).slice(-1)[0];
+          add(e(), 'BLK', SEV.crit, `blockiert seit ${fmtDate(blk.blockedSince)}${last ? ` · „${last.text}“` : ''}`, blk.blockedSince);
+        }
+        if (isActive && g.since) {
+          const d = daysSince(g.since);
+          if (d >= cfg('auftrag.ageCrit')) add(e(), 'ALT', SEV.crit, `seit ${d} T in Arbeit (≥ ${cfg('auftrag.ageCrit')})`, g.since);
+          else if (d >= cfg('auftrag.ageWarn')) add(e(), 'ALT', SEV.warn, `seit ${d} T in Arbeit (≥ ${cfg('auftrag.ageWarn')})`, g.since);
+        }
+        if (g.cat !== 'done' && !releaseSeen.has(g.key)) {
+          releaseSeen.add(g.key);
+          for (const v of g.fixVersions.filter(v => v.releaseDate && !v.released)) {
+            const left = daysUntil(v.releaseDate);
+            if (left < 0) add(e(), 'REL', SEV.crit, `Fix Version ${v.name} war am ${fmtDate(v.releaseDate)}, noch offen`, v.releaseDate);
+            else if (isActive && left <= cfg('release.soonDays')) add(e(), 'REL', SEV.warn, `Fix Version ${v.name} in ${left} T, noch in Arbeit`, '');
+          }
+        }
+        for (const t of g.tickets) {
+          if (t.statusCategory === 'indeterminate' && t.updated) {
+            const d = daysSince(t.updated);
+            if (d >= cfg('ticket.stillCrit')) add(e(), 'STL', SEV.crit, `${t.key} seit ${d} T ohne Bewegung (${t.status})`, t.updated);
+            else if (d >= cfg('ticket.stillWarn')) add(e(), 'STL', SEV.warn, `${t.key} seit ${d} T ohne Bewegung (${t.status})`, t.updated);
+          }
+          if (t.created) {
+            const d = daysSince(t.created);
+            if (d >= cfg('ticket.openWarn')) add(e(), 'OFF', SEV.warn, `${t.key} seit ${d} T offen`, t.created);
+          }
+        }
+      }
+      if (active.length >= cfg('wip.limit')) {
+        const e = entry(`wip:${person.id}`, { kind: 'person', person, key: '', title: `${active.length} Aufträge parallel in Arbeit`, url: '',
+          facts: active.map(g => `${g.key} ${g.title}${g.since ? ` · seit ${fmtDate(g.since)}` : ''}`) });
+        // Fingerabdruck haengt an der Zahl: ein vierter Auftrag meldet sich neu.
+        add(e, 'WIP', SEV.crit, `${active.length} parallel (Grenze ${cfg('wip.limit')})`, '');
+        e.reasons[e.reasons.length - 1].level = active.length;
+      }
+    }
+  }
+
+  // --- GitLab --------------------------------------------------------
+  if (gitlab) {
+    const filter = settingOf('gitlab-filter');
+    const branches = Array.isArray(filter.targetBranches) ? filter.targetBranches : ['develop'];
+    const excluded = filter.excludedProjects || [];
+    const match = (b, p) => new RegExp('^' + p.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(b);
+    const visible = mr => !excluded.includes(mr.project) && (!branches.length || branches.some(p => match(mr.targetBranch, p)));
+    const approvals = mr => (mr.approvedBy || []).filter(u => !mr.author || u !== mr.author.username).length;
+    const mrEntry = mr => entry(`mr:${mr.url}`, {
+      kind: 'mr', person: mr.author ? byGl.get(mr.author.username) || null : null,
+      authorName: mr.author ? mr.author.name : '', key: `${mr.project}!${mr.iid}`, title: mr.title, url: mr.url,
+      facts: [`Ziel ${mr.targetBranch} · Pipeline ${mr.pipeline || '–'} · Approvals ${approvals(mr)}`
+        + (mr.userNotesCount != null ? ` · ${mr.userNotesCount} Kommentare` : '')
+        + (mr.resolvableDiscussionsCount != null ? ` · ${mr.resolvableDiscussionsCount - (mr.resolvedDiscussionsCount || 0)} Threads offen` : '')],
+    });
+
+    for (const mr of (gitlab.open || []).filter(visible)) {
+      if (mr.userNotesCount != null) dataHas.mrNotes = true;
+      if (mr.resolvableDiscussionsCount != null) dataHas.mrThreads = true;
+      if (mr.draft) continue;
+      const d = daysSince(mr.createdAt);
+      if (d >= cfg('mr.ageCrit')) add(mrEntry(mr), 'MRA', SEV.crit, `seit ${d} T offen (≥ ${cfg('mr.ageCrit')})`, mr.createdAt);
+      else if (d >= cfg('mr.ageWarn')) add(mrEntry(mr), 'MRA', SEV.warn, `seit ${d} T offen (≥ ${cfg('mr.ageWarn')})`, mr.createdAt);
+      if (!approvals(mr) && d >= cfg('mr.approvalDays')) add(mrEntry(mr), 'APR', SEV.warn, `kein Approval nach ${d} T`, mr.createdAt);
+      if (mr.pipeline === 'failed') add(mrEntry(mr), 'CI', SEV.warn, 'Pipeline rot', mr.updatedAt || '');
+      const notes = mr.userNotesCount, openThreads = mr.resolvableDiscussionsCount != null ? mr.resolvableDiscussionsCount - (mr.resolvedDiscussionsCount || 0) : null;
+      if ((notes != null && notes >= cfg('mr.notesWarn')) || (openThreads != null && openThreads >= cfg('mr.threadsWarn'))) {
+        add(mrEntry(mr), 'DSK', SEV.warn, [notes != null ? `${notes} Kommentare` : '', openThreads != null ? `${openThreads} Threads offen` : ''].filter(Boolean).join(', '), '');
+      }
+    }
+    for (const mr of (gitlab.merged || []).filter(visible)) {
+      if (!approvals(mr)) add(mrEntry(mr), 'UNA', SEV.crit, `gemerged ${fmtDate(mr.mergedAt)}${mr.mergedBy ? ` von ${mr.mergedBy.name}` : ''} ohne Approval`, mr.mergedAt);
+    }
+  }
+
+  // --- Eigene Todos ---------------------------------------------------
+  const today = todayStr();
+  for (const it of (store.items || []).filter(i => i.type === 'todo')) {
+    const person = (store.persons || []).find(p => p.id === it.personId) || null;
+    const e = () => entry(`todo:${it.id}`, { kind: 'todo', person, key: 'Todo', title: it.text, url: '', facts: it.notes ? [it.notes] : [] });
+    if (it.status === 'todo' && it.deadline && it.date && it.date < today) add(e(), 'TDO', SEV.crit, `Frist war ${fmtDate(it.date)}`, it.date);
+    if (it.status === 'waiting' && it.date && daysSince(it.date) >= cfg('todo.waitingDays')) add(e(), 'WRT', SEV.warn, `wartet seit ${daysSince(it.date)} T`, it.date);
+  }
+
+  // --- Verdichten ------------------------------------------------------
+  const list = [...out.values()].filter(e => e.reasons.length);
+  for (const e of list) {
+    e.reasons.sort((a, b) => b.sev - a.sev);
+    e.sev = e.reasons[0].sev;
+    const dates = e.reasons.map(r => r.since).filter(Boolean).sort();
+    e.since = dates[0] || '';
+    e.age = e.since ? daysSince(e.since) : null;
+    e.codes = [...new Set(e.reasons.map(r => r.code))];
+    e.notes = state.notes.filter(n => n.entryId === e.id);
+  }
+  // Dringlichkeit: Schwere, dann Zahl der Gruende, dann Alter.
+  list.sort((a, b) => (b.sev - a.sev) || (b.reasons.length - a.reasons.length) || ((b.age || 0) - (a.age || 0)) || a.id.localeCompare(b.id));
+  return list;
+}
+
+// Ein erledigter Eintrag kommt wieder, wenn ein Grund neu ist oder schaerfer.
+function fingerprint(e) {
+  const codes = {};
+  for (const r of e.reasons) codes[r.code] = Math.max(codes[r.code] || 0, r.sev * 100 + (r.level || 0));
+  return codes;
+}
+function triageOf(e) {
+  const until = state.snoozed[e.id];
+  if (until && until > todayStr()) return { hidden: true, label: `zurück ${fmtDate(until)}` };
+  const done = state.done[e.id];
+  if (done) {
+    const now = fingerprint(e);
+    const worse = Object.entries(now).filter(([c, v]) => !(c in done.codes) || v > done.codes[c]).map(([c]) => c);
+    if (!worse.length) return { hidden: true, label: 'erledigt' };
+    return { hidden: false, back: `wieder da: ${worse.join(' ')}` };
+  }
+  if (until) return { hidden: false, back: 'aus Zurückstellen' };
+  return { hidden: false };
+}
+
+// ============================================================
+// ANZEIGE
+// ============================================================
+const view = { sel: 0, filter: null, showHandled: false, mode: null, msgTimer: 0 };
+
+function persons() { return ((source.store && source.store.persons) || []).filter(p => p.type !== 'kontakt'); }
+function visibleEntries() {
+  return entries.filter(e => {
+    if (view.filter && (!e.person || e.person.id !== view.filter)) return false;
+    return view.showHandled || !triageOf(e).hidden;
+  });
+}
+
+function recompute() {
+  const keep = (visibleEntries()[view.sel] || {}).id;
+  entries = buildEntries();
+  const vis = visibleEntries();
+  const idx = vis.findIndex(e => e.id === keep);
+  view.sel = idx >= 0 ? idx : Math.min(view.sel, Math.max(0, vis.length - 1));
+  render();
+}
+
+function render() {
+  const vis = visibleEntries();
+  if (view.sel >= vis.length) view.sel = Math.max(0, vis.length - 1);
+  const open = entries.filter(e => !triageOf(e).hidden);
+
+  const s = source;
+  $('stand').innerHTML = (s.kind === 'mock' ? '<span class="src-mock">Mockdaten</span> · ' : '')
+    + `Jira ${s.jira ? fmtTime(s.jira.generatedAt) : '–'} · GitLab ${s.gitlab ? fmtTime(s.gitlab.generatedAt) : '–'}`;
+  $('count').textContent = open.length ? `${open.length} offen` : '';
+
+  // LED pro Person: schlimmster offener Eintrag. Farbe plus Zeichen.
+  $('leds').innerHTML = persons().map((p, i) => {
+    const mine = open.filter(e => e.person && e.person.id === p.id);
+    const sev = mine.reduce((m, e) => Math.max(m, e.sev), 0);
+    return `<span class="led ${view.filter === p.id ? 'is-filter' : ''}" title="${esc(p.name)}: ${mine.length} offen">`
+      + `<span class="n">${i + 1}</span>${esc(firstName(p))}<span class="dot ${SEV_CLASS[sev]}">${GLYPH[sev]}</span>${mine.length > 1 ? `<span class="${SEV_CLASS[sev]}">${mine.length}</span>` : ''}</span>`;
+  }).join('');
+
+  if (!vis.length) {
+    const who = view.filter ? persons().find(p => p.id === view.filter) : null;
+    $('list').innerHTML = `<div class="calm"><div class="big">${who ? `Bei ${esc(firstName(who))} brennt nichts.` : 'Nichts braucht dich.'}</div>`
+      + `<div>${view.filter ? '0 zeigt alle' : 'r lädt neu · : Befehl · ? Hilfe'}</div></div>`;
+    $('detail').innerHTML = '';
+    $('detail').style.display = 'none';
+  } else {
+    $('list').innerHTML = `<div class="row head"><span></span><span>signal</span><span>wer</span><span>was</span><span class="since">seit</span><span>warum</span></div>`
+      + vis.map((e, i) => {
+        const tri = triageOf(e);
+        return `<div class="row ${i === view.sel ? 'is-sel' : ''} ${tri.hidden ? 'is-handled' : ''}" data-i="${i}">`
+          + `<span class="${SEV_CLASS[e.sev]}">${GLYPH[e.sev]}</span>`
+          + `<span class="codes">${e.codes.join(' ')}</span>`
+          + `<span class="who">${esc(e.person ? firstName(e.person) : (e.authorName || '–'))}</span>`
+          + `<span>${e.key ? `<span class="key">${esc(e.key)}</span>` : ''}${esc(e.title)}</span>`
+          + `<span class="since">${ageLabel(e.age)}</span>`
+          + `<span class="why">${tri.hidden ? `<span class="mark">[${esc(tri.label)}]</span> ` : tri.back ? `<span class="sev-warn">↻</span> ` : ''}${e.notes.length ? '<span class="mark">✎</span> ' : ''}${esc(e.reasons[0].text)}</span>`
+          + `</div>`;
+      }).join('');
+    $('detail').style.display = '';
+    renderDetail(vis[view.sel]);
+    const selEl = $('list').querySelector('.is-sel');
+    if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+  }
+  renderFooter();
+}
+
+function renderDetail(e) {
+  const tri = triageOf(e);
+  $('detail').innerHTML = `<div class="t">${esc(e.key)} ${esc(e.title)}`
+    + ` <span style="color:var(--faint)">· ${esc(e.person ? e.person.name : e.authorName || '')}${tri.back ? ` · ${esc(tri.back)}` : ''}${tri.label ? ` · ${esc(tri.label)}` : ''}</span></div>`
+    + e.reasons.map(r => `<div class="reason"><span class="${SEV_CLASS[r.sev]}">${GLYPH[r.sev]}</span><span>${r.code}</span><span>${esc(r.text)}</span></div>`).join('')
+    + `<div class="facts">${(e.facts || []).map(f => `<div>${esc(f)}</div>`).join('')}</div>`
+    + e.notes.map(n => `<div class="note">✎ ${esc(fmtDate(n.at))}${n.to ? ` → ${esc(n.to)}` : ''}: ${esc(n.text)}</div>`).join('');
+}
+
+const HINTS = {
+  null: [['j/k', 'wählen'], ['⏎', 'öffnen'], ['e', 'erledigt'], ['s', 'später'], ['n', 'notiz'], ['d', 'weitergeben'], ['u', 'undo'], ['?', 'alle']],
+  snooze: [['1', 'morgen'], ['2', 'übermorgen'], ['w', 'nächste Woche'], ['m', 'in 4 Wochen'], ['Esc', 'abbrechen']],
+};
+function renderFooter() {
+  const f = $('footer');
+  f.classList.toggle('is-input', ['cmd', 'note', 'handoff'].includes(view.mode));
+  if (view.mode === 'delegate') {
+    $('hints').innerHTML = 'weitergeben an: ' + persons().concat(contacts()).slice(0, 9)
+      .map((p, i) => `<span class="k">${i + 1}</span> ${esc(firstName(p))}`).join(' · ') + ' · <span class="k">Esc</span>';
+  } else {
+    $('hints').innerHTML = (view.mode === 'snooze' ? 'zurückstellen bis: ' : '')
+      + (HINTS[view.mode] || HINTS.null).map(([k, t]) => `<span class="k">${esc(k)}</span> ${t}`).join(' · ');
+  }
+}
+function contacts() { return ((source.store && source.store.persons) || []).filter(p => p.type === 'kontakt'); }
+
+function say(text, isError = false) {
+  const m = $('msg');
+  m.textContent = text;
+  m.classList.toggle('is-error', !!isError);
+  clearTimeout(view.msgTimer);
+  view.msgTimer = setTimeout(() => { m.textContent = ''; }, 4000);
+}
+
+// ============================================================
+// AKTIONEN
+// ============================================================
+function current() { return visibleEntries()[view.sel] || null; }
+
+function markDone(e) {
+  remember(`erledigt ${e.key}`);
+  state.done[e.id] = { codes: fingerprint(e), at: new Date().toISOString() };
+  delete state.snoozed[e.id];
+  saveState(); recompute();
+  say(`✓ ${e.key || e.title.slice(0, 30)} erledigt · u macht's rückgängig`);
+}
+
+function snooze(e, days) {
+  remember(`zurückgestellt ${e.key}`);
+  const d = new Date();
+  // 'monday' = naechster Montag, sonst Anzahl Tage
+  d.setDate(d.getDate() + (days === 'monday' ? ((8 - d.getDay()) % 7 || 7) : days));
+  const until = isoDay(d);
+  state.snoozed[e.id] = until;
+  delete state.done[e.id];
+  saveState(); recompute();
+  say(`↷ zurück am ${fmtDate(until)}`);
+}
+
+function addNote(e, text, to = '') {
+  remember(`notiz ${e.key}`);
+  state.notes.push({ at: new Date().toISOString(), entryId: e.id, title: `${e.key} ${e.title}`.trim(), text, to });
+  if (to) state.done[e.id] = { codes: fingerprint(e), at: new Date().toISOString() };
+  saveState(); recompute();
+  say(to ? `→ an ${to} weitergegeben` : '✎ notiert');
+}
+
+function openLink(e) {
+  if (!e.url) return say('Kein Link für diesen Eintrag');
+  window.open(e.url, '_blank', 'noopener');
+}
+
+function undo() {
+  const last = undoStack.pop();
+  if (!last) return say('Nichts rückgängig zu machen');
+  state = JSON.parse(last.json);
+  saveState(); recompute();
+  say(`↶ ${last.label} rückgängig`);
+}
+
+// ============================================================
+// OVERLAYS
+// ============================================================
+function showOverlay(html) { $('panel').innerHTML = html; $('overlay').classList.add('is-open'); view.mode = 'overlay'; }
+function closeOverlay() { $('overlay').classList.remove('is-open'); view.mode = null; render(); }
+
+function showHelp() {
+  const keys = [
+    ['j / k  ↓ / ↑', 'nächster / vorheriger Eintrag'], ['g / G', 'erster / letzter'],
+    ['⏎  o', 'im Browser öffnen (Jira / GitLab)'], ['e', 'erledigt / gesehen'],
+    ['s', 'zurückstellen (dann 1, 2, w, m)'], ['n', 'Notiz zum Eintrag'],
+    ['d', 'an jemanden weitergeben (notiert + erledigt)'], ['u', 'letzte Aktion rückgängig'],
+    ['1 … 9', 'nur diese Person (LED-Zeile)'], ['0', 'alle Personen'],
+    ['z', 'Erledigte und Zurückgestellte einblenden'], ['r', 'Daten neu lesen, Signale neu berechnen'],
+    [':', 'Befehlszeile'], ['?', 'diese Hilfe'], ['Esc', 'schließen / abbrechen'],
+  ];
+  const cmds = [
+    [':open', 'Datenordner wählen (liest tktool-data, jira-tickets, gitlab-mrs)'], [':mock', 'zurück zu den Mockdaten'],
+    [':r', 'neu lesen'], [':set', 'Schwellen ansehen'], [':set mr.ageWarn 3', 'Schwelle ändern'],
+    [':set mr.ageWarn', 'auf Standard zurück'], [':notes', 'Notizen und Weitergaben'],
+    [':p lena', 'nach Person filtern'], [':alle', 'Filter aus'], [':reset', 'Triage-Zustand löschen (u holt ihn zurück)'],
+  ];
+  const tbl = rows => `<table>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
+  showOverlay(`<h2>KÜRZEL</h2><div class="cols"><div><h3>Tasten</h3>${tbl(keys)}</div><div><h3>Befehle</h3>${tbl(cmds)}`
+    + `<h3>Signale</h3>${tbl(Object.entries(RULES))}<h3>Zeichen</h3>${tbl([['‼', 'rot – kümmer dich heute'], ['!', 'gelb – im Blick behalten'], ['·', 'ruhig']])}</div></div>`);
+}
+
+function showConfig() {
+  const needs = { 'ticket.openWarn': 'created', 'mr.notesWarn': 'mrNotes', 'mr.threadsWarn': 'mrThreads' };
+  const rows = Object.entries(CONFIG_DEFAULTS).map(([k, { v, d }]) => {
+    const miss = needs[k] && !dataHas[needs[k]];
+    return `<tr><td>${esc(k)}</td><td>${cfg(k)}${k in state.cfg ? ` <span style="color:var(--faint)">(Std. ${v})</span>` : ''}</td>`
+      + `<td>${esc(d)}${miss ? ' <span class="missing">· Daten fehlen, Regel inaktiv</span>' : ''}</td></tr>`;
+  }).join('');
+  showOverlay(`<h2>SCHWELLEN</h2><table>${rows}</table><h3>ändern</h3><div style="color:var(--dim)">:set mr.ageWarn 3 · :set mr.ageWarn (Standard)</div>`);
+}
+
+function showNotes() {
+  const rows = state.notes.slice().reverse().map(n => `<tr><td>${esc(fmtTime(n.at))}</td><td>${n.to ? `→ ${esc(n.to)}` : '✎'}</td><td>${esc(n.title)}<br><span style="color:var(--text)">${esc(n.text)}</span></td></tr>`).join('');
+  showOverlay(`<h2>NOTIZEN & WEITERGABEN</h2>${rows ? `<table>${rows}</table>` : '<div style="color:var(--faint)">Noch nichts notiert.</div>'}`
+    + `<h3>später</h3><div style="color:var(--dim)">Im echten Tool würde daraus ein Todo bzw. ein 1:1-Punkt bei der Person.</div>`);
+}
+
+// ============================================================
+// TASTATUR UND BEFEHLSZEILE
+// ============================================================
+function openInput(mode, prefix, value = '') {
+  view.mode = mode;
+  $('prompt').textContent = prefix;
+  $('cmd').value = value;
+  renderFooter();
+  $('cmd').focus();
+}
+function closeInput() { view.mode = null; $('cmd').value = ''; $('cmd').blur(); renderFooter(); }
+
+function runCommand(line) {
+  const [cmd, ...args] = line.trim().split(/\s+/);
+  switch ((cmd || '').toLowerCase()) {
+    case '': return;
+    case 'open': case 'o': return openFolder();
+    case 'mock': source = { kind: 'mock', ...buildMock() }; recompute(); return say('Mockdaten');
+    case 'r': case 'reload': return reload();
+    case 'set': {
+      if (!args.length) return showConfig();
+      const key = Object.keys(CONFIG_DEFAULTS).find(k => k.toLowerCase() === args[0].toLowerCase());
+      if (!key) return say(`Unbekannt: ${args[0]} – :set zeigt alle`, true);
+      if (args.length === 1) { delete state.cfg[key]; saveState(); recompute(); return say(`${key} = ${cfg(key)} (Standard)`); }
+      const n = Number(args[1].replace(',', '.'));
+      if (!Number.isFinite(n) || n < 0) return say('Zahl ≥ 0 erwartet', true);
+      state.cfg[key] = n; saveState(); recompute();
+      return say(`${key} = ${n}`);
+    }
+    case 'notes': case 'notizen': return showNotes();
+    case 'p': {
+      const q = (args.join(' ') || '').toLowerCase();
+      const p = persons().find(x => x.name.toLowerCase().startsWith(q) || x.name.toLowerCase().includes(q));
+      if (!p) return say(`Keine Person „${q}“`, true);
+      view.filter = p.id; view.sel = 0; return render();
+    }
+    case 'alle': case 'all': view.filter = null; view.sel = 0; return render();
+    case 'reset': remember('reset'); state = { ...state, done: {}, snoozed: {}, notes: [] }; saveState(); recompute(); return say('Triage zurückgesetzt · u holt es zurück');
+    case 'help': case 'h': return showHelp();
+    default: return say(`Unbekannter Befehl: ${cmd} – ? zeigt alle`, true);
+  }
+}
+
+$('cmd').addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { ev.preventDefault(); closeInput(); return; }
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault();
+  const value = $('cmd').value;
+  const mode = view.mode;
+  closeInput();
+  if (mode === 'cmd') runCommand(value);
+  if (mode === 'note' && value.trim() && current()) addNote(current(), value.trim());
+  // Weitergeben = Notiz mit Empfaenger; der Text ist optional.
+  if (mode === 'handoff' && current()) addNote(current(), value.trim() || '(ohne Text)', view.delegateTo);
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.target === $('cmd')) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = ev.key;
+  const e = current();
+  const vis = visibleEntries();
+
+  if (view.mode === 'overlay') {
+    if (k === 'Escape' || k === '?' || k === 'q') { ev.preventDefault(); closeOverlay(); }
+    if (k === 'j' || k === 'k') { ev.preventDefault(); $('panel').scrollBy(0, k === 'j' ? 60 : -60); }
+    return;
+  }
+  if (view.mode === 'snooze') {
+    ev.preventDefault();
+    const pick = { '1': 1, '2': 2, 'w': 'monday', 'm': 28, 'Enter': 1 }[k];
+    view.mode = null;
+    if (pick && e) snooze(e, pick); else renderFooter();
+    return;
+  }
+  if (view.mode === 'delegate') {
+    ev.preventDefault();
+    const who = persons().concat(contacts()).slice(0, 9)[Number(k) - 1];
+    view.mode = null;
+    if (who && e) { view.delegateTo = who.name; openInput('handoff', `→ ${firstName(who)}: `); return; }
+    renderFooter();
+    return;
+  }
+
+  const move = n => { view.sel = Math.max(0, Math.min(vis.length - 1, n)); render(); };
+  const handlers = {
+    j: () => move(view.sel + 1), ArrowDown: () => move(view.sel + 1),
+    k: () => move(view.sel - 1), ArrowUp: () => move(view.sel - 1),
+    g: () => move(0), G: () => move(vis.length - 1),
+    Enter: () => e && openLink(e), o: () => e && openLink(e),
+    e: () => e && markDone(e),
+    s: () => { if (e) { view.mode = 'snooze'; renderFooter(); } },
+    n: () => e && openInput('note', 'notiz> '),
+    d: () => { if (e) { view.mode = 'delegate'; renderFooter(); } },
+    u: () => undo(),
+    z: () => { view.showHandled = !view.showHandled; say(view.showHandled ? 'Erledigte sichtbar' : 'Erledigte ausgeblendet'); render(); },
+    r: () => reload(),
+    ':': () => openInput('cmd', ':'),
+    '?': () => showHelp(),
+    '0': () => { view.filter = null; view.sel = 0; render(); },
+    Escape: () => { if (view.filter) { view.filter = null; render(); } },
+  };
+  if (/^[1-9]$/.test(k)) {
+    const p = persons()[Number(k) - 1];
+    if (p) { view.filter = view.filter === p.id ? null : p.id; view.sel = 0; render(); }
+    ev.preventDefault();
+    return;
+  }
+  if (handlers[k]) { ev.preventDefault(); handlers[k](); }
+});
+
+// Maus bleibt optional: Klick waehlt, Doppelklick oeffnet.
+$('list').addEventListener('click', ev => { const r = ev.target.closest('.row[data-i]'); if (r) { view.sel = Number(r.dataset.i); render(); } });
+$('list').addEventListener('dblclick', ev => { const r = ev.target.closest('.row[data-i]'); if (r && current()) openLink(current()); });
+$('overlay').addEventListener('click', ev => { if (ev.target === $('overlay')) closeOverlay(); });
+$('filepick').addEventListener('change', ev => { const files = [...ev.target.files]; ev.target.value = ''; if (files.length) readFiles(files); });
+document.addEventListener('dragover', ev => ev.preventDefault());
+document.addEventListener('drop', ev => { ev.preventDefault(); if (ev.dataTransfer.files.length) readFiles([...ev.dataTransfer.files]); });
+
+// Start: Mockdaten. Signale entstehen nur hier und beim Neuladen.
+source = { kind: 'mock', ...buildMock() };
+recompute();
+</script>
+</body>
+</html>
