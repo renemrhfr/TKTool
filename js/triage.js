@@ -511,7 +511,7 @@ function openTriageHelp() {
   ];
   const add = [
     ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
-    ['@lena', 'Person'], ['!fr  !12.12.  !+3', 'harte Frist'], ['>mo', 'Datum ohne Frist'],
+    ['@lena', 'Person'], ['!fr  !12.12.  !+3', 'Datum'], ['!!fr', 'harte Frist'], ['w … !mi', 'Warte auf: Frist zum Nachhaken'],
     ['Tab', 'Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
   ];
   const tbl = rows => `<table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>`;

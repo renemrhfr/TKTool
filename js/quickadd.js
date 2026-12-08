@@ -4,14 +4,16 @@
 // Steht oben auf der Uebersicht. Eine Taste waehlt, was entsteht, der Rest
 // steht im Text:
 //
-//   n  Todo        "Kapazitätsplanung schicken !fr"         (!  = harte Frist)
+//   n  Todo        "Kapazitätsplanung schicken !!fr"        (!! = harte Frist)
 //   w  Warte auf   "Review für Thomas @philipp !mi"         (Frist sonst +2 Werktage)
 //   h  Highlight   "@lena Architektur-Review souverän moderiert"
 //   c  Concern     "@david Blocker erst im Standup erwähnt"
 //   p  1:1-Punkt   "@jonas PR-Größe ansprechen"
 //
 //   @name   Person (Vorname reicht, Anfang genuegt)
-//   !datum  harte Frist     >datum  Datum ohne Frist ("anschauen am")
+//   !datum  nur Datum ("anschauen am")    !!datum  harte Frist
+//   (>datum geht weiter wie !datum. Bei "Warte auf" ist das Datum immer
+//   die Frist zum Nachhaken, ein oder zwei ! sind dort gleich.)
 //   datum:  heute, morgen, übermorgen, mo … so, 12.12., 12.12.2027, +3 (Tage), +2w (Wochen)
 //
 // Enter speichert und bleibt in der Zeile (fuer den naechsten Eintrag),
@@ -20,7 +22,7 @@
 
 const QA_MODES = [
   { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Erfassen: n Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
-  { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist' },
+  { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: '@Person Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: '@Person Was ist dir aufgefallen?' },
   { id: 'point', key: 'p', label: '1:1-Punkt', placeholder: '@Person Was willst du im 1:1 ansprechen?' },
@@ -91,10 +93,11 @@ function parseQuickAdd(raw, mode = qaState.mode) {
       out.personMatches = found.matches;
       continue;
     }
-    if (word.length > 1 && (word[0] === '!' || word[0] === '>')) {
-      const iso = qaParseDate(word.slice(1));
+    const marker = word.match(/^(!!|!|>)(.+)$/);
+    if (marker) {
+      const iso = qaParseDate(marker[2]);
       if (iso) {
-        if (word[0] === '!') out.deadline = iso; else out.date = iso;
+        if (marker[1] === '!!' || mode === 'waiting') out.deadline = iso; else out.date = iso;
         continue;
       }
     }
@@ -123,12 +126,13 @@ function qaPreviewHtml() {
   const mode = qaMode();
   if (!qaState.draft.trim()) {
     return qaState.editId ? 'Bestehendes Todo wird weitergegeben — @Person und !Frist ergänzen'
-      : `<span>${esc(mode.label)}:</span> @Person · !Frist · &gt;Datum · Tab wechselt · Esc schließt`;
+      : mode.id === 'waiting' ? `<span>${esc(mode.label)}:</span> @Person · !Frist (sonst +2 Werktage) · Tab wechselt · Esc schließt`
+      : `<span>${esc(mode.label)}:</span> @Person · !Datum · !!harte Frist · Tab wechselt · Esc schließt`;
   }
   const p = parseQuickAdd(qaState.draft);
   const chips = [`<span class="qa-chip">${esc(mode.label)}</span>`];
   if (p.person) chips.push(`<span class="qa-chip">@${esc(p.person.name)}</span>`);
-  if (p.deadline) chips.push(`<span class="qa-chip is-danger">Frist ${esc(qaDateLabel(p.deadline))}</span>`);
+  if (p.deadline) chips.push(`<span class="qa-chip is-danger">${qaMode().id === 'waiting' ? 'Frist' : 'harte Frist'} ${esc(qaDateLabel(p.deadline))}</span>`);
   if (p.date) chips.push(`<span class="qa-chip">am ${esc(qaDateLabel(p.date))}</span>`);
   if (qaState.editId) chips.push('<span class="qa-chip">bestehendes Todo</span>');
   if (qaState.link) chips.push('<span class="qa-chip">mit Link</span>');
