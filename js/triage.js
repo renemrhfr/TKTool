@@ -355,7 +355,12 @@ function triageAction(action) {
   switch (action) {
     case 'open':
       if (entry.todoItem) return openEditItem(entry.todoItem.id);
-      if (entry.href) return window.open(entry.href, '_blank', 'noopener');
+      if (entry.href) {
+        // Echter Link statt window.open: geht auch in eingebetteten Ansichten.
+        const link = Object.assign(document.createElement('a'), { href: entry.href, target: '_blank', rel: 'noopener' });
+        document.body.appendChild(link); link.click(); link.remove();
+        return;
+      }
       return toast('Kein Link für diesen Eintrag');
 
     case 'done': {

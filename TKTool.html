@@ -7938,7 +7938,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.109';
+const APP_VERSION = '1.0.110';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14624,7 +14624,12 @@ function triageAction(action) {
   switch (action) {
     case 'open':
       if (entry.todoItem) return openEditItem(entry.todoItem.id);
-      if (entry.href) return window.open(entry.href, '_blank', 'noopener');
+      if (entry.href) {
+        // Echter Link statt window.open: geht auch in eingebetteten Ansichten.
+        const link = Object.assign(document.createElement('a'), { href: entry.href, target: '_blank', rel: 'noopener' });
+        document.body.appendChild(link); link.click(); link.remove();
+        return;
+      }
       return toast('Kein Link für diesen Eintrag');
 
     case 'done': {
