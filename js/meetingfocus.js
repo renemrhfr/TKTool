@@ -13,7 +13,6 @@
 //   n  Mitschrift
 //   a  Woran die Person arbeitet (1:1, auf/zu)
 //   s  Runde starten  (Standup: erstes Feld)
-//   t  Teilnehmer     (Team-Meetings: auf/zu)
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
@@ -22,7 +21,7 @@ const MF_MODES = [
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
 ];
-const mfState = { mode: 'followup', draft: '', focus: false, participantsOpen: false };
+const mfState = { mode: 'followup', draft: '', focus: false };
 
 function mfMeeting() {
   return currentView === 'meetings:detail' ? data.meetings.find(m => m.id === viewState.meetingId) || null : null;
@@ -40,19 +39,6 @@ function mfMode(m) {
 // --- Kopf -----------------------------------------------------------------
 function renderMeetingFocusHead(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
-  const standup = isStandupMeeting(m);
-  const keys = [
-    standup ? ['s', 'Runde', `mfStartRound()`] : null,
-    ['f', 'Follow-up', `mfOpenQuick('followup')`],
-    ['w', 'Warte auf', `mfOpenQuick('waiting')`],
-    m.type === 'oneOnOne' ? ['h', 'Highlight', `mfOpenQuick('highlight')`] : null,
-    m.type === 'oneOnOne' ? ['c', 'Concern', `mfOpenQuick('concern')`] : null,
-    ['p', 'Punkt', `addPrepBullet('${m.id}')`],
-    ['n', 'Mitschrift', `mfFocusNotes()`],
-    m.type === 'oneOnOne' && person ? ['a', `Woran ${person.name.split(' ')[0]} arbeitet`, 'toggleMeetingStatusSection()'] : null,
-    isTeamMeeting(m) ? ['t', 'Teilnehmer', 'mfToggleParticipants()'] : null,
-    ['?', 'Tastatur', 'openMeetingFocusHelp()'],
-  ].filter(Boolean);
   return `
     <div class="mf-head">
       <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
@@ -304,11 +290,6 @@ document.addEventListener('focusin', e => {
   if (idx >= 0 && (idx !== mfPersonIdx || !person.classList.contains("is-current"))) { mfPersonIdx = idx; mfMarkPerson(); }
 });
 
-function mfToggleParticipants() {
-  mfState.participantsOpen = !mfState.participantsOpen;
-  render();
-}
-
 function mfAutoGrow(el) {
   el.style.height = 'auto';
   el.style.height = Math.max(140, el.scrollHeight + 2) + 'px';
@@ -328,7 +309,6 @@ function openMeetingFocusHelp() {
     ['p', 'neuer Vorbereitungspunkt'],
     ['n', 'Mitschrift'],
     ['a', '1:1: Woran die Person arbeitet'],
-    ['t', 'Teilnehmer ändern'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
     ['z', 'letzte Erfassung rückgängig'],
   ];
@@ -354,7 +334,6 @@ document.addEventListener('keydown', e => {
     p: () => addPrepBullet(m.id),
     n: () => mfFocusNotes(),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
-    t: () => isTeamMeeting(m) && mfToggleParticipants(),
     z: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),
   };

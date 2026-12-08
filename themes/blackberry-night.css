@@ -97,13 +97,13 @@ body[data-theme="blackberry-night"] {
 
 body[data-theme="blackberry-night"] ::selection { color: #fff; background: #1f74c9; }
 
-/* Zahlen in Monospace, wie auf dem Display */
-body[data-theme="blackberry-night"] :is(.ov-right, .ov-led, .ov-sig, .ov-group-count, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
+body[data-theme="blackberry-night"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
 
+/* Zahlen in Monospace, wie auf dem Display */
 /* Gehaeuse: Sidebar mit Chrom-Kante */
 body[data-theme="blackberry-night"] .header.sidebar {
   background: linear-gradient(180deg, #14171b 0%, #0c0d10 100%);

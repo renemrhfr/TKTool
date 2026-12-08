@@ -156,29 +156,6 @@ function workingPlanBlocks() {
   return (data.blocks || []).map(blockView).filter(v => blockStateBinds(v.state));
 }
 
-// Woran sitzt jemand heute? Abwesenheiten bleiben aussen vor, die sind ein
-// eigener Zustand. Sortiert nach Ende: was zuerst faellig wird, steht vorne.
-function personActiveBlocks(personId, date = todayStr()) {
-  return workingPlanBlocks()
-    .filter(b => b.personId === personId
-      && !isAbsenceBlock(b)
-      && !isBlockParked(b)
-      && b.start <= date
-      && b.end >= date)
-    .sort((a, b) => a.end.localeCompare(b.end));
-}
-
-// Was danach ansteht, bis zum Ende des gewaehlten Fensters.
-function personUpcomingBlocks(personId, date = todayStr(), until = null) {
-  return workingPlanBlocks()
-    .filter(b => b.personId === personId
-      && !isAbsenceBlock(b)
-      && !isBlockParked(b)
-      && b.start > date
-      && (!until || b.start <= until))
-    .sort((a, b) => a.start.localeCompare(b.start));
-}
-
 // Ab wann kann die Person etwas Neues anfangen? Nach dem Ende der letzten
 // Arbeit, die sie bindet. Luecken dazwischen zaehlen bewusst nicht: das
 // naechste Thema wird hinten angestellt, nicht in eine Woche gequetscht.

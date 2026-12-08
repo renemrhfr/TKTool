@@ -683,56 +683,6 @@ function standupFollowUp(meetingId, personId, key, updateId, blockId) {
   });
 }
 
-function renderCarryoverSignal(item) {
-  const tone = item.type === 'concern' ? 'concern' : 'highlight';
-  const label = item.type === 'concern' ? 'concern' : 'win';
-  return `
-    <button class="oneonone-carryover-signal oneonone-carryover-signal-${tone}" onclick="openEditItem('${item.id}')">
-      <span class="oneonone-carryover-date">${formatDateShort(item.date) || '&ndash;'}</span>
-      <span class="badge badge-${item.type}">${label}</span>
-      <span class="oneonone-carryover-text">${esc(item.text)}</span>
-    </button>
-  `;
-}
-
-function renderOneOnOneCarryover(m) {
-  const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
-  if (m.type !== 'oneOnOne' || !person) return '';
-  const carryover = oneOnOneCarryover(m);
-  const total = carryoverCount(carryover);
-  const empty = '<div class="oneonone-carryover-empty">Nichts offen</div>';
-  return `
-    <details class="meeting-detail-section meeting-detail-section-emphasis oneonone-carryover" open>
-      <summary class="oneonone-carryover-head">
-        <h3>Übernahme</h3>
-        <span class="oneonone-carryover-count">${total} Signale</span>
-      </summary>
-      <div class="oneonone-carryover-grid">
-        <div class="oneonone-carryover-column oneonone-carryover-column-followups">
-          <div class="oneonone-carryover-title">Offene Follow-ups</div>
-          ${carryover.openFollowUps.length
-            ? `<ul class="item-list oneonone-carryover-list">${carryover.openFollowUps.map(item => renderItem(item, false, { compact: true })).join('')}</ul>`
-            : empty}
-        </div>
-        <div class="oneonone-carryover-column oneonone-carryover-column-todos">
-          <div class="oneonone-carryover-title">Todos</div>
-          ${carryover.openTodos.length
-            ? `<ul class="item-list oneonone-carryover-list">${carryover.openTodos.map(item => renderItem(item, false, { compact: true })).join('')}</ul>`
-            : empty}
-        </div>
-        <div class="oneonone-carryover-column oneonone-carryover-column-signals">
-          <div class="oneonone-carryover-title">Concerns / Wins seit letztem 1:1</div>
-          ${!isSudoMode()
-            ? sudoLockedPlaceholder('Concerns / Wins')
-            : carryover.recentSignals.length
-              ? `<div class="oneonone-carryover-signals">${carryover.recentSignals.map(renderCarryoverSignal).join('')}</div>`
-              : '<div class="oneonone-carryover-empty">Noch keine Signale</div>'}
-        </div>
-      </div>
-    </details>
-  `;
-}
-
 function renderSeriesCarryover(m) {
   if (!m || m.type === 'oneOnOne') return '';
   const carryover = seriesCarryover(m);
@@ -767,15 +717,9 @@ function renderMeetingDetailBody(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
   const participants = meetingParticipants(m);
   const teamMeeting = isTeamMeeting(m);
-  const participantNames = participants.map(p => p.name.split(' ')[0]).join(', ');
-  const participantCard = !teamMeeting ? '' : (!mfState.participantsOpen && participants.length) ? `
-    <button type="button" class="mf-participants" onclick="mfToggleParticipants()" title="Teilnehmer ändern (t)">
-      <kbd>t</kbd> Teilnehmer (${participants.length}): ${esc(participantNames)}
-    </button>` : `
-    <div class="card">
-      <div class="card-header">
-        <span class="card-title">Teilnehmer (${participants.length})</span>
-      </div>
+  const participantCard = !teamMeeting ? '' : `
+    <section class="mf-box mf-participants-box">
+      <div class="mf-section-head"><span class="mf-section-title">Teilnehmer (${participants.length})</span></div>
       <div class="participant-list">
         ${data.persons
           .filter(person => person.type !== 'kontakt')
@@ -792,7 +736,7 @@ function renderMeetingDetailBody(m) {
           `;
         }).join('')}
       </div>
-    </div>
+    </section>
   `;
   const prep = `
     <section class="mf-section mf-box">
@@ -1227,56 +1171,6 @@ function initPrepBulletsAutoResize() {
   const section = document.getElementById('prepBullets');
   if (!section) return;
   section.querySelectorAll('.prep-bullet-input').forEach(autoResizePrepBullet);
-}
-
-// ---- Insights ----
-function renderMeetingInsights(m) {
-  const today = todayStr();
-  const referenceDate = m.date || today;
-  const parts = [];
-
-  const items = meetingItems(m.id);
-  if (items.length) {
-    const done = items.filter(i => i.status === 'done').length;
-    const open = items.length - done;
-    const pct = Math.round((done / items.length) * 100);
-    parts.push(`<div class="insight-row"><span class="insight-label">Follow-ups</span><span class="insight-value">${done}/${items.length} erledigt (${pct}%)${open ? ` · ${open} offen` : ''}</span></div>`);
-  }
-
-  if (m.type !== 'oneOnOne' && m.title) {
-    const sameTitle = data.meetings
-      .filter(x => x.title === m.title && x.id !== m.id);
-    if (sameTitle.length) {
-      const prior = sameTitle
-        .filter(x => x.date && m.date && x.date < m.date)
-        .sort((a, b) => b.date.localeCompare(a.date))[0];
-      const total = sameTitle.length + 1;
-      parts.push(`<div class="insight-row"><span class="insight-label">serie</span><span class="insight-value">${total}× insgesamt${prior ? ` · <a href="#" onclick="event.preventDefault();navigate('meetings:detail', {meetingId:'${prior.id}'})">vorheriges am ${formatDate(prior.date)}</a>` : ''}</span></div>`);
-    }
-  }
-
-  if (m.type === 'oneOnOne' && m.personId) {
-    const person = data.persons.find(p => p.id === m.personId);
-    if (person?.pushDirection) {
-      parts.push(`<div class="insight-row insight-row-push"><span class="insight-label">Push</span><span class="insight-value">${esc(person.pushDirection)}</span></div>`);
-    }
-
-    const prior = data.meetings
-      .filter(x => x.type === 'oneOnOne' && x.personId === m.personId && x.id !== m.id && x.date && x.date < referenceDate)
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
-    if (prior) {
-      const gap = Math.round((parseISO(referenceDate) - parseISO(prior.date)) / 86400000);
-      parts.push(`<div class="insight-row"><span class="insight-label">seit letztem 1:1</span><span class="insight-value">${gap} Tage · <a href="#" onclick="event.preventDefault();navigate('meetings:detail', {meetingId:'${prior.id}'})">${formatDate(prior.date)}</a></span></div>`);
-    }
-  }
-
-  if (!parts.length) return '';
-  return `
-    <div class="meeting-detail-section">
-      <h3>Insights</h3>
-      <div class="insights-list">${parts.join('')}</div>
-    </div>
-  `;
 }
 
 const personFieldSaveTimers = {};

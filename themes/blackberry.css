@@ -96,7 +96,7 @@ body[data-theme="blackberry"] {
 
 body[data-theme="blackberry"] ::selection { color: #fff; background: #1f74c9; }
 
-body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .ov-group-count, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
+body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;

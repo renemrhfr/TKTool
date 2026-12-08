@@ -1287,29 +1287,6 @@ textarea {
 }
 .prep-carryover-source:hover { color: var(--accent); text-decoration: underline; }
 
-.insights-list { display: grid; gap: 3px; }
-.insight-row {
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: 10px;
-  align-items: center;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-left: 2px solid transparent;
-  background: var(--surface);
-  font-size: 13px;
-}
-.insight-row:hover { border-left-color: var(--accent); background: var(--interactive-hover-bg); }
-.insight-label {
-  color: var(--text-muted);
-  font-size: 11px;
-  text-transform: lowercase;
-  letter-spacing: 0.02em;
-}
-.insight-value { color: var(--text-primary); min-width: 0; }
-.insight-value a { color: var(--accent); text-decoration: none; }
-.insight-value a:hover { text-decoration: underline; }
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1872,16 +1849,6 @@ textarea {
   text-transform: lowercase;
 }
 
-.review-grid {
-  display: grid;
-  align-items: start;
-}
-
-.review-team-focus-list {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
 .dashboard-links {
   display: flex;
   align-items: center;
@@ -2073,104 +2040,8 @@ textarea {
 
 /* Alle Teammitglieder bleiben als kompakte Zeilen sichtbar. Nur die aktuell
    gewaehlte Person klappt ihre Blockliste auf. */
-.tf-card {
-  min-width: 0;
-  transition: border-color 140ms ease;
-}
-
-.tf-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
-}
-
-.tf-card-summary {
-  display: grid;
-  align-items: center;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.tf-card-summary:hover .tf-card-toggle {
-  color: var(--accent);
-}
-
-.tf-card-detail {
-  min-width: 0;
-}
-
-.tf-card-detail[hidden] {
-  display: none;
-}
-
-.tf-card-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.tf-card-toggle:hover,
-.tf-card-toggle:focus-visible {
-  border-color: var(--border);
-  background: var(--bg-elev);
-  color: var(--accent);
-}
-
-.tf-card-toggle span {
-  display: inline-block;
-  transition: transform 140ms ease;
-}
-
-.tf-card-toggle[aria-expanded="true"] span {
-  transform: rotate(180deg);
-}
-
-.tf-card-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-}
-
-.tf-card-high { border-left-color: var(--danger); }
-.tf-card-medium { border-left-color: var(--warning); }
-.tf-card-low { border-left-color: var(--success); }
-
-.tf-card-absent {
-  color: var(--text-muted);
-}
-
-.tf-card-absent .tf-name-link,
-.tf-card-absent .tf-blocks,
-.tf-card-absent .tf-metric-row,
-.tf-card-absent .tf-work-metric {
-  filter: grayscale(1);
-  opacity: 0.62;
-}
-
 .review-row-title {
   text-transform: none;
-}
-
-.tf-person-link,
-.tf-name-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tf-person-link {
-  display: inline-flex;
-}
-
-.tf-name-link:hover {
-  color: var(--accent);
 }
 
 .review-row-meta {
@@ -2187,14 +2058,6 @@ textarea {
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
-}
-
-.review-due-card {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 0;
 }
 
 .review-due-panel {
@@ -2340,35 +2203,9 @@ textarea {
   min-width: 0;
 }
 
-.tf-name-line {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .tf-absent-mark {
   flex-shrink: 0;
   white-space: nowrap;
-}
-
-.tf-metric-row {
-  display: grid;
-  gap: 0;
-}
-
-.tf-metric-row > .tf-metric:only-child {
-  grid-column: 1 / -1;
-}
-
-.tf-work-metric {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.tf-work-metric .tf-metric-value {
-  text-align: right;
 }
 
 .tf-blocks {
@@ -2379,15 +2216,6 @@ textarea {
   min-height: 0;
 }
 
-@supports (animation-timeline: scroll()) {
-  .tf-blocks-more { timeline-scope: --tf-blocks-scroll; }
-  .tf-blocks-more .tf-blocks-list { scroll-timeline: --tf-blocks-scroll block; }
-  .tf-blocks-more .tf-blocks-scroll::after,
-  .tf-blocks-more .tf-blocks-hint {
-    animation: tf-blocks-fade linear both;
-    animation-timeline: --tf-blocks-scroll;
-  }
-}
 
 @keyframes tf-blocks-fade {
   0%, 70% { opacity: 1; }
@@ -2420,61 +2248,6 @@ textarea {
 
 /* Jira und 1:1 lesen sich wie ruhige Statuszeilen. Farbe und Text tragen den
    Zustand; zusaetzliche Kaesten oder Statussymbole waeren nur Rauschen. */
-.tf-metric {
-  align-content: start;
-  min-width: 0;
-  background: transparent;
-}
-
-.tf-metric-note { grid-column: 1 / -1; }
-
-button.tf-metric {
-  width: 100%;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tf-metric-action:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.tf-metric-label {
-  flex-shrink: 0;
-}
-
-.tf-metric-value {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text);
-  line-height: 1.25;
-}
-
-.tf-metric-note {
-  min-width: 0;
-  line-height: 1.2;
-}
-
-.tf-sig-ok {
-  color: var(--success);
-}
-
-.tf-sig-warn {
-  color: var(--warning);
-}
-
-.focus-card {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--accent);
-  padding: 8px;
-  margin-bottom: 6px;
-}
-
 .focus-title { font-weight: 600; font-size: 12px; color: var(--accent); }
 .focus-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
@@ -2595,51 +2368,12 @@ button.tf-metric {
   font-size: 12px;
 }
 
-.oneonone-carryover-signals {
-  display: grid;
-  gap: 4px;
-}
-
-.oneonone-carryover-signal {
-  display: grid;
-  grid-template-columns: 42px auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 5px 6px;
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--accent);
-  background: var(--bg-elev);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.oneonone-carryover-signal:hover {
-  background: var(--interactive-hover-bg);
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
-}
-
 .oneonone-carryover-signal-highlight {
   border-left-color: var(--success);
 }
 
 .oneonone-carryover-signal-concern {
   border-left-color: var(--warning);
-}
-
-.oneonone-carryover-date {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.oneonone-carryover-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .meeting-carryover-preview {
@@ -2682,12 +2416,6 @@ button.tf-metric {
 }
 
 .meeting-section-toggle:hover { color: var(--accent); background: var(--interactive-hover-bg); }
-
-.meeting-section-toggle-icon {
-  font-size: 16px;
-  line-height: 1;
-  color: var(--text-secondary);
-}
 
 .meeting-section-content {
   padding: 0 12px 12px;
@@ -3732,7 +3460,7 @@ a.jira-ticket-key:hover { text-decoration: underline; }
 
 @media (max-width: 980px) {
   .overview-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .review-due-card { grid-column: auto; }
+    
   .review-due-sections { grid-template-columns: 1fr; }
 
   .header-inner { height: auto; padding: 8px 0; flex-wrap: wrap; }
@@ -3765,12 +3493,12 @@ a.jira-ticket-key:hover { text-decoration: underline; }
     .view-search { min-width: 100%; }
   .overview-search-toggle { justify-self: stretch; }
 
-  .oneonone-carryover-signal { grid-template-columns: 42px minmax(0, 1fr); }
-  .oneonone-carryover-signal .badge { justify-self: start; }
-  .oneonone-carryover-text { grid-column: 1 / -1; }
+  
+  
+  
   .notes-page-head .overview-toolbar { grid-template-columns: 1fr; }
-    .tf-card-summary .tf-metric-row { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tf-card-summary .tf-work-metric { grid-column: 1 / -1; grid-row: 3; }
+    
+  
 
   .review-row-side { align-items: flex-start; }
 
@@ -4003,10 +3731,6 @@ body[data-theme] :is(.nav button, .theme-trigger, .btn, .filter-btn, .view-toggl
 }
 
 /* Zahlen/Daten: gleiche Breite, damit Spalten ruhig stehen */
-body[data-theme] :is(time, .review-meeting-badge-day, .review-due-item-day, .tf-metric-value, .badge, .search-summary) {
-  font-variant-numeric: tabular-nums;
-}
-
 /* ============================================================
    APP-SHELL: Sidebar links, Inhalt rechts
    ============================================================ */
@@ -4668,61 +4392,13 @@ body[data-theme] .dashboard-review-count {
 }
 
 /* Raster: Faellig oben ueber die volle Breite, darunter Team | Termine */
-body[data-theme] .review-grid {
-  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
-  gap: 16px;
-}
-
-body[data-theme] .review-grid > .card,
-body[data-theme] .review-side-column > .card { margin-bottom: 0; }
-
-.review-side-column {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0;
-}
-
-body[data-theme] .review-team-focus-card { grid-column: auto; }
-body[data-theme] .review-team-focus-list { gap: 0; }
-
 /* Teamfokus: Zeilen einer Liste, nicht einzelne Kaesten */
-body[data-theme] .tf-card {
-  border: 0;
-  border-top: 1px solid var(--line-soft);
-  border-radius: 0;
-  background: transparent;
-}
-
-body[data-theme] .tf-card:first-child { border-top: 0; }
-body[data-theme] .tf-card:hover { background: transparent; }
-
-body[data-theme] .tf-card-summary {
-  grid-template-columns: minmax(150px, 1fr) minmax(240px, 1.4fr) minmax(160px, 1.2fr) auto;
-  gap: 14px;
-  padding: 10px 8px;
-  margin: 0 -8px;
-  border-radius: var(--radius);
-}
-
-body[data-theme] .tf-card-summary:hover { background: var(--fill-subtle); }
-body[data-theme] .tf-card-open .tf-card-summary { border-bottom: 0; background: var(--fill-subtle); }
-
-body[data-theme] .tf-card-absent {
-  background: transparent;
-  border-color: var(--line-soft);
-}
-
-body[data-theme] .tf-card-head { gap: 12px; }
-
 body[data-theme] .review-row-title {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0;
   color: var(--text);
 }
-
-body[data-theme] .tf-name-link { font-weight: 500; }
 
 body[data-theme] :is(.tl-sup-badge, .tf-absent-mark) {
   padding: 1px 7px;
@@ -4738,90 +4414,6 @@ body[data-theme] .tf-absent-mark {
   background: var(--fill-hover);
   color: var(--text-secondary);
 }
-
-body[data-theme] .tf-metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-
-body[data-theme] .tf-metric,
-body[data-theme] .tf-metric-row > .tf-metric:first-child,
-body[data-theme] .tf-metric + .tf-metric {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 1px 6px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
-body[data-theme] .tf-metric-action:hover { background: var(--fill-hover); }
-
-body[data-theme] .tf-metric-label {
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-muted);
-}
-
-body[data-theme] .tf-metric-value {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-body[data-theme] .tf-metric-value::first-letter { text-transform: uppercase; }
-
-body[data-theme] .tf-metric-note {
-  font-size: 12px;
-  color: var(--text-muted);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-body[data-theme] .tf-sig-ok .tf-metric-value { color: var(--text); }
-body[data-theme] .tf-sig-warn .tf-metric-value { color: var(--warning); }
-
-body[data-theme] .tf-work-metric {
-  padding: 0;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-.tf-now {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 1px;
-}
-
-.tf-now-label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.tf-now-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tf-now { position: relative; }
-
-.tf-now-empty .tf-now-label { font-size: 13px; }
-
-body[data-theme] .tf-card-toggle {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  font-size: 16px;
-}
-
-body[data-theme] .tf-card-toggle:hover { background: var(--fill-hover); border: 0; }
-body[data-theme] .tf-card-detail { padding: 6px 8px 14px 56px; }
 
 /* Termin-Listen */
 body[data-theme] .review-schedule-list {
@@ -4875,8 +4467,6 @@ body[data-theme] .review-row-side {
 body[data-theme] .review-marker-side { color: var(--text-secondary); font-weight: 500; }
 
 /* Faellig: zwei ruhige Spalten, Farbe nur am Titel und am Datum */
-body[data-theme] .review-due-card { max-height: none; }
-body[data-theme] .review-due-card .card-header { margin-bottom: 8px; }
 body[data-theme] .review-due-sections { gap: 16px; }
 
 body[data-theme] .review-due-section,
@@ -4950,12 +4540,6 @@ body[data-theme] .review-due-item-day { font-size: 13px; font-weight: 650; }
 body[data-theme] .review-due-item-age { font-size: 11.5px; }
 body[data-theme] .review-due-empty { padding: 8px 0; font-size: 13px; }
 
-@media (max-width: 1180px) {
-  body[data-theme] .review-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-body[data-theme] .tf-name-line { flex-wrap: wrap; row-gap: 2px; }
-body[data-theme] .tf-name-link { white-space: nowrap; }
 
 /* ============================================================
    GLOBAL: Terminal-Reste neutralisieren
@@ -5599,49 +5183,8 @@ body[data-theme] .note-title { font-size: 18px; font-weight: 650; border: 0; bac
 body[data-theme] .note-card textarea { border: 0; background: transparent; padding: 8px 0; font-size: 14px; line-height: 1.6; }
 body[data-theme] .note-card textarea:focus { box-shadow: none; }
 
-body[data-theme] .review-grid + .card { margin-top: 16px; }
-
 /* Teamfokus: Anzahl paralleler Tickets in der Label-Zeile */
-.tf-now-count {
-  margin-left: 4px;
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
-  background: var(--fill-hover);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.tf-now-count.is-high { background: var(--warning-light); color: var(--warning); }
-
 /* Punkt fuers 1:1: sitzt neben dem Aufklapp-Pfeil jeder Teamfokus-Zeile */
-.tf-card-actions { display: inline-flex; align-items: center; gap: 2px; }
-
-.tf-point-add {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.tf-point-add svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tf-point-add:hover { background: var(--accent-soft); color: var(--accent); }
-
 .one-on-one-point-hint {
   margin: -4px 0 14px;
   font-size: 12.5px;
@@ -5804,8 +5347,6 @@ body[data-theme] .week-card .card-header { margin-bottom: 6px; }
 
 /* Teamfokus: mit Jira stehen 1:1 und Jira nebeneinander — lieber umbrechen
    als "Keines gep…" abschneiden */
-body[data-theme] .tf-metric-value { white-space: normal; overflow: visible; }
-
 body[data-theme] .review-due-item-age { white-space: nowrap; overflow-wrap: normal; }
 
 /* Team-Detail: Support-Rotation als Jahresleiste */
@@ -5854,80 +5395,6 @@ body[data-theme] .review-due-item-age { white-space: nowrap; overflow-wrap: norm
   opacity: 0.7;
 }
 
-/* Teamfokus: eine Raster-Logik fuer alle Spalten. Label oben, Wert, Notiz —
-   wie "Arbeitet an". Das Layout richtet sich nach der Breite der Karte
-   (Container Query), nicht des Fensters: die Karte steht je nach Breite
-   allein oder neben anderen Karten. */
-body[data-theme] .review-team-focus-list { container: tf-list / inline-size; }
-
-body[data-theme] .tf-card-summary {
-  grid-template-columns: minmax(150px, 0.9fr) minmax(260px, 1.5fr) minmax(0, 1.5fr) auto;
-  gap: 12px;
-  align-items: center;
-}
-
-body[data-theme] .tf-metric,
-body[data-theme] .tf-metric-row > .tf-metric:first-child,
-body[data-theme] .tf-metric + .tf-metric {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 1px;
-  min-width: 0;
-  text-align: left;
-}
-
-body[data-theme] .tf-metric-label { font-size: 12px; }
-body[data-theme] .tf-metric-value { overflow-wrap: anywhere; }
-
-/* "wartet" und "einplanen" stehen in der Label-Zeile rechts — wie
-   "2 parallel" — damit der Titel immer an derselben Stelle steht */
-body[data-theme] .tf-work-metric {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
-  align-items: start;
-  gap: 0 6px;
-  padding: 4px 0;
-}
-
-body[data-theme] .tf-work-metric > :not(.tf-now) { grid-row: 1; white-space: nowrap; }
-
-.tf-card-actions { justify-self: end; }
-
-/* Mittel: Name, 1:1 und Jira in einer Zeile, die Arbeit darunter unter 1:1 */
-@container tf-list (max-width: 820px) {
-  body[data-theme] .tf-card-summary {
-    grid-template-columns: minmax(130px, 0.8fr) minmax(0, 2fr) auto;
-    gap: 2px 12px;
-  }
-  body[data-theme] .tf-card-summary .tf-card-head { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 4px; }
-  body[data-theme] .tf-card-summary .tf-metric-row { grid-column: 2; grid-row: 1; }
-  body[data-theme] .tf-card-summary .tf-work-metric { grid-column: 2; grid-row: 2; padding-left: 8px; padding-right: 8px; }
-  body[data-theme] .tf-card-summary .tf-card-actions { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
-}
-
-/* Schmal: Name und Aktionen oben, darunter 1:1/Jira, dann die Arbeit */
-@container tf-list (max-width: 520px) {
-  body[data-theme] .tf-card-summary {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 12px;
-  }
-  body[data-theme] .tf-card-summary .tf-card-head { grid-column: 1; grid-row: 1; padding-top: 0; align-self: center; }
-  body[data-theme] .tf-card-summary .tf-card-actions { grid-column: 2; grid-row: 1; align-self: center; }
-  body[data-theme] .tf-card-summary .tf-metric-row { grid-column: 1 / -1; grid-row: 2; padding-left: 44px; }
-  body[data-theme] .tf-card-summary .tf-work-metric { grid-column: 1 / -1; grid-row: 3; padding-left: 52px; }
-  body[data-theme] .tf-card-detail { padding-left: 8px; }
-}
-
-/* Sehr schmal: kein Einzug, 1:1 und Jira untereinander */
-@container tf-list (max-width: 360px) {
-  body[data-theme] .tf-card-summary .tf-metric-row { padding-left: 0; grid-template-columns: minmax(0, 1fr); }
-  body[data-theme] .tf-card-summary .tf-work-metric { padding-left: 8px; grid-auto-flow: row; }
-  body[data-theme] .tf-work-metric > :not(.tf-now) { grid-row: auto; justify-self: start; }
-  body[data-theme] .tf-name-line { min-width: 0; }
-  body[data-theme] .tf-name-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-}
 
 /* --- GitLab Merge Requests (Snapshot gitlab-mrs.json) --- */
 .gitlab-card { margin-bottom: 16px; }
@@ -6047,7 +5514,6 @@ body[data-theme] .shutdown-side > .card { margin-bottom: 0; }
 }
 
 /* --- Jira-/GitLab-Stand oben rechts auf der Übersicht --- */
-.dashboard-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
 /* Markenfarben, damit man die beiden auf einen Blick auseinanderhaelt.
    color-mix statt fixer Hintergruende, damit es in jedem Theme traegt. */
 .dashboard-sync-jira { --sync-tone: #2684ff; }
@@ -6071,12 +5537,6 @@ body[data-theme] .dashboard-sync:hover {
 .dashboard-sync-stale .dashboard-sync-age::before { content: "● "; }
 
 /* Stoppzeichen wie in der Planung, auch auf der Uebersicht. */
-.blocked-mark {
-  flex: 0 0 auto;
-  margin-right: 4px;
-  font-size: 0.85em;
-}
-
 /* Stand-up: nicht mehr zugewiesen markieren, wartet woanders zuruecknehmen. */
 .standup-block.is-elsewhere { border-left-style: dashed; border-left-color: color-mix(in srgb, var(--danger) 70%, var(--border)); }
 .standup-block.is-elsewhere .standup-block-title { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent); }
@@ -6352,24 +5812,11 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 @media (max-width: 700px) { .ov-help-cols { grid-template-columns: 1fr; } }
 .ov-help-sigs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--text-secondary); }
 .ov-help-sigs b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); margin-right: 3px; }
-.ny-empty { color: var(--text-muted); font-size: 14px; }
 .ny-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text-muted); margin: 0 4px; }
 
-.mt-label { font-size: 11px; letter-spacing: .06em; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin: 14px 0 6px; }
-.mt-label:first-of-type { margin-top: 2px; }
-.mt-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; background: var(--surface); }
-.mt-row.is-deadline { border-left: 4px solid var(--danger); }
-.mt-check { width: 22px; height: 22px; flex-shrink: 0; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); color: transparent; cursor: pointer; font-size: 13px; padding: 0; }
-.mt-check:hover { border-color: var(--success); color: var(--success); }
-.mt-main { flex: 1; min-width: 0; border: none; background: none; padding: 0; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
-.mt-title { font-weight: 500; }
-.mt-meta { display: block; color: var(--text-secondary); font-size: 12.5px; margin-top: 1px; }
-.mt-age { color: var(--text-muted); font-size: 12.5px; white-space: nowrap; }
 .mt-chip { font-size: 11.5px; padding: 1px 8px; border-radius: 9px; background: var(--surface-hover); color: var(--text-secondary); margin-left: 6px; white-space: nowrap; }
 .mt-chip.is-danger { background: var(--danger-light); color: var(--danger); }
 .mt-chip.is-warn { background: var(--warning-light); color: var(--warning); }
-.mt-foot { color: var(--text-muted); font-size: 13px; margin-top: 10px; }
-.mt-foot button { border: none; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
 .form-check-inline { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
 .release-line { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--text-secondary); }
 .release-line-item { display: inline-flex; gap: 8px; align-items: center; }
@@ -6471,9 +5918,7 @@ body .card.ov-inbox { padding-top: 6px; }
 .mf-more-btn:hover { background: var(--surface-hover); color: var(--text); }
 .mf-more-btn.is-danger:hover { color: var(--danger); }
 .mf-more .meeting-format-picker { transform: scale(.9); }
-.ov-menu.mf-shortcuts { margin: 8px 0 4px -4px; }
 .mf-insights { font-size: 12.5px; color: var(--text-muted); margin: 0 0 10px; }
-.mf-push { color: var(--text-secondary); font-weight: 600; }
 .mf-quick { margin: 6px 0 12px; }
 .mf-quick .qa-line { gap: 6px; }
 .mf-quick .qa-mode, .mf-quick .qa-current { white-space: nowrap; flex-shrink: 0; }
@@ -6500,8 +5945,6 @@ button.mf-section-head { cursor: pointer; }
 .mf-right.is-danger { color: var(--danger); font-weight: 600; }
 .mf-locked { font-size: 12px; color: var(--text-muted); padding: 4px 8px; }
 .mf-notes { min-height: 140px; resize: vertical; }
-.mf-participants { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 0 10px; font: inherit; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
-.mf-participants:hover { color: var(--text); }
 .mf .standup-round { border: 0; padding: 0; background: none; box-shadow: none; border-top: 1px solid var(--border); padding-top: 10px; margin: 0; }
 .mf .standup-input-row .btn { padding: 2px 8px; font-size: 11.5px; background: none; box-shadow: none; }
 .mf .standup-input-row .btn:not(.btn-danger) { color: var(--text-muted); border-color: transparent; }
@@ -6519,7 +5962,7 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 @media (max-width: 1100px) { .mf-grid { grid-template-columns: minmax(0, 1fr); } .mf-col-side { order: -1; } }
 .mf-box, body[data-theme] .card.mf .mf-box { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 10px 14px 10px; margin: 0; }
-.mf > .mf-box, .mf > .mf-quick, .mf > .mf-participants { margin-bottom: 12px; }
+.mf > .mf-box, .mf > .mf-quick { margin-bottom: 12px; }
 .mf-quick { margin: 0; }
 .mf-section.mf-box { border-top: 1px solid var(--border); }
 .mf-section-head { padding-bottom: 8px; }
