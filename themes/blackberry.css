@@ -1,0 +1,189 @@
+body[data-theme="blackberry"] {
+  --bg: #0a0b0d;
+  --bg-elev: #111317;
+  --surface: #15181c;
+  --surface-hover: #1f242a;
+  --border: #2b3139;
+  --text: #e8ebef;
+  --text-secondary: #a9b1bb;
+  --text-muted: #77808b;
+  --accent: #2f8fe8;
+  --accent-hover: #4aa3f5;
+  --accent-light: #0f2840;
+  --today-bg: #0f2840;
+  --today-text: #6cb6ff;
+  --today-line: #2f8fe8;
+  --danger: #ff3b30;
+  --danger-light: #3a1312;
+  --success: #34c759;
+  --success-light: #10301a;
+  --warning: #ffb020;
+  --warning-light: #3a2a0c;
+  --purple: #b48cff;
+  --purple-light: #2a2140;
+  --blue: #2f8fe8;
+  --weekend-bg: #14171b;
+  --weekend-bg-strong: #1a1e23;
+  --weekend-border: #2b3139;
+  --weekend-text: #8b939d;
+  --weekend-support-bg: #2a2410;
+  --weekend-support-bg-strong: #332c14;
+  --weekend-support-border: #6b5a1f;
+  --board-todo-bg: #10202f;
+  --board-backlog-bg: #15181c;
+  --board-waiting-bg: #2a2210;
+  --board-done-bg: #10261a;
+  --task-done-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.03);
+  --badge-todo-text: #6cb6ff;
+  --badge-todo-bg: #10202f;
+  --badge-todo-border: #1f4a73;
+  --badge-backlog-text: #a9b1bb;
+  --badge-backlog-bg: #15181c;
+  --badge-backlog-border: #2b3139;
+  --badge-waiting-text: #ffc457;
+  --badge-waiting-bg: #2a2210;
+  --badge-waiting-border: #5e4a17;
+  --badge-done-text: #5fd97c;
+  --badge-done-bg: #10261a;
+  --badge-done-border: #1f5a31;
+  --badge-win-text: #c9a8ff;
+  --badge-win-bg: #2a2140;
+  --badge-win-border: #4d3d78;
+  --badge-highlight-text: #5fd97c;
+  --badge-highlight-bg: #10261a;
+  --badge-highlight-border: #1f5a31;
+  --badge-concern-text: #ffc457;
+  --badge-concern-bg: #2a2210;
+  --badge-concern-border: #5e4a17;
+  --badge-note-text: #c9a8ff;
+  --badge-note-bg: #2a2140;
+  --badge-note-border: #4d3d78;
+  --badge-focus-text: #6cb6ff;
+  --badge-focus-bg: #10202f;
+  --badge-focus-border: #1f4a73;
+  --stat-todo-bg: #10202f;
+  --stat-backlog-bg: #15181c;
+  --stat-waiting-bg: #2a2210;
+  --stat-done-bg: #10261a;
+  --stat-wins-text: #c9a8ff;
+  --stat-wins-bg: #2a2140;
+  --timeline-projekt: #2f8fe8;
+  --timeline-ticket: #34c759;
+  --timeline-incident: #ff3b30;
+  --timeline-abwesenheit: #77808b;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 2px 6px rgba(0, 0, 0, 0.5);
+  --on-accent: #fff;
+  /* Auswahlbalken wie im alten Handy-Menue: blauer Verlauf, weisse Schrift */
+  --bb-select: linear-gradient(180deg, #3a9bf0 0%, #1f74c9 52%, #165fa8 100%);
+  --bb-chrome: linear-gradient(180deg, #2a2f36 0%, #181b20 100%);
+  --bb-key: linear-gradient(180deg, #3a3f46 0%, #24282e 55%, #1b1e22 100%);
+}
+
+/* ------------------------------------------------------------
+   BlackBerry: dunkles Gehaeuse, Chrom-Kanten, Tasten wie die
+   Hardware-Tastatur, Signale als leuchtende LEDs, Auswahl als
+   blauer Balken. Ruhig: keine Animation ausser dem LED-Schein.
+   ------------------------------------------------------------ */
+body[data-theme="blackberry"] {
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 50% -20%, rgba(47, 143, 232, 0.07), transparent 55%);
+  background-attachment: scroll;
+}
+
+body[data-theme="blackberry"] ::selection { color: #fff; background: #1f74c9; }
+
+/* Zahlen in Monospace, wie auf dem Display */
+body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .ov-group-count, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Gehaeuse: Sidebar mit Chrom-Kante */
+body[data-theme="blackberry"] .header.sidebar {
+  background: linear-gradient(180deg, #14171b 0%, #0c0d10 100%);
+  border-right: 1px solid #000;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+body[data-theme="blackberry"] .sidebar .nav button.active {
+  background: var(--bb-select);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+body[data-theme="blackberry"] .sidebar .nav button.active .nav-icon { color: #fff; }
+
+/* Karten: matte Flaeche, feine Lichtkante oben */
+body[data-theme="blackberry"] .card,
+body[data-theme="blackberry"] .modal {
+  background: linear-gradient(180deg, #181b20 0%, #13161a 40px, #13161a 100%);
+  border-color: #262b32;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Knoepfe: Chrom */
+body[data-theme="blackberry"] .btn-secondary,
+body[data-theme="blackberry"] .dashboard-review-action {
+  background: var(--bb-chrome);
+  border-color: #353b44;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body[data-theme="blackberry"] .btn-primary {
+  background: var(--bb-select);
+  border-color: #145a9e;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Tasten: Keycaps der Hardware-Tastatur */
+body[data-theme="blackberry"] :is(.card kbd, .qa kbd, .modal kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #f2f4f7;
+  background: var(--bb-key);
+  border: 1px solid #000;
+  border-radius: 5px 5px 6px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #000, 0 2px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 0 #000;
+  opacity: 1;
+}
+
+/* LEDs: Signale leuchten, gruen glimmt nur */
+body[data-theme="blackberry"] .ov-led.is-danger,
+body[data-theme="blackberry"] .ov-row.is-danger .ov-sig { color: #ff453a; text-shadow: 0 0 6px rgba(255, 59, 48, 0.75); }
+body[data-theme="blackberry"] .ov-led.is-warn,
+body[data-theme="blackberry"] .ov-row.is-warn .ov-sig { color: #ffb020; text-shadow: 0 0 6px rgba(255, 176, 32, 0.55); }
+body[data-theme="blackberry"] .ov-led.is-ok { color: #34c759; text-shadow: 0 0 5px rgba(52, 199, 89, 0.6); opacity: 1; }
+body[data-theme="blackberry"] .ov-right.is-danger { color: #ff453a; }
+
+/* Auswahl in der Liste: der blaue Balken */
+body[data-theme="blackberry"] .ov-row.is-sel {
+  background: var(--bb-select);
+  border-left-color: #7cc0ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-hints, .ov-sig) { color: #fff; text-shadow: none; }
+body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-meta, .ov-subject, .ov-hints) { color: rgba(255, 255, 255, 0.85); }
+body[data-theme="blackberry"] .ov-row.is-sel :is(.ny-key, .mt-chip) { color: #fff; background: rgba(0, 0, 0, 0.22); }
+body[data-theme="blackberry"] .ov-row.is-sel .ov-sig { text-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
+body[data-theme="blackberry"] .ov-row:not(.is-sel):hover { background: #1b1f25; }
+
+/* Team-Leiste und Erfassen-Zeile */
+body[data-theme="blackberry"] .ov-chip { background: var(--bb-chrome); border-color: #30363e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+body[data-theme="blackberry"] .ov-chip.is-open { background: var(--bb-select); border-color: #145a9e; }
+body[data-theme="blackberry"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away) { color: #fff; }
+body[data-theme="blackberry"] .qa { background: #0e1013; border-color: #2b3139; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); }
+body[data-theme="blackberry"] .qa.is-active { border-color: var(--accent); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(47, 143, 232, 0.25); }
+
+/* Anwesenheit */
+body[data-theme="blackberry"] .pr-cell:not(.is-away):not(.is-preview) { background: #182019; }
+body[data-theme="blackberry"] .pr-day.is-today { color: #6cb6ff; }
+
+body[data-theme="blackberry"] input[type="date"]::-webkit-calendar-picker-indicator,
+body[data-theme="blackberry"] input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
