@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.117';
+const APP_VERSION = '1.0.118';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -56,6 +56,7 @@ const THEMES = [
   'arrakis',
   'spaceship',
   'blackberry',
+  'blackberry-night',
 ];
 const THEME_LABELS = {
   light: 'light',
@@ -72,6 +73,7 @@ const THEME_LABELS = {
   arrakis: 'arrakis',
   spaceship: 'spaceship',
   blackberry: 'blackberry',
+  'blackberry-night': 'blackberry night',
 };
 const THEME_COLORS = {
   light: ['#fdf6e3', '#f57d26'],
@@ -87,7 +89,8 @@ const THEME_COLORS = {
   kodama: ['#092526', '#e3a54b'],
   arrakis: ['#ead4a6', '#c8662d'],
   spaceship: ['#0a0f14', '#e8ad4e'],
-  blackberry: ['#0a0b0d', '#2f8fe8'],
+  blackberry: ['#e9edf1', '#1f74c9'],
+  'blackberry-night': ['#0a0b0d', '#2f8fe8'],
 };
 
 // Surface runtime failures in the app as well as in DevTools. This is
