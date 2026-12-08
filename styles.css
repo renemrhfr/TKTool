@@ -6479,7 +6479,6 @@ body .card.ov-inbox { padding-top: 6px; }
 .mf-quick .qa-mode, .mf-quick .qa-current { white-space: nowrap; flex-shrink: 0; }
 .mf-quick .qa-input { font-size: 14.5px; padding: 5px 2px; }
 .mf-quick .qa-current { display: inline-flex; }
-.mf-quick:not(.is-active) .qa-mode:not(.is-on) { display: none; }
 .mf-section { border-top: 1px solid var(--border); padding: 10px 0 6px; margin: 0; }
 .mf-section.meeting-section-card { border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; background: none; box-shadow: none; }
 .mf-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: none; padding: 0 0 6px; font: inherit; text-align: left; cursor: default; }
@@ -6513,3 +6512,25 @@ body[data-theme] .card.mf .standup-input:focus { border-bottom: 1px solid var(--
 body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted); opacity: .6; }
 .mf .standup-person-body { gap: 4px; }
 .mf .standup-block { padding-top: 2px; padding-bottom: 2px; }
+
+/* Fokus Runde 2: klare Kaesten, 1:1 zweispaltig */
+.card.mf { background: var(--bg-elev, var(--surface)); }
+.mf-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.mf-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1100px) { .mf-grid { grid-template-columns: minmax(0, 1fr); } .mf-col-side { order: -1; } }
+.mf-box, body[data-theme] .card.mf .mf-box { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 10px 14px 10px; margin: 0; }
+.mf > .mf-box, .mf > .mf-quick, .mf > .mf-participants { margin-bottom: 12px; }
+.mf-quick { margin: 0; }
+.mf-section.mf-box { border-top: 1px solid var(--border); }
+.mf-section-head { padding-bottom: 8px; }
+.mf-fold { color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+.mf-push-box { border-left: 3px solid var(--accent); }
+.mf-push-text { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.mf-muted { color: var(--text-muted); font-weight: 400; font-size: 13px; }
+.mf-col-side .mf-row { grid-template-columns: 3.2em 22px minmax(0, 1fr) auto; gap: 8px; padding: 4px 4px; }
+.mf-col-side .mf-text { white-space: normal; }
+.mf-col-side .meeting-section-content { padding: 0; }
+.mf-insights { margin: 4px 0 12px; }
+.mf-quick .qa-line { flex-wrap: wrap; }
+.mf-quick .qa-input { flex: 1 1 100%; order: 2; }
+.mf-insights a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

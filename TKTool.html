@@ -6563,7 +6563,6 @@ body .card.ov-inbox { padding-top: 6px; }
 .mf-quick .qa-mode, .mf-quick .qa-current { white-space: nowrap; flex-shrink: 0; }
 .mf-quick .qa-input { font-size: 14.5px; padding: 5px 2px; }
 .mf-quick .qa-current { display: inline-flex; }
-.mf-quick:not(.is-active) .qa-mode:not(.is-on) { display: none; }
 .mf-section { border-top: 1px solid var(--border); padding: 10px 0 6px; margin: 0; }
 .mf-section.meeting-section-card { border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; background: none; box-shadow: none; }
 .mf-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: none; padding: 0 0 6px; font: inherit; text-align: left; cursor: default; }
@@ -6597,6 +6596,28 @@ body[data-theme] .card.mf .standup-input:focus { border-bottom: 1px solid var(--
 body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted); opacity: .6; }
 .mf .standup-person-body { gap: 4px; }
 .mf .standup-block { padding-top: 2px; padding-bottom: 2px; }
+
+/* Fokus Runde 2: klare Kaesten, 1:1 zweispaltig */
+.card.mf { background: var(--bg-elev, var(--surface)); }
+.mf-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.mf-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1100px) { .mf-grid { grid-template-columns: minmax(0, 1fr); } .mf-col-side { order: -1; } }
+.mf-box, body[data-theme] .card.mf .mf-box { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 10px 14px 10px; margin: 0; }
+.mf > .mf-box, .mf > .mf-quick, .mf > .mf-participants { margin-bottom: 12px; }
+.mf-quick { margin: 0; }
+.mf-section.mf-box { border-top: 1px solid var(--border); }
+.mf-section-head { padding-bottom: 8px; }
+.mf-fold { color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+.mf-push-box { border-left: 3px solid var(--accent); }
+.mf-push-text { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.mf-muted { color: var(--text-muted); font-weight: 400; font-size: 13px; }
+.mf-col-side .mf-row { grid-template-columns: 3.2em 22px minmax(0, 1fr) auto; gap: 8px; padding: 4px 4px; }
+.mf-col-side .mf-text { white-space: normal; }
+.mf-col-side .meeting-section-content { padding: 0; }
+.mf-insights { margin: 4px 0 12px; }
+.mf-quick .qa-line { flex-wrap: wrap; }
+.mf-quick .qa-input { flex: 1 1 100%; order: 2; }
+.mf-insights a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -8505,7 +8526,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.120';
+const APP_VERSION = '1.0.121';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13232,8 +13253,7 @@ function renderMeetingMemberLinks(personId) {
 }
 
 function toggleMeetingStatusSection() {
-  // Standard ist zu; auf nur, solange ausdruecklich false.
-  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed === false;
+  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed !== true;
   render();
 }
 
@@ -13244,7 +13264,7 @@ function renderMeetingStatusSection(m) {
   if (m.type !== 'oneOnOne' || !m.personId) return '';
   const person = data.persons.find(p => p.id === m.personId);
   if (!person) return '';
-  const expanded = viewState.meetingStatusCollapsed === false;
+  const expanded = viewState.meetingStatusCollapsed !== true;
   const work = personWorkItems(person);
   const all = work ? [...work.active, ...work.waiting, ...work.next] : [];
   const blocked = all.filter(i => i.blockedSince).length;
@@ -13252,9 +13272,9 @@ function renderMeetingStatusSection(m) {
     ? [`${work.active.length} in Arbeit`, blocked ? `<span class="mf-danger">${blocked} blockiert</span>` : '', work.waiting.length ? `${work.waiting.length} wartet` : '', work.next.length ? `${work.next.length} als Nächstes` : ''].filter(Boolean).join(' · ')
     : 'kein Jira-Stand';
   return `
-    <div class="meeting-section-card mf-section ${expanded ? 'is-expanded' : 'is-collapsed'}">
+    <div class="meeting-section-card mf-section mf-box ${expanded ? 'is-expanded' : 'is-collapsed'}">
       <button class="meeting-section-toggle mf-section-head" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span class="mf-section-title"><kbd>a</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
+        <span class="mf-section-title">Woran ${esc(person.name.split(' ')[0])} arbeitet <span class="mf-fold">${expanded ? '−' : '+'}</span></span>
         <span class="mf-section-note">${summary}</span>
       </button>
       ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
@@ -13370,7 +13390,7 @@ function renderStandupRound(m) {
   }).join('');
   return `
     ${renderUpcomingReleaseLine()}
-    <div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
+    <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
       <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
@@ -13551,31 +13571,47 @@ function renderMeetingDetailBody(m) {
     </div>
   `;
   const prep = `
-    <section class="mf-section">
+    <section class="mf-section mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
   const notes = `
-    <section class="mf-section">
+    <section class="mf-section mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
       <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
         oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>
     </section>`;
   const followups = `
-    <section class="mf-section">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>f</kbd> Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
+    <section class="mf-section mf-box">
+      <div class="mf-section-head"><span class="mf-section-title">Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
       ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : ''}
     </section>`;
+  // 1:1: links das Gespraech, rechts der Kontext. Standup/Team: die Runde
+  // braucht die Breite, also eine Spalte.
+  if (m.type === 'oneOnOne' && person) {
+    return `
+      <div class="mf-grid">
+        <div class="mf-col">
+          ${renderMeetingQuick(m)}
+          ${prep}
+          ${notes}
+          ${followups}
+        </div>
+        <div class="mf-col mf-col-side">
+          ${renderMeetingPush(person)}
+          ${renderOneOnOneTakeaways(m)}
+          ${renderMeetingStatusSection(m)}
+        </div>
+      </div>`;
+  }
   return `
     ${renderMeetingQuick(m)}
     ${participantCard}
     ${renderStandupRound(m)}
-    ${renderOneOnOneTakeaways(m)}
     ${renderSeriesCarryover(m)}
     ${prep}
-    ${renderMeetingStatusSection(m)}
     ${notes}
     ${followups}
   `;
@@ -16076,10 +16112,8 @@ function renderMeetingFocusHead(m) {
         <button type="button" class="mf-more-btn" onclick="openMeetingFollowUp('${m.id}')" title="Follow-up mit allen Feldern">Formular</button>
         <button type="button" class="mf-more-btn" onclick="exportMeeting('${m.id}')">Export .md</button>
         <button type="button" class="mf-more-btn is-danger" onclick="deleteMeeting('${m.id}')">Löschen</button>
+        <button type="button" class="mf-more-btn" onclick="openMeetingFocusHelp()" title="Alle Tasten"><kbd>?</kbd> Tasten</button>
       </div>
-    </div>
-    <div class="ov-menu mf-shortcuts">
-      ${keys.map(([k, label, on]) => `<button type="button" class="ov-menu-item" onclick="${on}"><kbd>${esc(k)}</kbd><span>${esc(label)}</span></button>`).join('')}
     </div>
     ${renderMeetingInsightLine(m)}`;
 }
@@ -16094,7 +16128,6 @@ function renderMeetingInsightLine(m) {
   }
   if (m.type === 'oneOnOne' && m.personId) {
     const person = data.persons.find(p => p.id === m.personId);
-    if (person && person.pushDirection) parts.unshift(`<span class="mf-push">Push: ${esc(person.pushDirection)}</span>`);
     const ref = m.date || todayStr();
     const prior = data.meetings
       .filter(x => x.type === 'oneOnOne' && x.personId === m.personId && x.id !== m.id && x.date && x.date < ref)
@@ -16112,6 +16145,17 @@ function renderMeetingInsightLine(m) {
 }
 
 // --- 1:1: Mitnehmen als eine Liste --------------------------------------
+// Push-Richtung: worauf du die Person gerade hinbewegen willst. Steht oben
+// rechts als eigener Kasten, nicht versteckt in einer Zeile.
+function renderMeetingPush(person) {
+  return `
+    <section class="mf-box mf-push-box">
+      <div class="mf-section-head"><span class="mf-section-title">Push</span>
+        <button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">ändern</button></div>
+      <div class="mf-push-text">${person.pushDirection ? esc(person.pushDirection) : '<span class="mf-muted">Keine Push-Richtung gesetzt.</span>'}</div>
+    </section>`;
+}
+
 function mfTakeawayRow(item, code, tone) {
   const today = todayStr();
   const overdue = item.status !== 'done' && item.date && item.date < today && item.type === 'todo';
@@ -16143,8 +16187,8 @@ function renderOneOnOneTakeaways(m) {
     : c.recentSignals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('');
   const total = carryoverCount(c);
   return `
-    <section class="mf-section">
-      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen aus früheren 1:1s, Todos und Signalen` : 'nichts offen'}</span></div>
+    <section class="mf-section mf-box">
+      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen` : 'nichts offen'}</span></div>
       ${rows.join('')}${signals}
     </section>`;
 }

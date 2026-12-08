@@ -69,10 +69,8 @@ function renderMeetingFocusHead(m) {
         <button type="button" class="mf-more-btn" onclick="openMeetingFollowUp('${m.id}')" title="Follow-up mit allen Feldern">Formular</button>
         <button type="button" class="mf-more-btn" onclick="exportMeeting('${m.id}')">Export .md</button>
         <button type="button" class="mf-more-btn is-danger" onclick="deleteMeeting('${m.id}')">Löschen</button>
+        <button type="button" class="mf-more-btn" onclick="openMeetingFocusHelp()" title="Alle Tasten"><kbd>?</kbd> Tasten</button>
       </div>
-    </div>
-    <div class="ov-menu mf-shortcuts">
-      ${keys.map(([k, label, on]) => `<button type="button" class="ov-menu-item" onclick="${on}"><kbd>${esc(k)}</kbd><span>${esc(label)}</span></button>`).join('')}
     </div>
     ${renderMeetingInsightLine(m)}`;
 }
@@ -87,7 +85,6 @@ function renderMeetingInsightLine(m) {
   }
   if (m.type === 'oneOnOne' && m.personId) {
     const person = data.persons.find(p => p.id === m.personId);
-    if (person && person.pushDirection) parts.unshift(`<span class="mf-push">Push: ${esc(person.pushDirection)}</span>`);
     const ref = m.date || todayStr();
     const prior = data.meetings
       .filter(x => x.type === 'oneOnOne' && x.personId === m.personId && x.id !== m.id && x.date && x.date < ref)
@@ -105,6 +102,17 @@ function renderMeetingInsightLine(m) {
 }
 
 // --- 1:1: Mitnehmen als eine Liste --------------------------------------
+// Push-Richtung: worauf du die Person gerade hinbewegen willst. Steht oben
+// rechts als eigener Kasten, nicht versteckt in einer Zeile.
+function renderMeetingPush(person) {
+  return `
+    <section class="mf-box mf-push-box">
+      <div class="mf-section-head"><span class="mf-section-title">Push</span>
+        <button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">ändern</button></div>
+      <div class="mf-push-text">${person.pushDirection ? esc(person.pushDirection) : '<span class="mf-muted">Keine Push-Richtung gesetzt.</span>'}</div>
+    </section>`;
+}
+
 function mfTakeawayRow(item, code, tone) {
   const today = todayStr();
   const overdue = item.status !== 'done' && item.date && item.date < today && item.type === 'todo';
@@ -136,8 +144,8 @@ function renderOneOnOneTakeaways(m) {
     : c.recentSignals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('');
   const total = carryoverCount(c);
   return `
-    <section class="mf-section">
-      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen aus früheren 1:1s, Todos und Signalen` : 'nichts offen'}</span></div>
+    <section class="mf-section mf-box">
+      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen` : 'nichts offen'}</span></div>
       ${rows.join('')}${signals}
     </section>`;
 }

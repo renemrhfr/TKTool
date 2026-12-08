@@ -478,8 +478,7 @@ function renderMeetingMemberLinks(personId) {
 }
 
 function toggleMeetingStatusSection() {
-  // Standard ist zu; auf nur, solange ausdruecklich false.
-  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed === false;
+  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed !== true;
   render();
 }
 
@@ -490,7 +489,7 @@ function renderMeetingStatusSection(m) {
   if (m.type !== 'oneOnOne' || !m.personId) return '';
   const person = data.persons.find(p => p.id === m.personId);
   if (!person) return '';
-  const expanded = viewState.meetingStatusCollapsed === false;
+  const expanded = viewState.meetingStatusCollapsed !== true;
   const work = personWorkItems(person);
   const all = work ? [...work.active, ...work.waiting, ...work.next] : [];
   const blocked = all.filter(i => i.blockedSince).length;
@@ -498,9 +497,9 @@ function renderMeetingStatusSection(m) {
     ? [`${work.active.length} in Arbeit`, blocked ? `<span class="mf-danger">${blocked} blockiert</span>` : '', work.waiting.length ? `${work.waiting.length} wartet` : '', work.next.length ? `${work.next.length} als Nächstes` : ''].filter(Boolean).join(' · ')
     : 'kein Jira-Stand';
   return `
-    <div class="meeting-section-card mf-section ${expanded ? 'is-expanded' : 'is-collapsed'}">
+    <div class="meeting-section-card mf-section mf-box ${expanded ? 'is-expanded' : 'is-collapsed'}">
       <button class="meeting-section-toggle mf-section-head" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span class="mf-section-title"><kbd>a</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
+        <span class="mf-section-title">Woran ${esc(person.name.split(' ')[0])} arbeitet <span class="mf-fold">${expanded ? '−' : '+'}</span></span>
         <span class="mf-section-note">${summary}</span>
       </button>
       ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
@@ -616,7 +615,7 @@ function renderStandupRound(m) {
   }).join('');
   return `
     ${renderUpcomingReleaseLine()}
-    <div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
+    <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
       <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
@@ -797,31 +796,47 @@ function renderMeetingDetailBody(m) {
     </div>
   `;
   const prep = `
-    <section class="mf-section">
+    <section class="mf-section mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
   const notes = `
-    <section class="mf-section">
+    <section class="mf-section mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
       <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
         oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>
     </section>`;
   const followups = `
-    <section class="mf-section">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>f</kbd> Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
+    <section class="mf-section mf-box">
+      <div class="mf-section-head"><span class="mf-section-title">Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
       ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : ''}
     </section>`;
+  // 1:1: links das Gespraech, rechts der Kontext. Standup/Team: die Runde
+  // braucht die Breite, also eine Spalte.
+  if (m.type === 'oneOnOne' && person) {
+    return `
+      <div class="mf-grid">
+        <div class="mf-col">
+          ${renderMeetingQuick(m)}
+          ${prep}
+          ${notes}
+          ${followups}
+        </div>
+        <div class="mf-col mf-col-side">
+          ${renderMeetingPush(person)}
+          ${renderOneOnOneTakeaways(m)}
+          ${renderMeetingStatusSection(m)}
+        </div>
+      </div>`;
+  }
   return `
     ${renderMeetingQuick(m)}
     ${participantCard}
     ${renderStandupRound(m)}
-    ${renderOneOnOneTakeaways(m)}
     ${renderSeriesCarryover(m)}
     ${prep}
-    ${renderMeetingStatusSection(m)}
     ${notes}
     ${followups}
   `;
