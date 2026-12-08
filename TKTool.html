@@ -5874,12 +5874,6 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-person-main { min-width: 0; }
 .ov-person-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); flex-wrap: wrap; }
 .ov-person.is-absent .ov-person-name > span:first-child { color: var(--text-muted); }
-.ov-person-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; min-width: 0; }
-.ov-now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ov-now.is-empty { color: var(--text-muted); }
-.ov-now-count { font-weight: 700; }
-.ov-now-count.is-high { color: var(--danger); }
-.ov-now-age { color: var(--text-muted); }
 .ov-oneonone, .ov-point { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .ov-oneonone.is-warn { color: var(--warning); }
 .ov-oneonone:hover, .ov-point:hover { color: var(--accent); }
@@ -7985,7 +7979,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.126';
+const APP_VERSION = '1.0.127';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13855,19 +13849,14 @@ function renderTeamFocusOneOnOneMetric(entry) {
 }
 
 // Woran die Person gerade arbeitet — die Zahl allein zwingt zum Aufklappen.
-function renderTeamFocusNow(entry) {
+// Kurztext fuer den Tooltip am Team-Chip; die Details zeigt die offene Person.
+function teamFocusNowText(entry) {
   const work = entry.work;
-  if (!work) return '<span class="ov-now is-empty">kein Jira-Stand</span>';
-  const active = work.active;
-  const current = active.find(i => i.blockedSince) || active[0];
-  if (current) {
-    const count = active.length;
-    const all = active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title} (${workAgeLabel(i) || i.status})`).join('\n');
-    return `<span class="ov-now"${count > 1 ? ` title="${esc(all)}"` : ''}>${count > 1 ? `<span class="ov-now-count${count >= TB_WIP_LIMIT ? ' is-high' : ''}">${count}×</span> ` : ''}${current.blockedSince ? '⛔ ' : ''}${esc(current.title)}${count === 1 && current.since ? ` <span class="ov-now-age">${esc(workAgeLabel(current))}</span>` : ''}</span>`;
-  }
-  if (work.waiting.length) return `<span class="ov-now is-empty">wartet · ${esc(work.waiting[0].waitingStatus)}: ${esc(work.waiting[0].title)}</span>`;
-  if (work.next.length) return `<span class="ov-now is-empty">als Nächstes: ${esc(work.next[0].title)}</span>`;
-  return '<span class="ov-now is-empty">nichts in Arbeit</span>';
+  if (!work) return 'kein Jira-Stand';
+  if (work.active.length) return `${work.active.length} in Arbeit: ${work.active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title}`).join(', ')}`;
+  if (work.waiting.length) return `wartet · ${work.waiting[0].waitingStatus}: ${work.waiting[0].title}`;
+  if (work.next.length) return `als Nächstes: ${work.next[0].title}`;
+  return 'nichts in Arbeit';
 }
 
 function overviewTeamEntries() {
@@ -13899,7 +13888,7 @@ function renderOverviewTeam() {
     const p = entry.person;
     const open = p.id === openOverviewPersonId;
     const away = entry.absenceToday;
-    const nowText = renderTeamFocusNow(entry).replace(/<[^>]+>/g, '').trim();
+    const nowText = teamFocusNowText(entry);
     return `
       <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
         onclick="toggleOverviewPerson('${p.id}')" title="${esc(`${p.name}: ${away ? teamFocusAbsenceLabel(away) + ' · ' : ''}${nowText}`)}${index < 9 ? ` (Taste ${index + 1})` : ''}">
@@ -13925,7 +13914,6 @@ function renderOverviewTeam() {
               ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
               ${entry.absenceToday ? `<span class="tf-absent-mark">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
             </div>
-            <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
           </div>
           <div class="ov-person-actions">
             ${renderTeamFocusOneOnOneMetric(entry)}

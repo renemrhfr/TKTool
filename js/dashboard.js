@@ -209,19 +209,14 @@ function renderTeamFocusOneOnOneMetric(entry) {
 }
 
 // Woran die Person gerade arbeitet — die Zahl allein zwingt zum Aufklappen.
-function renderTeamFocusNow(entry) {
+// Kurztext fuer den Tooltip am Team-Chip; die Details zeigt die offene Person.
+function teamFocusNowText(entry) {
   const work = entry.work;
-  if (!work) return '<span class="ov-now is-empty">kein Jira-Stand</span>';
-  const active = work.active;
-  const current = active.find(i => i.blockedSince) || active[0];
-  if (current) {
-    const count = active.length;
-    const all = active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title} (${workAgeLabel(i) || i.status})`).join('\n');
-    return `<span class="ov-now"${count > 1 ? ` title="${esc(all)}"` : ''}>${count > 1 ? `<span class="ov-now-count${count >= TB_WIP_LIMIT ? ' is-high' : ''}">${count}×</span> ` : ''}${current.blockedSince ? '⛔ ' : ''}${esc(current.title)}${count === 1 && current.since ? ` <span class="ov-now-age">${esc(workAgeLabel(current))}</span>` : ''}</span>`;
-  }
-  if (work.waiting.length) return `<span class="ov-now is-empty">wartet · ${esc(work.waiting[0].waitingStatus)}: ${esc(work.waiting[0].title)}</span>`;
-  if (work.next.length) return `<span class="ov-now is-empty">als Nächstes: ${esc(work.next[0].title)}</span>`;
-  return '<span class="ov-now is-empty">nichts in Arbeit</span>';
+  if (!work) return 'kein Jira-Stand';
+  if (work.active.length) return `${work.active.length} in Arbeit: ${work.active.map(i => `${i.blockedSince ? '⛔ ' : ''}${i.title}`).join(', ')}`;
+  if (work.waiting.length) return `wartet · ${work.waiting[0].waitingStatus}: ${work.waiting[0].title}`;
+  if (work.next.length) return `als Nächstes: ${work.next[0].title}`;
+  return 'nichts in Arbeit';
 }
 
 function overviewTeamEntries() {
@@ -253,7 +248,7 @@ function renderOverviewTeam() {
     const p = entry.person;
     const open = p.id === openOverviewPersonId;
     const away = entry.absenceToday;
-    const nowText = renderTeamFocusNow(entry).replace(/<[^>]+>/g, '').trim();
+    const nowText = teamFocusNowText(entry);
     return `
       <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
         onclick="toggleOverviewPerson('${p.id}')" title="${esc(`${p.name}: ${away ? teamFocusAbsenceLabel(away) + ' · ' : ''}${nowText}`)}${index < 9 ? ` (Taste ${index + 1})` : ''}">
@@ -279,7 +274,6 @@ function renderOverviewTeam() {
               ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
               ${entry.absenceToday ? `<span class="tf-absent-mark">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
             </div>
-            <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
           </div>
           <div class="ov-person-actions">
             ${renderTeamFocusOneOnOneMetric(entry)}
