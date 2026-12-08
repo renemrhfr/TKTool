@@ -6320,6 +6320,9 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-menu-note { color: var(--text-muted); font-size: 12px; }
 
 .overlay-drawer .modal.modal-sheet { max-width: min(980px, 94vw); width: 100%; overflow-y: auto; }
+/* Seitenblatt: bündig oben/unten/rechts, auch gegen Theme-Overlay-Padding und -Radius */
+body .overlay.overlay-drawer { padding: 0; align-items: stretch; justify-content: flex-end; }
+body .overlay.overlay-drawer .modal.modal-sheet { margin: 0; height: 100vh; max-height: 100vh; border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0; }
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .sheet-tab { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .sheet-tab.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
@@ -6348,7 +6351,17 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .pr-count.is-today { color: var(--accent); }
 .pr-nav { display: flex; align-items: center; gap: 6px; }
 .pr-add { margin: 14px 0 0; padding: 6px 10px; }
-.pr-add .qa-preview { display: flex; }
+.modal .qa.pr-add .qa-preview { display: flex; gap: 8px; margin-top: 4px; }
+.pr-field { position: relative; }
+.pr-field .qa-input { position: relative; z-index: 1; }
+.pr-ghost { position: absolute; inset: 0; padding: 6px 2px; font-size: 16px; white-space: pre; overflow: hidden; color: var(--text-muted); opacity: .6; pointer-events: none; }
+.pr-ghost-typed { visibility: hidden; }
+.pr-slot { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 7px; border: 1px dashed var(--border); color: var(--text-muted); }
+.pr-slot-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.pr-slot.is-ok { border-style: solid; border-color: color-mix(in srgb, var(--success) 45%, var(--border)); background: color-mix(in srgb, var(--success) 10%, var(--surface)); color: var(--text); font-weight: 600; }
+.pr-slot.is-ok .pr-slot-label { color: var(--success); }
+.pr-slot.is-err { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.pr-cell.is-preview { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, transparent) 0 4px, transparent 4px 8px); outline: 1px dashed var(--accent); outline-offset: -1px; }
 
 .qa.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
 .qa-modes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
@@ -6361,11 +6374,6 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .qa-chip.is-danger { background: var(--danger-light, color-mix(in srgb, var(--danger) 14%, var(--surface))); color: var(--danger); }
 .qa-err { color: var(--danger); font-weight: 600; }
 .qa-enter { margin-left: auto; }
-
-.ov-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 16px; align-items: start; margin-bottom: 16px; }
-.ov-col-main, .ov-col-side { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.ov-col-side > .card { margin: 0; }
-@media (max-width: 1100px) { .ov-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .ov-inbox { margin: 0; padding-top: 6px; }
 .ov-group + .ov-group { margin-top: 14px; }
@@ -6403,9 +6411,6 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-team { padding-top: 6px; }
 .ov-person { border-top: 1px solid var(--border); }
 .ov-person:first-of-type { border-top: 0; }
-.ov-person-head { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 10px; cursor: pointer; border-radius: 7px; }
-.ov-person-head:hover { background: var(--surface-hover); }
-.ov-person.is-open .ov-person-head { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .ov-person-key { margin-top: 3px; text-align: center; opacity: .6; }
 .ov-person-avatar { border: 0; background: none; padding: 0; cursor: pointer; }
 .ov-person-main { min-width: 0; }
@@ -6495,6 +6500,23 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 .wi-del { flex: none; border: none; background: none; color: var(--text-muted); cursor: pointer; opacity: 0; font-size: 11px; }
 .wi-updates li:hover .wi-del { opacity: 1; }
 .wi-del:hover { color: var(--danger); }
+
+/* Team-Leiste oben (1–9), Details in voller Breite darunter */
+.ov-main { margin-bottom: 16px; }
+.ov-team { margin-bottom: 12px; }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; font-size: 13px; }
+.ov-chip:hover { background: var(--surface-hover); }
+.ov-chip.is-open { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.ov-chip .ov-person-key { margin: 0; opacity: .7; }
+.ov-chip-name { font-weight: 600; color: var(--text); }
+.ov-chip.is-absent .ov-chip-name { color: var(--text-muted); }
+.ov-chip-away { font-size: 11.5px; color: var(--text-muted); }
+.ov-team .ov-person.is-open { margin-top: 8px; padding: 12px 14px; border-top: 0; }
+.ov-person-top { display: flex; gap: 10px; align-items: flex-start; }
+.ov-person-top .ov-person-main { flex: 1; }
+.ov-person-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; font-size: 12.5px; }
+.ov-team .ov-person-detail { padding: 8px 0 0 36px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -8031,7 +8053,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.113';
+const APP_VERSION = '1.0.114';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13999,7 +14021,7 @@ function toggleOverviewPerson(personId) {
   openOverviewPersonId = openOverviewPersonId === personId ? null : personId;
   const card = document.getElementById('overviewTeam');
   if (card) card.outerHTML = renderOverviewTeam();
-  document.querySelector(`.ov-person[data-person-id="${personId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (openOverviewPersonId) document.querySelector('.ov-person.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -14059,43 +14081,60 @@ function overviewTeamEntries() {
     });
 }
 
+// Team als Leiste oben: eine Taste pro Person (1–9). Die Details erscheinen
+// erst auf Tastendruck in voller Breite unter der Leiste, so braucht die
+// Uebersicht keine zweite Spalte und passt auch auf schmale Bildschirme.
 function renderOverviewTeam() {
   const month = currentMonth();
   const entries = overviewTeamEntries();
   if (openOverviewPersonId && !entries.some(e => e.person.id === openOverviewPersonId)) openOverviewPersonId = null;
-  return `
-    <div class="card ov-team" id="overviewTeam">
-      <div class="ov-group-head">
-        <span class="ov-group-title">Team</span>
-        <span class="ov-group-side"><button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button></span>
-      </div>
-      ${entries.length ? entries.map((entry, index) => {
-        const p = entry.person;
-        const open = p.id === openOverviewPersonId;
-        const sup = personSupportInMonth(p, month);
-        return `
-          <div class="ov-person${open ? ' is-open' : ''}${entry.absenceToday ? ' is-absent' : ''}" data-person-id="${esc(p.id)}">
-            <div class="ov-person-head" onclick="toggleOverviewPerson('${p.id}')" title="Tickets ${open ? 'einklappen' : 'zeigen'} (Taste ${index + 1})">
-              ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : '<span class="ov-person-key"></span>'}
-              <button class="ov-person-avatar" type="button" onclick="event.stopPropagation(); openPersonById('${p.id}')" title="Teammitglied öffnen">
-                ${personAvatar(p, 'sm', { absent: !!entry.absenceToday })}
-              </button>
-              <div class="ov-person-main">
-                <div class="ov-person-name">
-                  <span>${esc(p.name)}</span>
-                  ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
-                  ${entry.absenceToday ? `<span class="tf-absent-mark" title="${esc(`${entry.absenceToday.label || 'Abwesend'} · ${formatDate(entry.absenceToday.start)} – ${formatDate(entry.absenceToday.end)}`)}">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
-                </div>
-                <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
-                <div class="ov-person-line">${renderTeamFocusOneOnOneMetric(entry)}
-                  <button class="ov-point" type="button" onclick="event.stopPropagation(); openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
-                </div>
-              </div>
-              ${triagePersonLed(p.id)}
+  if (!entries.length) return '<div class="ov-team" id="overviewTeam"></div>';
+  const chips = entries.map((entry, index) => {
+    const p = entry.person;
+    const open = p.id === openOverviewPersonId;
+    const away = entry.absenceToday;
+    const nowText = renderTeamFocusNow(entry).replace(/<[^>]+>/g, '').trim();
+    return `
+      <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
+        onclick="toggleOverviewPerson('${p.id}')" title="${esc(`${p.name}: ${away ? teamFocusAbsenceLabel(away) + ' · ' : ''}${nowText}`)}${index < 9 ? ` (Taste ${index + 1})` : ''}">
+        ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : ''}
+        ${personAvatar(p, 'sm', { absent: !!away })}
+        <span class="ov-chip-name">${esc(p.name.split(' ')[0])}</span>
+        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>` : ''}
+        ${triagePersonLed(p.id)}
+      </div>`;
+  }).join('');
+  const entry = entries.find(e => e.person.id === openOverviewPersonId);
+  let detail = '';
+  if (entry) {
+    const p = entry.person;
+    const sup = personSupportInMonth(p, month);
+    detail = `
+      <div class="card ov-person is-open" data-person-id="${esc(p.id)}">
+        <div class="ov-person-top">
+          <button class="ov-person-avatar" type="button" onclick="openPersonById('${p.id}')" title="Teammitglied öffnen">${personAvatar(p, 'sm', { absent: !!entry.absenceToday })}</button>
+          <div class="ov-person-main">
+            <div class="ov-person-name">
+              <span>${esc(p.name)}</span>
+              ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
+              ${entry.absenceToday ? `<span class="tf-absent-mark">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
             </div>
-            ${open ? `<div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>` : ''}
-          </div>`;
-      }).join('') : '<div class="ov-empty">Keine Teammitglieder vorhanden</div>'}
+            <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
+          </div>
+          <div class="ov-person-actions">
+            ${renderTeamFocusOneOnOneMetric(entry)}
+            <button class="ov-point" type="button" onclick="openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
+            <button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button>
+            <button class="modal-close" type="button" onclick="toggleOverviewPerson('${p.id}')" title="Schließen (Esc oder dieselbe Zahl)">&#x2715;</button>
+          </div>
+        </div>
+        <div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>
+      </div>`;
+  }
+  return `
+    <div class="ov-team" id="overviewTeam">
+      <div class="ov-chips">${chips}</div>
+      ${detail}
     </div>`;
 }
 
@@ -14113,10 +14152,8 @@ function renderReviews() {
     </div>
     ${renderSheetMenu()}
     ${renderQuickAdd()}
-    <div class="ov-grid">
-      <div class="ov-col-main">${renderOverviewList()}</div>
-      <div class="ov-col-side">${renderOverviewTeam()}</div>
-    </div>
+    ${renderOverviewTeam()}
+    <div class="ov-main">${renderOverviewList()}</div>
   `;
 }
 
@@ -14764,10 +14801,15 @@ document.addEventListener('keydown', e => {
     '/': () => document.getElementById('globalSearchInput')?.focus(),
   };
   if (/^[1-9]$/.test(e.key)) {
-    const row = document.querySelectorAll('.ov-person[data-person-id]')[Number(e.key) - 1];
+    const row = document.querySelectorAll('.ov-chip[data-person-id]')[Number(e.key) - 1];
     if (!row) return;
     e.preventDefault();
     toggleOverviewPerson(row.dataset.personId);
+    return;
+  }
+  if ((e.key === 'Escape' || e.key === '0') && openOverviewPersonId) {
+    e.preventDefault();
+    toggleOverviewPerson(openOverviewPersonId);
     return;
   }
   if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
@@ -15109,9 +15151,9 @@ function renderPresence() {
     const cells = days.map((iso, i) => {
       const b = personAbsenceOnDate(p.id, iso);
       const cls = `pr-cell ${iso === today ? 'is-today' : ''} ${parseISO(iso).getDay() === 1 && i ? 'is-week' : ''}`;
-      if (!b) return `<div class="${cls}"></div>`;
+      if (!b) return `<div class="${cls}" data-pid="${p.id}" data-day="${iso}"></div>`;
       const first = iso === b.start || i === 0 || !personAbsenceOnDate(p.id, days[i - 1]) || personAbsenceOnDate(p.id, days[i - 1]).id !== b.id;
-      return `<button type="button" class="${cls} is-away ${first ? 'is-first' : ''}" style="--pc:${personAccentColor(p)}"
+      return `<button type="button" class="${cls} is-away ${first ? 'is-first' : ''}" data-pid="${p.id}" data-day="${iso}" style="--pc:${personAccentColor(p)}"
         onclick="openBlockForm('${b.id}')" title="${esc(`${p.name}: ${b.label || 'Abwesend'} · ${formatDate(b.start)} – ${formatDate(b.end)}`)}">${first ? esc(absenceShort(b.label)) : ''}</button>`;
     }).join('');
     const awayToday = personAbsenceOnDate(p.id, today);
@@ -15144,9 +15186,13 @@ function renderPresence() {
         <div class="pr-row pr-foot"><div class="pr-name">da</div>${counts}</div>
       </div>
       <div class="qa pr-add">
-        <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
-          placeholder="Abwesenheit eintragen: @lena 22.12.-2.1. Urlaub   (Taste n)"
-          oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)">
+        <div class="pr-field">
+          <div class="pr-ghost" id="presenceGhost" aria-hidden="true">${presenceGhostHtml()}</div>
+          <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
+            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Taste n)"
+            oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)"
+            onscroll="document.getElementById('presenceGhost').scrollLeft=this.scrollLeft">
+        </div>
         <div class="qa-preview" id="presencePreview">${presencePreviewHtml()}</div>
       </div>
     </div>`;
@@ -15163,6 +15209,7 @@ function openPresence() {
 function rerenderPresence(keepFocus = false) {
   if (!isPresenceOpen()) return;
   document.getElementById('modal').innerHTML = renderPresence();
+  markPresencePreviewCells();
   if (keepFocus) {
     const input = document.getElementById('presenceInput');
     input.focus();
@@ -15206,20 +15253,83 @@ function parseAbsence(raw) {
   return out;
 }
 
-function presencePreviewHtml() {
-  if (!presenceDraft.trim()) return '@Person · Zeitraum (22.12.-2.1., mo-fr, morgen, +3) · Grund (Standard Urlaub) · ⏎ speichert · Esc';
+// Beispiel-Zeitraum fuer Platzhalter/Geist: naechste Woche Mo-Fr.
+function presenceExampleRange() {
+  const mo = parseISO(presenceMonday(0));
+  const a = addDays(mo, 7), b = addDays(mo, 11);
+  return `${a.getDate()}.${a.getMonth() + 1}.-${b.getDate()}.${b.getMonth() + 1}.`;
+}
+
+function presenceWorkdays(start, end) {
+  let n = 0;
+  for (let d = parseISO(start); toISO(d) <= end; d = addDays(d, 1)) if (d.getDay() % 6) n++;
+  return n;
+}
+
+// Laufende @-Eingabe ("@le") -> Namensvorschlag ("na"), Tab uebernimmt.
+function presenceNameCompletion() {
+  const m = presenceDraft.match(/(?:^|\s)@(\S*)$/);
+  if (!m) return '';
+  const typed = m[1];
+  const { matches } = qaFindPerson(typed || '', { teamOnly: true });
+  const pool = typed ? matches : [];
+  const first = pool.map(p => p.name.split(' ')[0]).find(n => qaNormalize(n).startsWith(qaNormalize(typed)));
+  return first && first.length > typed.length ? first.slice(typed.length).toLocaleLowerCase('de-AT') : '';
+}
+
+// Grauer Geist hinter der Eingabe: zeigt, was im Format noch fehlt.
+function presenceGhostHtml() {
+  if (!presenceDraft) return '';
   const p = parseAbsence(presenceDraft);
-  const chips = [];
-  if (p.person) chips.push(`<span class="qa-chip">@${esc(p.person.name)}</span>`);
-  if (p.start) chips.push(`<span class="qa-chip">${esc(dayLabel(p.start))}${p.end !== p.start ? ` – ${esc(dayLabel(p.end))}` : ''}</span>`);
-  chips.push(`<span class="qa-chip">${esc(p.label)}</span>`);
-  return chips.join('') + p.errors.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
-    + (p.errors.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> eintragen</span>');
+  const done = /\s$/.test(presenceDraft);
+  const completion = presenceNameCompletion();
+  const missing = [];
+  if (!p.person) missing.push('@person');
+  if (!p.start) missing.push(presenceExampleRange());
+  if (!presenceDraft.trim().split(/\s+/).some(w => w[0] !== '@' && !qaParseDate(w) && !/^.+[-–].+$/.test(w))) missing.push('Urlaub');
+  if (completion && missing[0] === '@person') missing.shift();
+  const lastWord = presenceDraft.split(/\s+/).pop();
+  const lastIsPartial = !done && lastWord && !completion && lastWord[0] !== '@' && !qaParseDate(lastWord)
+    && !(lastWord.match(/^(.+?)[-–](.+)$/) && p.start);
+  const rest = lastIsPartial ? '' : missing.join(' ');
+  const ghost = completion + (rest ? (done && !completion ? '' : ' ') + rest : '');
+  return `<span class="pr-ghost-typed">${esc(presenceDraft)}</span>${esc(ghost)}`;
+}
+
+function presencePreviewHtml() {
+  const p = parseAbsence(presenceDraft);
+  const empty = !presenceDraft.trim();
+  const personErr = p.errors.find(e => e.startsWith('@'));
+  const slot = (label, value, ok, hint) =>
+    `<span class="pr-slot ${ok ? 'is-ok' : hint ? 'is-err' : ''}"><span class="pr-slot-label">${label}</span>${ok ? '✓ ' : ''}${esc(value)}</span>`;
+  const person = p.person ? slot('Person', p.person.name, true)
+    : slot('Person', personErr && !empty ? personErr : '@lena', false, personErr && !empty && !/fehlt/.test(personErr));
+  const range = p.start
+    ? slot('Zeitraum', `${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · ${presenceWorkdays(p.start, p.end)} Werktag${presenceWorkdays(p.start, p.end) === 1 ? '' : 'e'}`, true)
+    : slot('Zeitraum', `${presenceExampleRange()} · mo-fr · morgen`, false);
+  const hasLabel = presenceDraft.trim().split(/\s+/).some(w => w && w[0] !== '@' && !qaParseDate(w) && !/^.+[-–].+$/.test(w));
+  const label = slot('Grund', hasLabel ? p.label : 'Urlaub (Standard)', hasLabel && !empty);
+  const ready = !p.errors.length;
+  return person + range + label
+    + `<span class="qa-enter">${ready ? '<kbd>⏎</kbd> eintragen' : '<kbd>Tab</kbd> Name ergänzen · <kbd>Esc</kbd>'}</span>`;
+}
+
+// Vorschau im Raster: betroffene Tage der Person gestrichelt markieren.
+function markPresencePreviewCells() {
+  document.querySelectorAll('.pr-cell.is-preview').forEach(c => c.classList.remove('is-preview'));
+  const p = parseAbsence(presenceDraft);
+  if (!p.person || !p.start) return;
+  document.querySelectorAll(`.pr-cell[data-pid="${p.person.id}"]`).forEach(c => {
+    if (c.dataset.day >= p.start && c.dataset.day <= p.end) c.classList.add('is-preview');
+  });
 }
 
 function updatePresencePreview() {
   const el = document.getElementById('presencePreview');
   if (el) el.innerHTML = presencePreviewHtml();
+  const ghost = document.getElementById('presenceGhost');
+  if (ghost) ghost.innerHTML = presenceGhostHtml();
+  markPresencePreviewCells();
 }
 
 function saveAbsenceLine(raw) {
@@ -15241,6 +15351,16 @@ function onPresenceInputKey(e) {
     e.preventDefault();
     e.stopPropagation();
     if (presenceDraft) { presenceDraft = ''; rerenderPresence(true); } else e.target.blur();
+    return;
+  }
+  if (e.key === 'Tab' || (e.key === 'ArrowRight' && e.target.selectionStart === e.target.value.length)) {
+    const completion = presenceNameCompletion();
+    if (completion) {
+      e.preventDefault();
+      presenceDraft += completion + ' ';
+      e.target.value = presenceDraft;
+      updatePresencePreview();
+    } else if (e.key === 'Tab') e.preventDefault();
     return;
   }
   if (e.key !== 'Enter') return;

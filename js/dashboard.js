@@ -181,7 +181,7 @@ function toggleOverviewPerson(personId) {
   openOverviewPersonId = openOverviewPersonId === personId ? null : personId;
   const card = document.getElementById('overviewTeam');
   if (card) card.outerHTML = renderOverviewTeam();
-  document.querySelector(`.ov-person[data-person-id="${personId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (openOverviewPersonId) document.querySelector('.ov-person.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -241,43 +241,60 @@ function overviewTeamEntries() {
     });
 }
 
+// Team als Leiste oben: eine Taste pro Person (1–9). Die Details erscheinen
+// erst auf Tastendruck in voller Breite unter der Leiste, so braucht die
+// Uebersicht keine zweite Spalte und passt auch auf schmale Bildschirme.
 function renderOverviewTeam() {
   const month = currentMonth();
   const entries = overviewTeamEntries();
   if (openOverviewPersonId && !entries.some(e => e.person.id === openOverviewPersonId)) openOverviewPersonId = null;
-  return `
-    <div class="card ov-team" id="overviewTeam">
-      <div class="ov-group-head">
-        <span class="ov-group-title">Team</span>
-        <span class="ov-group-side"><button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button></span>
-      </div>
-      ${entries.length ? entries.map((entry, index) => {
-        const p = entry.person;
-        const open = p.id === openOverviewPersonId;
-        const sup = personSupportInMonth(p, month);
-        return `
-          <div class="ov-person${open ? ' is-open' : ''}${entry.absenceToday ? ' is-absent' : ''}" data-person-id="${esc(p.id)}">
-            <div class="ov-person-head" onclick="toggleOverviewPerson('${p.id}')" title="Tickets ${open ? 'einklappen' : 'zeigen'} (Taste ${index + 1})">
-              ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : '<span class="ov-person-key"></span>'}
-              <button class="ov-person-avatar" type="button" onclick="event.stopPropagation(); openPersonById('${p.id}')" title="Teammitglied öffnen">
-                ${personAvatar(p, 'sm', { absent: !!entry.absenceToday })}
-              </button>
-              <div class="ov-person-main">
-                <div class="ov-person-name">
-                  <span>${esc(p.name)}</span>
-                  ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
-                  ${entry.absenceToday ? `<span class="tf-absent-mark" title="${esc(`${entry.absenceToday.label || 'Abwesend'} · ${formatDate(entry.absenceToday.start)} – ${formatDate(entry.absenceToday.end)}`)}">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
-                </div>
-                <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
-                <div class="ov-person-line">${renderTeamFocusOneOnOneMetric(entry)}
-                  <button class="ov-point" type="button" onclick="event.stopPropagation(); openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
-                </div>
-              </div>
-              ${triagePersonLed(p.id)}
+  if (!entries.length) return '<div class="ov-team" id="overviewTeam"></div>';
+  const chips = entries.map((entry, index) => {
+    const p = entry.person;
+    const open = p.id === openOverviewPersonId;
+    const away = entry.absenceToday;
+    const nowText = renderTeamFocusNow(entry).replace(/<[^>]+>/g, '').trim();
+    return `
+      <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
+        onclick="toggleOverviewPerson('${p.id}')" title="${esc(`${p.name}: ${away ? teamFocusAbsenceLabel(away) + ' · ' : ''}${nowText}`)}${index < 9 ? ` (Taste ${index + 1})` : ''}">
+        ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : ''}
+        ${personAvatar(p, 'sm', { absent: !!away })}
+        <span class="ov-chip-name">${esc(p.name.split(' ')[0])}</span>
+        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>` : ''}
+        ${triagePersonLed(p.id)}
+      </div>`;
+  }).join('');
+  const entry = entries.find(e => e.person.id === openOverviewPersonId);
+  let detail = '';
+  if (entry) {
+    const p = entry.person;
+    const sup = personSupportInMonth(p, month);
+    detail = `
+      <div class="card ov-person is-open" data-person-id="${esc(p.id)}">
+        <div class="ov-person-top">
+          <button class="ov-person-avatar" type="button" onclick="openPersonById('${p.id}')" title="Teammitglied öffnen">${personAvatar(p, 'sm', { absent: !!entry.absenceToday })}</button>
+          <div class="ov-person-main">
+            <div class="ov-person-name">
+              <span>${esc(p.name)}</span>
+              ${sup ? `<span class="tl-sup-badge" title="Support ${esc(formatMonth(month))}">sup</span>` : ''}
+              ${entry.absenceToday ? `<span class="tf-absent-mark">${esc(teamFocusAbsenceLabel(entry.absenceToday))}</span>` : ''}
             </div>
-            ${open ? `<div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>` : ''}
-          </div>`;
-      }).join('') : '<div class="ov-empty">Keine Teammitglieder vorhanden</div>'}
+            <div class="ov-person-line">${renderTeamFocusNow(entry)}</div>
+          </div>
+          <div class="ov-person-actions">
+            ${renderTeamFocusOneOnOneMetric(entry)}
+            <button class="ov-point" type="button" onclick="openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
+            <button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button>
+            <button class="modal-close" type="button" onclick="toggleOverviewPerson('${p.id}')" title="Schließen (Esc oder dieselbe Zahl)">&#x2715;</button>
+          </div>
+        </div>
+        <div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>
+      </div>`;
+  }
+  return `
+    <div class="ov-team" id="overviewTeam">
+      <div class="ov-chips">${chips}</div>
+      ${detail}
     </div>`;
 }
 
@@ -295,10 +312,8 @@ function renderReviews() {
     </div>
     ${renderSheetMenu()}
     ${renderQuickAdd()}
-    <div class="ov-grid">
-      <div class="ov-col-main">${renderOverviewList()}</div>
-      <div class="ov-col-side">${renderOverviewTeam()}</div>
-    </div>
+    ${renderOverviewTeam()}
+    <div class="ov-main">${renderOverviewList()}</div>
   `;
 }
 

@@ -67,9 +67,9 @@ function renderPresence() {
     const cells = days.map((iso, i) => {
       const b = personAbsenceOnDate(p.id, iso);
       const cls = `pr-cell ${iso === today ? 'is-today' : ''} ${parseISO(iso).getDay() === 1 && i ? 'is-week' : ''}`;
-      if (!b) return `<div class="${cls}"></div>`;
+      if (!b) return `<div class="${cls}" data-pid="${p.id}" data-day="${iso}"></div>`;
       const first = iso === b.start || i === 0 || !personAbsenceOnDate(p.id, days[i - 1]) || personAbsenceOnDate(p.id, days[i - 1]).id !== b.id;
-      return `<button type="button" class="${cls} is-away ${first ? 'is-first' : ''}" style="--pc:${personAccentColor(p)}"
+      return `<button type="button" class="${cls} is-away ${first ? 'is-first' : ''}" data-pid="${p.id}" data-day="${iso}" style="--pc:${personAccentColor(p)}"
         onclick="openBlockForm('${b.id}')" title="${esc(`${p.name}: ${b.label || 'Abwesend'} · ${formatDate(b.start)} – ${formatDate(b.end)}`)}">${first ? esc(absenceShort(b.label)) : ''}</button>`;
     }).join('');
     const awayToday = personAbsenceOnDate(p.id, today);
@@ -102,9 +102,13 @@ function renderPresence() {
         <div class="pr-row pr-foot"><div class="pr-name">da</div>${counts}</div>
       </div>
       <div class="qa pr-add">
-        <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
-          placeholder="Abwesenheit eintragen: @lena 22.12.-2.1. Urlaub   (Taste n)"
-          oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)">
+        <div class="pr-field">
+          <div class="pr-ghost" id="presenceGhost" aria-hidden="true">${presenceGhostHtml()}</div>
+          <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
+            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Taste n)"
+            oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)"
+            onscroll="document.getElementById('presenceGhost').scrollLeft=this.scrollLeft">
+        </div>
         <div class="qa-preview" id="presencePreview">${presencePreviewHtml()}</div>
       </div>
     </div>`;
@@ -121,6 +125,7 @@ function openPresence() {
 function rerenderPresence(keepFocus = false) {
   if (!isPresenceOpen()) return;
   document.getElementById('modal').innerHTML = renderPresence();
+  markPresencePreviewCells();
   if (keepFocus) {
     const input = document.getElementById('presenceInput');
     input.focus();
@@ -164,20 +169,83 @@ function parseAbsence(raw) {
   return out;
 }
 
-function presencePreviewHtml() {
-  if (!presenceDraft.trim()) return '@Person · Zeitraum (22.12.-2.1., mo-fr, morgen, +3) · Grund (Standard Urlaub) · ⏎ speichert · Esc';
+// Beispiel-Zeitraum fuer Platzhalter/Geist: naechste Woche Mo-Fr.
+function presenceExampleRange() {
+  const mo = parseISO(presenceMonday(0));
+  const a = addDays(mo, 7), b = addDays(mo, 11);
+  return `${a.getDate()}.${a.getMonth() + 1}.-${b.getDate()}.${b.getMonth() + 1}.`;
+}
+
+function presenceWorkdays(start, end) {
+  let n = 0;
+  for (let d = parseISO(start); toISO(d) <= end; d = addDays(d, 1)) if (d.getDay() % 6) n++;
+  return n;
+}
+
+// Laufende @-Eingabe ("@le") -> Namensvorschlag ("na"), Tab uebernimmt.
+function presenceNameCompletion() {
+  const m = presenceDraft.match(/(?:^|\s)@(\S*)$/);
+  if (!m) return '';
+  const typed = m[1];
+  const { matches } = qaFindPerson(typed || '', { teamOnly: true });
+  const pool = typed ? matches : [];
+  const first = pool.map(p => p.name.split(' ')[0]).find(n => qaNormalize(n).startsWith(qaNormalize(typed)));
+  return first && first.length > typed.length ? first.slice(typed.length).toLocaleLowerCase('de-AT') : '';
+}
+
+// Grauer Geist hinter der Eingabe: zeigt, was im Format noch fehlt.
+function presenceGhostHtml() {
+  if (!presenceDraft) return '';
   const p = parseAbsence(presenceDraft);
-  const chips = [];
-  if (p.person) chips.push(`<span class="qa-chip">@${esc(p.person.name)}</span>`);
-  if (p.start) chips.push(`<span class="qa-chip">${esc(dayLabel(p.start))}${p.end !== p.start ? ` – ${esc(dayLabel(p.end))}` : ''}</span>`);
-  chips.push(`<span class="qa-chip">${esc(p.label)}</span>`);
-  return chips.join('') + p.errors.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
-    + (p.errors.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> eintragen</span>');
+  const done = /\s$/.test(presenceDraft);
+  const completion = presenceNameCompletion();
+  const missing = [];
+  if (!p.person) missing.push('@person');
+  if (!p.start) missing.push(presenceExampleRange());
+  if (!presenceDraft.trim().split(/\s+/).some(w => w[0] !== '@' && !qaParseDate(w) && !/^.+[-–].+$/.test(w))) missing.push('Urlaub');
+  if (completion && missing[0] === '@person') missing.shift();
+  const lastWord = presenceDraft.split(/\s+/).pop();
+  const lastIsPartial = !done && lastWord && !completion && lastWord[0] !== '@' && !qaParseDate(lastWord)
+    && !(lastWord.match(/^(.+?)[-–](.+)$/) && p.start);
+  const rest = lastIsPartial ? '' : missing.join(' ');
+  const ghost = completion + (rest ? (done && !completion ? '' : ' ') + rest : '');
+  return `<span class="pr-ghost-typed">${esc(presenceDraft)}</span>${esc(ghost)}`;
+}
+
+function presencePreviewHtml() {
+  const p = parseAbsence(presenceDraft);
+  const empty = !presenceDraft.trim();
+  const personErr = p.errors.find(e => e.startsWith('@'));
+  const slot = (label, value, ok, hint) =>
+    `<span class="pr-slot ${ok ? 'is-ok' : hint ? 'is-err' : ''}"><span class="pr-slot-label">${label}</span>${ok ? '✓ ' : ''}${esc(value)}</span>`;
+  const person = p.person ? slot('Person', p.person.name, true)
+    : slot('Person', personErr && !empty ? personErr : '@lena', false, personErr && !empty && !/fehlt/.test(personErr));
+  const range = p.start
+    ? slot('Zeitraum', `${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · ${presenceWorkdays(p.start, p.end)} Werktag${presenceWorkdays(p.start, p.end) === 1 ? '' : 'e'}`, true)
+    : slot('Zeitraum', `${presenceExampleRange()} · mo-fr · morgen`, false);
+  const hasLabel = presenceDraft.trim().split(/\s+/).some(w => w && w[0] !== '@' && !qaParseDate(w) && !/^.+[-–].+$/.test(w));
+  const label = slot('Grund', hasLabel ? p.label : 'Urlaub (Standard)', hasLabel && !empty);
+  const ready = !p.errors.length;
+  return person + range + label
+    + `<span class="qa-enter">${ready ? '<kbd>⏎</kbd> eintragen' : '<kbd>Tab</kbd> Name ergänzen · <kbd>Esc</kbd>'}</span>`;
+}
+
+// Vorschau im Raster: betroffene Tage der Person gestrichelt markieren.
+function markPresencePreviewCells() {
+  document.querySelectorAll('.pr-cell.is-preview').forEach(c => c.classList.remove('is-preview'));
+  const p = parseAbsence(presenceDraft);
+  if (!p.person || !p.start) return;
+  document.querySelectorAll(`.pr-cell[data-pid="${p.person.id}"]`).forEach(c => {
+    if (c.dataset.day >= p.start && c.dataset.day <= p.end) c.classList.add('is-preview');
+  });
 }
 
 function updatePresencePreview() {
   const el = document.getElementById('presencePreview');
   if (el) el.innerHTML = presencePreviewHtml();
+  const ghost = document.getElementById('presenceGhost');
+  if (ghost) ghost.innerHTML = presenceGhostHtml();
+  markPresencePreviewCells();
 }
 
 function saveAbsenceLine(raw) {
@@ -199,6 +267,16 @@ function onPresenceInputKey(e) {
     e.preventDefault();
     e.stopPropagation();
     if (presenceDraft) { presenceDraft = ''; rerenderPresence(true); } else e.target.blur();
+    return;
+  }
+  if (e.key === 'Tab' || (e.key === 'ArrowRight' && e.target.selectionStart === e.target.value.length)) {
+    const completion = presenceNameCompletion();
+    if (completion) {
+      e.preventDefault();
+      presenceDraft += completion + ' ';
+      e.target.value = presenceDraft;
+      updatePresencePreview();
+    } else if (e.key === 'Tab') e.preventDefault();
     return;
   }
   if (e.key !== 'Enter') return;

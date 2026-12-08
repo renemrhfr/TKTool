@@ -559,10 +559,15 @@ document.addEventListener('keydown', e => {
     '/': () => document.getElementById('globalSearchInput')?.focus(),
   };
   if (/^[1-9]$/.test(e.key)) {
-    const row = document.querySelectorAll('.ov-person[data-person-id]')[Number(e.key) - 1];
+    const row = document.querySelectorAll('.ov-chip[data-person-id]')[Number(e.key) - 1];
     if (!row) return;
     e.preventDefault();
     toggleOverviewPerson(row.dataset.personId);
+    return;
+  }
+  if ((e.key === 'Escape' || e.key === '0') && openOverviewPersonId) {
+    e.preventDefault();
+    toggleOverviewPerson(openOverviewPersonId);
     return;
   }
   if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
