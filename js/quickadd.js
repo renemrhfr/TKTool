@@ -19,7 +19,7 @@
 // (Strg+K) bleibt fuer alles, was mehr Felder braucht.
 
 const QA_MODES = [
-  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Neues Todo … @Person  !Frist  >Datum' },
+  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Erfassen: n Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: '@Person Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: '@Person Was ist dir aufgefallen?' },
@@ -143,11 +143,14 @@ function renderQuickAdd() {
       <div class="qa-modes" role="tablist">
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
+      <div class="qa-line">
+      <button type="button" class="qa-current" onclick="openQuickAdd('${mode.id}')" title="Tab wechselt die Art"><kbd>${mode.key}</kbd>${esc(mode.label)}</button>
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
         onfocus="qaState.focus=true;document.getElementById('quickAdd').classList.add('is-active')"
         onblur="qaState.focus=false;document.getElementById('quickAdd')?.classList.remove('is-active')">
+      </div>
       <div class="qa-preview" id="qaPreview">${qaPreviewHtml()}</div>
     </div>`;
 }

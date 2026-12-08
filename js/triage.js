@@ -493,6 +493,8 @@ function openTriageHelp() {
     ['g / G', 'erster / letzter Eintrag'],
     ['⏎', 'öffnen: Jira, GitLab oder das Todo'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
+    ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
+    ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche'],
     ['?', 'diese Hilfe'],
   ];

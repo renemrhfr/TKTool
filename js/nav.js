@@ -204,6 +204,7 @@ function render() {
   }
   app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
   syncWeeklyNav();
+  if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);
   restoreOverviewSearchFocus();

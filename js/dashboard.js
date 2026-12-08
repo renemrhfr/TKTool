@@ -281,48 +281,24 @@ function renderOverviewTeam() {
     </div>`;
 }
 
+// Die Uebersicht zeigt nur, was taeglich abgearbeitet wird: Posteingang
+// und Team. Meetings/Events (m), Merge Requests (r), Impact & Focus (i)
+// und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
 function renderReviews() {
-  const today = todayStr();
-  const upcomingMeetings = data.meetings
-    .filter(meeting => meeting.type !== 'oneOnOne' && meeting.date && meeting.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
-  const upcomingMarkers = (data.markers || [])
-    .filter(marker => marker.date && marker.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
-  const month = currentMonth();
   return `
-    <div class="section-header">
+    <div class="section-header ov-header">
       ${renderDashboardLinks()}
       <div class="dashboard-header-actions">
         ${renderDashboardSyncButtons()}
         ${renderDashboardReviewAction()}
       </div>
     </div>
-
+    ${renderSheetMenu()}
     ${renderQuickAdd()}
-
     <div class="ov-grid">
-      <div class="ov-col-main">
-        ${renderOverviewList()}
-      </div>
-      <div class="ov-col-side">
-        ${renderOverviewTeam()}
-        <div class="card review-schedule-card">
-          <div class="card-header"><span class="card-title">Nächste Meetings</span></div>
-          ${renderReviewMeetingList(upcomingMeetings, 'Keine kommenden Meetings')}
-        </div>
-        <div class="card review-schedule-card">
-          <div class="card-header"><span class="card-title">Events</span></div>
-          ${renderReviewMarkerList(upcomingMarkers, 'Keine kommenden Events')}
-        </div>
-      </div>
+      <div class="ov-col-main">${renderOverviewList()}</div>
+      <div class="ov-col-side">${renderOverviewTeam()}</div>
     </div>
-
-    ${renderGitlabMergeRequests()}
-    ${renderMonthlyFocusPanel(month)}
-    ${renderMonthImpactPanel(month)}
   `;
 }
 

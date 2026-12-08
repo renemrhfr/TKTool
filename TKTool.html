@@ -6307,7 +6307,49 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
    Zeichen (‼ / !) und Kuerzel sagen dasselbe. */
 .card kbd, .qa kbd, .modal kbd, .ov-person-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev, var(--surface)); color: var(--text-secondary); }
 
-.qa { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 8px 12px 8px; margin-bottom: 16px; transition: border-color .12s, box-shadow .12s; }
+.qa { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 4px 10px; margin-bottom: 14px; transition: border-color .12s, box-shadow .12s; }
+.qa-line { display: flex; align-items: center; gap: 8px; }
+.qa-current { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; border: 0; background: none; padding: 2px 4px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.qa:not(.is-active) .qa-modes, .qa:not(.is-active) .qa-preview { display: none; }
+.qa.is-active { padding-top: 8px; padding-bottom: 8px; }
+.qa.is-active .qa-current { display: none; }
+
+.ov-menu { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: -4px 0 12px; }
+.ov-menu-item { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.ov-menu-item:hover { background: var(--surface-hover); border-color: var(--border); }
+.ov-menu-note { color: var(--text-muted); font-size: 12px; }
+
+.overlay-drawer .modal.modal-sheet { max-width: min(980px, 94vw); width: 100%; overflow-y: auto; }
+.sheet-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.sheet-tab { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.sheet-tab.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
+.sheet-body > .card { margin-bottom: 14px; }
+
+.modal.modal-presence { max-width: min(1180px, 96vw); width: 100%; }
+.pr-grid { display: grid; gap: 0; font-size: 12.5px; overflow-x: auto; }
+.pr-row { display: grid; grid-template-columns: 120px repeat(var(--days), minmax(30px, 1fr)); align-items: stretch; }
+.pr-name { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 8px 4px 0; font: inherit; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; white-space: nowrap; }
+.pr-name.is-away { color: var(--text-muted); }
+.pr-head .pr-name, .pr-foot .pr-name { cursor: default; color: var(--text-muted); font-weight: 400; }
+.pr-day { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0 6px; color: var(--text-muted); font-size: 11px; line-height: 1.2; }
+.pr-kw { font-weight: 700; color: var(--text-secondary); min-height: 13px; }
+.pr-wd { text-transform: lowercase; }
+.pr-date { font-variant-numeric: tabular-nums; }
+.pr-day.is-today { color: var(--accent); font-weight: 700; }
+.pr-marker { margin-top: 2px; padding: 0 4px; border-radius: 4px; background: var(--mc); color: #fff; font-size: 10px; font-weight: 700; }
+.pr-cell { height: 26px; margin: 1px 1px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--success) 10%, var(--surface)); padding: 0; font: inherit; font-size: 11px; font-weight: 700; color: #fff; }
+.pr-cell.is-week, .pr-day.is-week, .pr-count.is-week { margin-left: 6px; }
+.pr-cell.is-today { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pr-cell.is-away { background: var(--pc); cursor: pointer; text-align: left; padding-left: 5px; }
+.pr-foot { margin-top: 4px; }
+.pr-count { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 3px 0; font-variant-numeric: tabular-nums; }
+.pr-count.is-warn { color: var(--warning); }
+.pr-count.is-danger { color: var(--danger); }
+.pr-count.is-today { color: var(--accent); }
+.pr-nav { display: flex; align-items: center; gap: 6px; }
+.pr-add { margin: 14px 0 0; padding: 6px 10px; }
+.pr-add .qa-preview { display: flex; }
+
 .qa.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
 .qa-modes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
 .qa-mode { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; background: none; border-radius: 7px; padding: 3px 8px 3px 4px; font: inherit; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
@@ -7989,7 +8031,7 @@ body[data-theme="spaceship"] input[type="month"]::-webkit-calendar-picker-indica
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.112';
+const APP_VERSION = '1.0.113';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -10379,6 +10421,7 @@ function render() {
   }
   app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
   syncWeeklyNav();
+  if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);
   restoreOverviewSearchFocus();
@@ -14056,48 +14099,24 @@ function renderOverviewTeam() {
     </div>`;
 }
 
+// Die Uebersicht zeigt nur, was taeglich abgearbeitet wird: Posteingang
+// und Team. Meetings/Events (m), Merge Requests (r), Impact & Focus (i)
+// und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
 function renderReviews() {
-  const today = todayStr();
-  const upcomingMeetings = data.meetings
-    .filter(meeting => meeting.type !== 'oneOnOne' && meeting.date && meeting.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
-  const upcomingMarkers = (data.markers || [])
-    .filter(marker => marker.date && marker.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
-  const month = currentMonth();
   return `
-    <div class="section-header">
+    <div class="section-header ov-header">
       ${renderDashboardLinks()}
       <div class="dashboard-header-actions">
         ${renderDashboardSyncButtons()}
         ${renderDashboardReviewAction()}
       </div>
     </div>
-
+    ${renderSheetMenu()}
     ${renderQuickAdd()}
-
     <div class="ov-grid">
-      <div class="ov-col-main">
-        ${renderOverviewList()}
-      </div>
-      <div class="ov-col-side">
-        ${renderOverviewTeam()}
-        <div class="card review-schedule-card">
-          <div class="card-header"><span class="card-title">Nächste Meetings</span></div>
-          ${renderReviewMeetingList(upcomingMeetings, 'Keine kommenden Meetings')}
-        </div>
-        <div class="card review-schedule-card">
-          <div class="card-header"><span class="card-title">Events</span></div>
-          ${renderReviewMarkerList(upcomingMarkers, 'Keine kommenden Events')}
-        </div>
-      </div>
+      <div class="ov-col-main">${renderOverviewList()}</div>
+      <div class="ov-col-side">${renderOverviewTeam()}</div>
     </div>
-
-    ${renderGitlabMergeRequests()}
-    ${renderMonthlyFocusPanel(month)}
-    ${renderMonthImpactPanel(month)}
   `;
 }
 
@@ -14679,6 +14698,8 @@ function openTriageHelp() {
     ['g / G', 'erster / letzter Eintrag'],
     ['⏎', 'öffnen: Jira, GitLab oder das Todo'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
+    ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
+    ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche'],
     ['?', 'diese Hilfe'],
   ];
@@ -14778,7 +14799,7 @@ document.addEventListener('keydown', e => {
 // (Strg+K) bleibt fuer alles, was mehr Felder braucht.
 
 const QA_MODES = [
-  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Neues Todo … @Person  !Frist  >Datum' },
+  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Erfassen: n Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: '@Person Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: '@Person Was ist dir aufgefallen?' },
@@ -14902,11 +14923,14 @@ function renderQuickAdd() {
       <div class="qa-modes" role="tablist">
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
+      <div class="qa-line">
+      <button type="button" class="qa-current" onclick="openQuickAdd('${mode.id}')" title="Tab wechselt die Art"><kbd>${mode.key}</kbd>${esc(mode.label)}</button>
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
         onfocus="qaState.focus=true;document.getElementById('quickAdd').classList.add('is-active')"
         onblur="qaState.focus=false;document.getElementById('quickAdd')?.classList.remove('is-active')">
+      </div>
       <div class="qa-preview" id="qaPreview">${qaPreviewHtml()}</div>
     </div>`;
 }
@@ -15013,6 +15037,347 @@ function saveQuickAdd() {
   // Gleich weiter erfassen koennen.
   setTimeout(() => document.getElementById('qaInput')?.focus(), 0);
 }
+
+</script>
+<script data-source="./js/presence.js">
+// ============================================================
+// ANWESENHEIT — wer ist wann da (Taste v, ueberall)
+// ============================================================
+// Raster: eine Zeile pro Person, eine Spalte pro Werktag, drei Wochen ab
+// dieser. Abwesend = Feld in Personenfarbe mit Kuerzel des Grundes, oben
+// Freeze/Release, unten wie viele da sind. Eintragen geht in derselben
+// Ansicht mit einer Zeile: "@lena 22.12.-2.1. Urlaub".
+//
+// Gespeichert wird wie im Teamboard: als Block typ 'abwesenheit'.
+
+const PRESENCE_WEEKS = 3;
+let presenceOffsetWeeks = 0;
+let presenceDraft = '';
+
+function presenceMonday(offsetWeeks = presenceOffsetWeeks) {
+  const d = parseISO(todayStr());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + offsetWeeks * 7);
+  return toISO(d);
+}
+
+function presenceDays() {
+  const days = [];
+  let d = parseISO(presenceMonday());
+  while (days.length < PRESENCE_WEEKS * 5) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) days.push(toISO(d));
+    d = addDays(d, 1);
+  }
+  return days;
+}
+
+function presenceTeam() {
+  return data.persons.filter(p => p.type !== 'kontakt' && !p.deleted).sort(comparePersonsByName);
+}
+
+// Kurzzeichen fuer den Grund: U Urlaub, K Krank, F Fortbildung, sonst der
+// erste Buchstabe.
+function absenceShort(label) {
+  const l = qaNormalize(label);
+  if (/urlaub/.test(l)) return 'U';
+  if (/krank/.test(l)) return 'K';
+  if (/fortbild|schulung|training|konferenz/.test(l)) return 'F';
+  if (/zeitausgleich|za\b/.test(l)) return 'ZA';
+  return (String(label || 'A').trim()[0] || 'A').toUpperCase();
+}
+
+function isPresenceOpen() {
+  return isOverlayOpen() && document.getElementById('modal').classList.contains('modal-presence');
+}
+
+function renderPresence() {
+  const days = presenceDays();
+  const team = presenceTeam();
+  const today = todayStr();
+  const markers = (data.markers || []).filter(m => m.date && m.date >= days[0] && m.date <= days[days.length - 1]);
+  const head = days.map((iso, i) => {
+    const d = parseISO(iso);
+    const monday = d.getDay() === 1;
+    const mk = markers.filter(m => m.date === iso);
+    return `<div class="pr-day ${iso === today ? 'is-today' : ''} ${monday && i ? 'is-week' : ''}">
+      ${monday ? `<span class="pr-kw">KW ${isoWeekNumber(iso)}</span>` : '<span class="pr-kw"></span>'}
+      <span class="pr-wd">${esc(formatWeekdayShort(iso))}</span><span class="pr-date">${d.getDate()}.${d.getMonth() + 1}.</span>
+      ${mk.map(m => `<span class="pr-marker" style="--mc:${esc(m.color || 'var(--accent)')}" title="${esc(m.label)} · ${esc(formatDate(m.date))}">${esc(m.kind === 'release' ? 'Release' : m.kind === 'freeze' ? 'Freeze' : (m.label || '').slice(0, 8))}</span>`).join('')}
+    </div>`;
+  }).join('');
+  const rows = team.map((p, idx) => {
+    const sup = personSupportInMonth(p, today.slice(0, 7));
+    const cells = days.map((iso, i) => {
+      const b = personAbsenceOnDate(p.id, iso);
+      const cls = `pr-cell ${iso === today ? 'is-today' : ''} ${parseISO(iso).getDay() === 1 && i ? 'is-week' : ''}`;
+      if (!b) return `<div class="${cls}"></div>`;
+      const first = iso === b.start || i === 0 || !personAbsenceOnDate(p.id, days[i - 1]) || personAbsenceOnDate(p.id, days[i - 1]).id !== b.id;
+      return `<button type="button" class="${cls} is-away ${first ? 'is-first' : ''}" style="--pc:${personAccentColor(p)}"
+        onclick="openBlockForm('${b.id}')" title="${esc(`${p.name}: ${b.label || 'Abwesend'} · ${formatDate(b.start)} – ${formatDate(b.end)}`)}">${first ? esc(absenceShort(b.label)) : ''}</button>`;
+    }).join('');
+    const awayToday = personAbsenceOnDate(p.id, today);
+    return `<div class="pr-row">
+      <button type="button" class="pr-name ${awayToday ? 'is-away' : ''}" onclick="openAbsenceForm('${p.id}')" title="Abwesenheit für ${esc(p.name)} im Formular eintragen">
+        <i class="tbs-pdot" style="background:${personAccentColor(p)}"></i>${esc(p.name.split(' ')[0])}${sup ? ' <span class="tl-sup-badge">sup</span>' : ''}
+      </button>${cells}</div>`;
+  }).join('');
+  const counts = days.map((iso, i) => {
+    const away = team.filter(p => personAbsenceOnDate(p.id, iso)).length;
+    const here = team.length - away;
+    const tone = staffingTone(away, team.length);
+    return `<div class="pr-count ${tone} ${iso === today ? 'is-today' : ''} ${parseISO(iso).getDay() === 1 && i ? 'is-week' : ''}" title="${here} von ${team.length} da">${here}</div>`;
+  }).join('');
+  const from = days[0], to = days[days.length - 1];
+  return `
+    <div class="modal-header">
+      <span class="modal-title">Wer ist da · ${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
+      <span class="pr-nav">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(-1)" title="Woche zurück">← <kbd>h</kbd></button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche"><kbd>t</kbd> heute</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(1)" title="Woche vor"><kbd>l</kbd> →</button>
+        <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc / v)">&#x2715;</button>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="pr-grid" style="--days:${days.length}">
+        <div class="pr-row pr-head"><div class="pr-name"></div>${head}</div>
+        ${rows || '<div class="ov-empty">Keine Teammitglieder.</div>'}
+        <div class="pr-row pr-foot"><div class="pr-name">da</div>${counts}</div>
+      </div>
+      <div class="qa pr-add">
+        <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
+          placeholder="Abwesenheit eintragen: @lena 22.12.-2.1. Urlaub   (Taste n)"
+          oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)">
+        <div class="qa-preview" id="presencePreview">${presencePreviewHtml()}</div>
+      </div>
+    </div>`;
+}
+
+function openPresence() {
+  presenceOffsetWeeks = 0;
+  const modal = document.getElementById('modal');
+  modal.innerHTML = renderPresence();
+  openOverlay();
+  modal.classList.add('modal-presence');
+}
+
+function rerenderPresence(keepFocus = false) {
+  if (!isPresenceOpen()) return;
+  document.getElementById('modal').innerHTML = renderPresence();
+  if (keepFocus) {
+    const input = document.getElementById('presenceInput');
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+}
+
+function presenceShift(delta) {
+  presenceOffsetWeeks = delta === 0 ? 0 : presenceOffsetWeeks + delta;
+  rerenderPresence();
+}
+
+// --- Eintragen: "@lena 22.12.-2.1. Urlaub" -------------------------------
+function parseAbsence(raw) {
+  const out = { person: null, start: '', end: '', label: '', errors: [] };
+  const rest = [];
+  for (const word of String(raw || '').split(/\s+/).filter(Boolean)) {
+    if (word[0] === '@' && word.length > 1 && !out.person) {
+      const found = qaFindPerson(word.slice(1), { teamOnly: true });
+      if (found.person) out.person = found.person;
+      else out.errors.push(found.matches.length > 1 ? `@${word.slice(1)}: mehrdeutig` : `@${word.slice(1)} unbekannt`);
+      continue;
+    }
+    if (!out.start) {
+      const range = word.match(/^(.+?)[-–](.+)$/);
+      const a = range ? qaParseDate(range[1]) : qaParseDate(word);
+      const b = range ? qaParseDate(range[2]) : a;
+      if (a && b) {
+        out.start = a < b ? a : b;
+        out.end = a < b ? b : a;
+        // "fr-mo": Ende liegt vor dem Start -> naechste Woche gemeint.
+        if (range && b < a && !/\d/.test(range[2])) { out.start = a; out.end = toISO(addDays(parseISO(b), 7)); }
+        continue;
+      }
+    }
+    rest.push(word);
+  }
+  out.label = rest.join(' ').trim() || 'Urlaub';
+  if (!out.person && !out.errors.length) out.errors.push('@Person fehlt');
+  if (!out.start) out.errors.push('Zeitraum fehlt (z. B. 22.12.-2.1., morgen, fr)');
+  return out;
+}
+
+function presencePreviewHtml() {
+  if (!presenceDraft.trim()) return '@Person · Zeitraum (22.12.-2.1., mo-fr, morgen, +3) · Grund (Standard Urlaub) · ⏎ speichert · Esc';
+  const p = parseAbsence(presenceDraft);
+  const chips = [];
+  if (p.person) chips.push(`<span class="qa-chip">@${esc(p.person.name)}</span>`);
+  if (p.start) chips.push(`<span class="qa-chip">${esc(dayLabel(p.start))}${p.end !== p.start ? ` – ${esc(dayLabel(p.end))}` : ''}</span>`);
+  chips.push(`<span class="qa-chip">${esc(p.label)}</span>`);
+  return chips.join('') + p.errors.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
+    + (p.errors.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> eintragen</span>');
+}
+
+function updatePresencePreview() {
+  const el = document.getElementById('presencePreview');
+  if (el) el.innerHTML = presencePreviewHtml();
+}
+
+function saveAbsenceLine(raw) {
+  const p = parseAbsence(raw);
+  if (p.errors.length) { toast(p.errors[0], 2500, 'error'); return null; }
+  const block = {
+    id: uid(), personId: p.person.id, typ: 'abwesenheit', label: p.label,
+    start: p.start, end: p.end, done: false, jiraRef: null, jiraSummary: null, notiz: null,
+  };
+  data.blocks.push(block);
+  triageRemember('Abwesenheit', () => { data.blocks = data.blocks.filter(b => b.id !== block.id); });
+  saveData(data);
+  toast(`${p.person.name.split(' ')[0]}: ${p.label} ${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · z macht es rückgängig`, 2600);
+  return block;
+}
+
+function onPresenceInputKey(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (presenceDraft) { presenceDraft = ''; rerenderPresence(true); } else e.target.blur();
+    return;
+  }
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const block = saveAbsenceLine(presenceDraft);
+  if (!block) return;
+  presenceDraft = '';
+  // Zur Woche springen, in der die neue Abwesenheit beginnt.
+  const weeks = Math.floor((parseISO(block.start) - parseISO(presenceMonday(0))) / (7 * 86400000));
+  if (weeks < presenceOffsetWeeks || weeks >= presenceOffsetWeeks + PRESENCE_WEEKS) presenceOffsetWeeks = Math.max(0, weeks);
+  render();
+  rerenderPresence(true);
+}
+
+// --- Tasten ---------------------------------------------------------------
+// v oeffnet von ueberall (ausser beim Tippen). In der Ansicht: h/l bzw.
+// ←/→ blaettern, t heute, n eintragen, z rueckgaengig, v/Esc schliesst.
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  if (isPresenceOpen()) {
+    const map = {
+      h: () => presenceShift(-1), ArrowLeft: () => presenceShift(-1),
+      l: () => presenceShift(1), ArrowRight: () => presenceShift(1),
+      t: () => presenceShift(0),
+      n: () => document.getElementById('presenceInput')?.focus(),
+      z: () => { triageUndoLast(); rerenderPresence(); },
+      v: () => closeOverlay(),
+    };
+    if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
+    return;
+  }
+  if (e.key === 'v' && !isOverlayOpen()) { e.preventDefault(); openPresence(); }
+}, true);
+
+</script>
+<script data-source="./js/sheets.js">
+// ============================================================
+// BLAETTER — alles, was nicht taeglich abgearbeitet wird, eine Taste weg
+// ============================================================
+// Die Uebersicht zeigt nur Posteingang und Team. Meetings/Events, Merge
+// Requests und Impact/Focus kommen als Blatt von rechts, Anwesenheit (v)
+// als eigenes Raster (js/presence.js). Die Tasten gelten auf jeder Seite,
+// solange man nicht tippt. Dieselbe Taste oder Esc schliesst.
+
+const SHEETS = {
+  m: { id: 'meetings', label: 'Meetings & Events' },
+  r: { id: 'mrs', label: 'Merge Requests' },
+  i: { id: 'impact', label: 'Impact & Focus' },
+};
+let openSheetId = null;
+
+function sheetUpcoming() {
+  const today = todayStr();
+  return {
+    meetings: data.meetings.filter(m => m.type !== 'oneOnOne' && m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+    markers: (data.markers || []).filter(m => m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+
+function renderSheetBody(id) {
+  if (id === 'meetings') {
+    const { meetings, markers } = sheetUpcoming();
+    return `
+      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Nächste Meetings</span>
+        <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
+        ${renderReviewMeetingList(meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
+      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
+        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>`;
+  }
+  if (id === 'mrs') return renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>';
+  if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
+  return '';
+}
+
+function renderSheet(id) {
+  const keys = Object.entries(SHEETS);
+  return `
+    <div class="modal-header">
+      <span class="sheet-tabs">${keys.map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>
+      <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc)">&#x2715;</button>
+    </div>
+    <div class="modal-body sheet-body">${renderSheetBody(id)}</div>`;
+}
+
+function isSheetOpen() {
+  return isOverlayOpen() && document.getElementById('modal').classList.contains('modal-sheet');
+}
+
+function openSheet(id) {
+  openSheetId = id;
+  const modal = document.getElementById('modal');
+  modal.innerHTML = renderSheet(id);
+  openOverlay();
+  document.getElementById('overlay').classList.add('overlay-drawer');
+  modal.classList.add('modal-sheet');
+}
+
+// render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
+// nachdem im Blatt ein Focus geloescht wurde).
+function refreshOpenSheet() {
+  if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
+  else if (typeof isPresenceOpen === 'function' && isPresenceOpen()) rerenderPresence();
+}
+
+// Schmale Leiste unter dem Kopf der Uebersicht: was eine Taste weg ist.
+function renderSheetMenu() {
+  const today = todayStr();
+  const { meetings, markers } = sheetUpcoming();
+  const todayMeetings = meetings.filter(m => m.date === today).length;
+  const away = data.persons.filter(p => p.type !== 'kontakt' && personAbsenceOnDate(p.id, today)).length;
+  const team = data.persons.filter(p => p.type !== 'kontakt').length;
+  const openMrs = gitlabSyncData ? gitlabOpenVisible().length : 0;
+  const nextMarker = markers[0];
+  const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
+  return `
+    <div class="ov-menu">
+      ${item('v', 'Anwesenheit', `${team - away}/${team} da`, 'openPresence()')}
+      ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
+      ${item('r', 'Merge Requests', openMrs ? `${openMrs} offen` : '', "openSheet('mrs')")}
+      ${item('i', 'Impact & Focus', '', "openSheet('impact')")}
+      ${item('?', 'Tastatur', '', 'openTriageHelp()')}
+    </div>`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const sheet = SHEETS[e.key];
+  if (!sheet) return;
+  if (isSheetOpen()) {
+    e.preventDefault();
+    if (openSheetId === sheet.id) closeOverlay(); else openSheet(sheet.id);
+    return;
+  }
+  if (isOverlayOpen()) return;
+  e.preventDefault();
+  openSheet(sheet.id);
+}, true);
 
 </script>
 <script data-source="./js/search.js">
