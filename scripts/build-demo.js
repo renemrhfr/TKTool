@@ -15,6 +15,9 @@ const { installFakeFs } = require('./mock-fs');
 const root = path.resolve(__dirname, '..');
 const outputPath = path.resolve(process.argv[2] || path.join(root, 'TKTool-demo.html'));
 
+// Kennung dieses Builds: Version plus Zeitpunkt.
+const demoBuild = `${(fs.readFileSync(path.join(root, 'js', 'data.js'), 'utf8').match(/APP_VERSION = '([^']+)'/) || [])[1] || ''}-${Date.now()}`;
+
 const read = rel => fs.readFileSync(path.join(root, rel.replace(/^\.\//, '')), 'utf8');
 
 function demoBoot() {
@@ -29,7 +32,9 @@ function demoBoot() {
   let files = null;
   try {
     const saved = JSON.parse(ls.get(KEY) || 'null');
-    if (saved && saved.today === today) files = saved.files;
+    // Neuer Build = frische Daten: sonst haengt der Stand einer aelteren
+    // Demo (z. B. alles "gesehen") im Browser und die neue sieht leer aus.
+    if (saved && saved.today === today && saved.build === '__DEMO_BUILD__') files = saved.files;
   } catch {}
   if (!files) {
     const { store, jira, gitlab } = buildMockData(today);
@@ -42,7 +47,7 @@ function demoBoot() {
   installFakeFs(files);
   window.__mockOnWrite = dir => {
     if (dir !== window.__mockDir) return; // backups/ nicht mitspeichern
-    ls.set(KEY, JSON.stringify({ today, files: Object.fromEntries(dir.files) }));
+    ls.set(KEY, JSON.stringify({ today, build: '__DEMO_BUILD__', files: Object.fromEntries(dir.files) }));
   };
   window.resetDemo = () => { ls.del(KEY); location.reload(); };
   if (!ls.get('tktool-theme')) ls.set('tktool-theme', 'daylight');
@@ -69,6 +74,11 @@ function demoBoot() {
 // und kein Auto-Backup-Toast beim Start.
 function demoHandles() {
   maybeAutoBackup = async () => null;
+  // Kein IndexedDB-Cache: die Demo merkt sich ihren Stand im localStorage.
+  // Der Cache wuerde sonst den Stand einer frueheren Demo (oder vor
+  // "zuruecksetzen") wieder einmischen.
+  getCachedData = async () => null;
+  cacheData = async () => {};
   getStoredDirHandle = async () => window.__mockDir;
   getSavedDirHandle = async () => window.__mockDir;
   pickDataDirectory = async () => window.__mockDir;
@@ -92,7 +102,7 @@ html = html.replace(/<script\s+src=["']([^"']+)["']>\s*<\/script>/g, (_, src) =>
   let out = '';
   if (first) {
     first = false;
-    out += `<script data-source="demo">\n${buildMockData}\n${installFakeFs}\n(${demoBoot})();\n</script>\n`;
+    out += `<script data-source="demo">\n${buildMockData}\n${installFakeFs}\n(${String(demoBoot).replace(/__DEMO_BUILD__/g, demoBuild)})();\n</script>\n`;
   }
   out += `<script data-source="${src}">\n${read(src)}\n</script>`;
   if (/js\/data\.js$/.test(src)) out += `\n<script data-source="demo">(${demoHandles})();</script>`;
