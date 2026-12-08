@@ -55,7 +55,6 @@ function openSheet(id) {
   const modal = document.getElementById('modal');
   modal.innerHTML = renderSheet(id);
   openOverlay();
-  document.getElementById('overlay').classList.add('overlay-drawer');
   modal.classList.add('modal-sheet');
 }
 

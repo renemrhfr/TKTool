@@ -54,6 +54,20 @@ function triageLevel(entry) {
   return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
 }
 
+// Was "schlimmer" fuer diesen Eintrag heisst, im Klartext fuer den Toast.
+function triageWorseHint(entry) {
+  const hint = {
+    BLK: 'nach jeder weiteren Woche blockiert',
+    WIP: 'bei einem weiteren Auftrag parallel',
+    ALT: `wenn der Auftrag ${2 * TRIAGE_RULES.ageDays} Tage in Arbeit ist`,
+    STL: `nach ${2 * TRIAGE_RULES.stillDays} Tagen ohne Bewegung`,
+    MR: `nach ${2 * GITLAB_STALE_DAYS} Tagen ohne Review`,
+    CI: 'wenn die Pipeline 3 Tage rot ist',
+  }[entry.code];
+  return hint && entry.tone !== 'danger' || ['BLK', 'WIP'].includes(entry.code)
+    ? `Gesehen · kommt wieder ${hint}` : 'Gesehen · kommt nicht wieder, solange es so bleibt';
+}
+
 function triageHandledReason(entry) {
   if (entry.kind !== 'signal') return '';
   if (entry.taken) {
@@ -175,8 +189,14 @@ function triageSignals() {
     e.kind = 'signal';
     e.code = e.code || codeOf(e.sourceRef);
     e.taken = needsYouOpenTodo(e.sourceRef);
-    e.handled = triageHandledReason(e);
     e.age = daysSinceISO(e.since, today);
+    // "Schlimmer" = was ein "gesehen" wieder aufhebt: gelb wird rot, wenn
+    // es doppelt so lange liegt wie die Schwelle; ein Blocker steigt jede
+    // weitere Woche; WIP mit jedem zusaetzlichen Auftrag (level aus needsYou).
+    const doubled = { ALT: 2 * TRIAGE_RULES.ageDays, STL: 2 * TRIAGE_RULES.stillDays, MR: 2 * GITLAB_STALE_DAYS, CI: 3 }[e.code];
+    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.tone = 'danger';
+    if (e.code === 'BLK' && e.since) e.level = Math.floor(Math.max(0, workdaysBetween(e.since, today) - 1) / 5);
+    e.handled = triageHandledReason(e);
     e.right = e.age == null ? '' : e.age === 0 ? 'heute' : e.age === 1 ? '1 Tag' : `${e.age} Tage`;
     if (e.hrefTitle === 'In Jira öffnen') e.hrefTitle = 'Jira';
     if (e.hrefTitle === 'In GitLab öffnen') e.hrefTitle = 'GitLab';
@@ -417,7 +437,7 @@ function triageAction(action) {
       }
       triageRememberSetting('gesehen', 'seen', entry.sourceRef);
       triageSetting().seen = { ...triageSetting().seen, [entry.sourceRef]: { level: triageLevel(entry), at: todayStr() } };
-      return done('Gesehen · kommt wieder, wenn es schlimmer wird');
+      return done(triageWorseHint(entry));
 
     case 'snooze':
     case 'snoozeWeek': {

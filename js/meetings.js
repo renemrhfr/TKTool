@@ -328,6 +328,11 @@ function renderMeetingsDetailPlaceholder(upcoming) {
 }
 
 function renderMeetings() {
+  // Ein geoeffnetes Meeting bekommt die ganze Breite (js/meetingfocus.js).
+  const focused = currentView === 'meetings:detail' && data.meetings.find(m => m.id === viewState.meetingId);
+  if (focused) {
+    return `<section class="card mf" data-meeting-id="${esc(focused.id)}">${renderMeetingFocusHead(focused)}${renderMeetingDetailBody(focused)}</section>`;
+  }
   const filter = viewState.meetingFilter || 'all';
   const range = viewState.meetingRange || 'all';
   const rawQuery = viewState.meetingQuery || '';
@@ -473,7 +478,8 @@ function renderMeetingMemberLinks(personId) {
 }
 
 function toggleMeetingStatusSection() {
-  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed !== true;
+  // Standard ist zu; auf nur, solange ausdruecklich false.
+  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed === false;
   render();
 }
 
@@ -484,12 +490,18 @@ function renderMeetingStatusSection(m) {
   if (m.type !== 'oneOnOne' || !m.personId) return '';
   const person = data.persons.find(p => p.id === m.personId);
   if (!person) return '';
-  const expanded = viewState.meetingStatusCollapsed !== true;
+  const expanded = viewState.meetingStatusCollapsed === false;
+  const work = personWorkItems(person);
+  const all = work ? [...work.active, ...work.waiting, ...work.next] : [];
+  const blocked = all.filter(i => i.blockedSince).length;
+  const summary = work
+    ? [`${work.active.length} in Arbeit`, blocked ? `<span class="mf-danger">${blocked} blockiert</span>` : '', work.waiting.length ? `${work.waiting.length} wartet` : '', work.next.length ? `${work.next.length} als Nächstes` : ''].filter(Boolean).join(' · ')
+    : 'kein Jira-Stand';
   return `
-    <div class="meeting-section-card ${expanded ? 'is-expanded' : 'is-collapsed'}">
-      <button class="meeting-section-toggle" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span>Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
-        <span class="meeting-section-toggle-icon" aria-hidden="true">${expanded ? '&#8722;' : '+'}</span>
+    <div class="meeting-section-card mf-section ${expanded ? 'is-expanded' : 'is-collapsed'}">
+      <button class="meeting-section-toggle mf-section-head" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
+        <span class="mf-section-title"><kbd>w</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
+        <span class="mf-section-note">${summary}</span>
       </button>
       ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
     </div>
@@ -557,7 +569,7 @@ function renderStandupItem(meeting, item) {
         </div>`).join('')}
       <div class="standup-input-row">
         <input class="form-input standup-input" id="${standupInputId(meeting.id, item.personId, item.key)}" type="text" autocomplete="off"
-          placeholder="Stand / hängt an … (Enter speichert, springt weiter)"
+          placeholder="Stand … (!! am Anfang = blockiert)"
           onkeydown="onStandupKey(event,'${meeting.id}','work',${JSON.stringify(item.personId + '|' + item.key).replace(/"/g, '&quot;')})">
         <button class="btn btn-sm ${item.blockedSince ? 'btn-danger' : 'btn-secondary'}" type="button"
           onclick="setWorkBlocked('${item.personId}',${keyArg}, ${!item.blockedSince}, '${meeting.date || todayStr()}')"
@@ -605,7 +617,8 @@ function renderStandupRound(m) {
   return `
     ${renderUpcomingReleaseLine()}
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
-      <h3>Runde <span class="oneonone-carryover-count">${people.length} Personen${blockedCount ? ` · ${blockedCount} blockiert` : ''} · Stand ${esc(jiraSyncAgeLabel() || 'ohne Jira')}</span></h3>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
+      <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -625,7 +638,15 @@ function setStandupPersonNote(meetingId, personId, value) {
 // Maus durch. Weil render() das DOM neu baut, wird der Fokus ueber die id
 // wiederhergestellt.
 function onStandupKey(event, meetingId, kind, id) {
-  if (event.key !== 'Enter' || event.isComposing) return;
+  if (event.isComposing) return;
+  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); event.target.blur(); return; }
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const all = Array.from(document.querySelectorAll('.standup-input'));
+    const to = all[all.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (to) { event.preventDefault(); to.focus(); to.scrollIntoView({ block: 'nearest' }); }
+    return;
+  }
+  if (event.key !== 'Enter') return;
   event.preventDefault();
   const inputs = Array.from(document.querySelectorAll('.standup-input'));
   const next = inputs[inputs.indexOf(event.target) + 1];
@@ -633,7 +654,14 @@ function onStandupKey(event, meetingId, kind, id) {
   if (kind === 'work') {
     const m = data.meetings.find(x => x.id === meetingId);
     const [personId, key] = String(id).split('|');
-    if (addWorkUpdate(personId, key, event.target.value, meetingId, (m && m.date) || todayStr())) render();
+    // "!! haengt an VPN" speichert den Stand und markiert blockiert.
+    const raw = event.target.value.trim();
+    const blocked = raw.startsWith('!!');
+    const text = blocked ? raw.slice(2).trim() : raw;
+    const date = (m && m.date) || todayStr();
+    const saved = text ? addWorkUpdate(personId, key, text, meetingId, date) : false;
+    if (blocked) setWorkBlocked(personId, key, true, date);
+    else if (saved) render();
   } else {
     setStandupPersonNote(meetingId, id, event.target.value);
   }
@@ -741,7 +769,11 @@ function renderMeetingDetailBody(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
   const participants = meetingParticipants(m);
   const teamMeeting = isTeamMeeting(m);
-  const participantCard = !teamMeeting ? '' : `
+  const participantNames = participants.map(p => p.name.split(' ')[0]).join(', ');
+  const participantCard = !teamMeeting ? '' : (!mfState.participantsOpen && participants.length) ? `
+    <button type="button" class="mf-participants" onclick="mfToggleParticipants()" title="Teilnehmer ändern (t)">
+      <kbd>t</kbd> Teilnehmer (${participants.length}): ${esc(participantNames)}
+    </button>` : `
     <div class="card">
       <div class="card-header">
         <span class="card-title">Teilnehmer (${participants.length})</span>
@@ -764,39 +796,34 @@ function renderMeetingDetailBody(m) {
       </div>
     </div>
   `;
-  return `
-    ${renderMeetingInsights(m)}
-
-    ${participantCard}
-
-    ${renderStandupRound(m)}
-
-    ${renderMeetingStatusSection(m)}
-
-    ${renderOneOnOneCarryover(m)}
-
-    ${renderSeriesCarryover(m)}
-
-    <div class="meeting-detail-section meeting-detail-section-emphasis">
-      <h3>Vorbereitung</h3>
+  const prep = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
-      <button class="btn btn-sm btn-secondary" onclick="addPrepBullet('${m.id}')">+ punkt</button>
-    </div>
-
-    <div class="meeting-detail-section meeting-detail-section-emphasis">
-      <h3>Mitschrift</h3>
-      <textarea class="form-textarea" style="min-height:400px" placeholder="Notizen..."
+    </section>`;
+  const notes = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
+      <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
+        oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>
-    </div>
-
-    <div class="card meeting-detail-section-emphasis">
-      <div class="card-header">
-        <span class="card-title">Follow-ups (${linkedItems.length})</span>
-        <button class="btn btn-sm btn-secondary" onclick="openMeetingFollowUp('${m.id}')">+ Follow-up</button>
-      </div>
-      ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : '<div style="color:var(--text-muted);font-size:14px">Noch keine Follow-ups</div>'}
-    </div>
+    </section>`;
+  const followups = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>f</kbd> Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
+      ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : ''}
+    </section>`;
+  return `
+    ${renderMeetingQuick(m)}
+    ${participantCard}
+    ${renderStandupRound(m)}
+    ${renderOneOnOneTakeaways(m)}
+    ${renderSeriesCarryover(m)}
+    ${prep}
+    ${renderMeetingStatusSection(m)}
+    ${notes}
+    ${followups}
   `;
 }
 

@@ -1,0 +1,314 @@
+// ============================================================
+// MEETING-FOKUS — 1:1 und Standup ohne Ablenkung, mit Tasten
+// ============================================================
+// Ein geoeffnetes Meeting nimmt die ganze Breite ein (Liste weg, Esc
+// fuehrt zurueck). Oben eine Zeile mit den Tasten, darunter nur, was im
+// Gespraech gebraucht wird. Alles Seltene (Titel, Art, Export, Loeschen)
+// steht klein rechts im Kopf.
+//
+//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht
+//   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
+//   p  Punkt          neuer Vorbereitungspunkt
+//   n  Mitschrift
+//   w  Woran die Person arbeitet (1:1, auf/zu)
+//   s  Runde starten  (Standup: erstes Feld)
+//   t  Teilnehmer     (Team-Meetings: auf/zu)
+//   Esc zurueck zur Liste · ? Hilfe
+
+const MF_MODES = [
+  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was ist zu tun? @Person  !Datum  !!harte Frist' },
+  { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
+  { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
+];
+const mfState = { mode: 'followup', draft: '', focus: false, participantsOpen: false };
+
+function mfMeeting() {
+  return currentView === 'meetings:detail' ? data.meetings.find(m => m.id === viewState.meetingId) || null : null;
+}
+
+function mfModes(m) {
+  return m && m.type === 'oneOnOne' ? MF_MODES : MF_MODES.slice(0, 1);
+}
+
+function mfMode(m) {
+  const modes = mfModes(m);
+  return modes.find(x => x.id === mfState.mode) || modes[0];
+}
+
+// --- Kopf -----------------------------------------------------------------
+function renderMeetingFocusHead(m) {
+  const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
+  const standup = isStandupMeeting(m);
+  const keys = [
+    standup ? ['s', 'Runde', `mfStartRound()`] : null,
+    ['f', 'Follow-up', `mfOpenQuick('followup')`],
+    m.type === 'oneOnOne' ? ['h', 'Highlight', `mfOpenQuick('highlight')`] : null,
+    m.type === 'oneOnOne' ? ['c', 'Concern', `mfOpenQuick('concern')`] : null,
+    ['p', 'Punkt', `addPrepBullet('${m.id}')`],
+    ['n', 'Mitschrift', `mfFocusNotes()`],
+    m.type === 'oneOnOne' && person ? ['w', `Woran ${person.name.split(' ')[0]} arbeitet`, 'toggleMeetingStatusSection()'] : null,
+    isTeamMeeting(m) ? ['t', 'Teilnehmer', 'mfToggleParticipants()'] : null,
+    ['?', 'Tastatur', 'openMeetingFocusHelp()'],
+  ].filter(Boolean);
+  return `
+    <div class="mf-head">
+      <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
+      <div class="mf-title">
+        ${person ? personAvatar(person, 'sm') : ''}
+        <span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span>
+        <button type="button" class="mf-date" title="Datum ändern" onclick="openScheduleMeetingDate('${m.id}')">${m.date ? esc(meetingRelativeDate(m.date)) : 'ohne Datum · einplanen'}</button>
+        ${m.type === 'oneOnOne' && m.personId ? renderMeetingMemberLinks(m.personId) : ''}
+      </div>
+      <div class="mf-more">
+        ${person ? `<button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">Person</button>` : ''}
+        ${m.type !== 'oneOnOne' ? renderMeetingFormatPicker(`setMeetingFormat('${m.id}','%')`, meetingFormat(m)) : ''}
+        ${m.type !== 'oneOnOne' ? `<button type="button" class="mf-more-btn" onclick="openMeetingTitleForm('${m.id}')">Titel</button>` : ''}
+        <button type="button" class="mf-more-btn" onclick="openMeetingFollowUp('${m.id}')" title="Follow-up mit allen Feldern">Formular</button>
+        <button type="button" class="mf-more-btn" onclick="exportMeeting('${m.id}')">Export .md</button>
+        <button type="button" class="mf-more-btn is-danger" onclick="deleteMeeting('${m.id}')">Löschen</button>
+      </div>
+    </div>
+    <div class="ov-menu mf-shortcuts">
+      ${keys.map(([k, label, on]) => `<button type="button" class="ov-menu-item" onclick="${on}"><kbd>${esc(k)}</kbd><span>${esc(label)}</span></button>`).join('')}
+    </div>
+    ${renderMeetingInsightLine(m)}`;
+}
+
+// Insights als eine Zeile statt Tabelle.
+function renderMeetingInsightLine(m) {
+  const parts = [];
+  const items = meetingItems(m.id);
+  if (items.length) {
+    const done = items.filter(i => i.status === 'done').length;
+    parts.push(`Follow-ups ${done}/${items.length} erledigt`);
+  }
+  if (m.type === 'oneOnOne' && m.personId) {
+    const person = data.persons.find(p => p.id === m.personId);
+    if (person && person.pushDirection) parts.unshift(`<span class="mf-push">Push: ${esc(person.pushDirection)}</span>`);
+    const ref = m.date || todayStr();
+    const prior = data.meetings
+      .filter(x => x.type === 'oneOnOne' && x.personId === m.personId && x.id !== m.id && x.date && x.date < ref)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (prior) {
+      const gap = Math.round((parseISO(ref) - parseISO(prior.date)) / 86400000);
+      parts.push(`${gap} Tage seit letztem 1:1 (<a href="#" onclick="event.preventDefault();openMeetingDetail('${prior.id}')">${formatDateShort(prior.date)}</a>)`);
+    }
+  } else if (m.title) {
+    const prior = data.meetings.filter(x => x.title === m.title && x.id !== m.id && x.date && m.date && x.date < m.date)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (prior) parts.push(`vorheriges <a href="#" onclick="event.preventDefault();openMeetingDetail('${prior.id}')">${formatDateShort(prior.date)}</a>`);
+  }
+  return parts.length ? `<div class="mf-insights">${parts.join(' · ')}</div>` : '';
+}
+
+// --- 1:1: Mitnehmen als eine Liste --------------------------------------
+function mfTakeawayRow(item, code, tone) {
+  const today = todayStr();
+  const overdue = item.status !== 'done' && item.date && item.date < today && item.type === 'todo';
+  const right = item.type === 'todo'
+    ? (item.date ? `${overdue ? 'überfällig ' : ''}${formatDateShort(item.date)}` : '')
+    : formatDateShort(item.date);
+  const check = item.type === 'todo'
+    ? `<button class="ov-check" type="button" onclick="event.stopPropagation();toggleItem('${item.id}')" title="Erledigt">&#10003;</button>`
+    : '<span class="ov-noavatar"></span>';
+  return `
+    <div class="mf-row" onclick="openEditItem('${item.id}')" title="Bearbeiten">
+      <span class="mf-code is-${tone}">${code}</span>
+      ${check}
+      <span class="mf-text">${esc(item.text)}${item.status === 'waiting' ? ' <span class="mf-tag">wartet</span>' : ''}${item.deadline ? ' <span class="mf-tag is-danger">Frist</span>' : ''}</span>
+      <span class="mf-right ${overdue ? 'is-danger' : ''}">${esc(right)}</span>
+    </div>`;
+}
+
+function renderOneOnOneTakeaways(m) {
+  const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
+  if (m.type !== 'oneOnOne' || !person) return '';
+  const c = oneOnOneCarryover(m);
+  const rows = [
+    ...c.openFollowUps.map(i => mfTakeawayRow(i, 'FUP', 'warn')),
+    ...c.openTodos.map(i => mfTakeawayRow(i, 'TODO', 'muted')),
+  ];
+  const signals = !isSudoMode()
+    ? `<div class="mf-locked">Concerns / Wins: Sudo Mode mit Cmd/Ctrl+Shift+S</div>`
+    : c.recentSignals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('');
+  const total = carryoverCount(c);
+  return `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen aus früheren 1:1s, Todos und Signalen` : 'nichts offen'}</span></div>
+      ${rows.join('')}${signals}
+    </section>`;
+}
+
+// --- Schnellzeile ----------------------------------------------------------
+function renderMeetingQuick(m) {
+  const mode = mfMode(m);
+  const modes = mfModes(m);
+  return `
+    <div class="qa mf-quick ${mfState.focus ? 'is-active' : ''}" id="mfQuick">
+      <div class="qa-line">
+        ${modes.length > 1
+          ? modes.map(x => `<button type="button" class="qa-mode ${x.id === mode.id ? 'is-on' : ''}" onclick="mfOpenQuick('${x.id}')"><kbd>${x.key}</kbd>${esc(x.label)}</button>`).join('')
+          : `<span class="qa-current"><kbd>${mode.key}</kbd>${esc(mode.label)}</span>`}
+        <input class="qa-input" id="mfInput" autocomplete="off" spellcheck="false" value="${esc(mfState.draft)}"
+          placeholder="${esc(mode.placeholder)}"
+          oninput="mfState.draft=this.value;mfUpdatePreview()" onkeydown="onMeetingQuickKey(event)"
+          onfocus="mfState.focus=true;this.closest('.qa').classList.add('is-active')"
+          onblur="mfState.focus=false;this.closest('.qa')?.classList.remove('is-active')">
+      </div>
+      <div class="qa-preview" id="mfPreview">${mfPreviewHtml(m)}</div>
+    </div>`;
+}
+
+function mfParse(m) {
+  const mode = mfMode(m);
+  return parseQuickAdd(mfState.draft, mode.id === 'followup' ? 'todo' : mode.id);
+}
+
+function mfPreviewHtml(m) {
+  const mode = mfMode(m);
+  if (!mfState.draft.trim()) {
+    return mode.id === 'followup'
+      ? 'Wird Follow-up dieses Meetings · @Person · !Datum · !!harte Frist · Tab wechselt · ⏎ speichert · Esc'
+      : `Wird ${mode.label} für ${esc(personName(m.personId))} · ⏎ speichert · Tab wechselt · Esc`;
+  }
+  const p = mfParse(m);
+  const chips = [`<span class="qa-chip">${esc(mode.label)}</span>`];
+  const person = p.person || (m.personId ? data.persons.find(x => x.id === m.personId) : null);
+  if (person) chips.push(`<span class="qa-chip">@${esc(person.name)}</span>`);
+  if (p.deadline) chips.push(`<span class="qa-chip is-danger">harte Frist ${esc(qaDateLabel(p.deadline))}</span>`);
+  if (p.date) chips.push(`<span class="qa-chip">am ${esc(qaDateLabel(p.date))}</span>`);
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  return chips.join('') + errs.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
+    + (errs.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> speichern</span>');
+}
+
+function mfUpdatePreview() {
+  const m = mfMeeting();
+  const el = document.getElementById('mfPreview');
+  if (m && el) el.innerHTML = mfPreviewHtml(m);
+}
+
+function mfOpenQuick(modeId) {
+  mfState.mode = modeId;
+  const m = mfMeeting();
+  const box = document.getElementById('mfQuick');
+  if (m && box) box.outerHTML = renderMeetingQuick(m);
+  const input = document.getElementById('mfInput');
+  if (!input) return;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  input.scrollIntoView({ block: 'nearest' });
+}
+
+function onMeetingQuickKey(e) {
+  const m = mfMeeting();
+  if (!m) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (mfState.draft) { mfState.draft = ''; e.target.value = ''; mfUpdatePreview(); } else e.target.blur();
+    return;
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const modes = mfModes(m);
+    const i = modes.findIndex(x => x.id === mfMode(m).id);
+    mfOpenQuick(modes[(i + (e.shiftKey ? -1 : 1) + modes.length) % modes.length].id);
+    return;
+  }
+  if (e.key === 'Enter') { e.preventDefault(); saveMeetingQuick(m); }
+}
+
+function saveMeetingQuick(m) {
+  const mode = mfMode(m);
+  const p = mfParse(m);
+  if (!p.text) { toast('Text fehlt', 2000, 'error'); return; }
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  if (errs.length) { toast(errs[0], 2500, 'error'); return; }
+  const personId = p.person ? p.person.id : (m.personId || null);
+  const today = todayStr();
+  let item;
+  if (mode.id === 'followup') {
+    const date = p.deadline || p.date || m.date || today;
+    item = { id: uid(), type: 'todo', status: 'todo', text: p.text, personId, meetingId: m.id, date, month: date.slice(0, 7), deadline: !!p.deadline, notes: null };
+  } else {
+    const date = p.date || m.date || today;
+    item = { id: uid(), type: mode.id, status: 'done', text: p.text, personId, meetingId: null, date, month: date.slice(0, 7), notes: null };
+  }
+  data.items.push(item);
+  triageRemember(mode.label, () => { data.items = data.items.filter(i => i.id !== item.id); });
+  mfState.draft = '';
+  saveData(data);
+  toast(`${mode.label} gespeichert`, 1800);
+  render();
+  setTimeout(() => mfOpenQuick(mode.id), 0);
+}
+
+// --- Aktionen ---------------------------------------------------------------
+function mfFocusNotes() {
+  const el = document.getElementById('mfNotes');
+  if (!el) return;
+  el.focus();
+  el.setSelectionRange(el.value.length, el.value.length);
+  el.scrollIntoView({ block: 'center' });
+}
+
+function mfStartRound() {
+  const first = document.querySelector('.standup-input');
+  if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
+}
+
+function mfToggleParticipants() {
+  mfState.participantsOpen = !mfState.participantsOpen;
+  render();
+}
+
+function mfAutoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.max(140, el.scrollHeight + 2) + 'px';
+}
+
+function openMeetingFocusHelp() {
+  const rows = [
+    ['s', 'Standup: Runde starten (erstes Feld)'],
+    ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['↑ ↓', 'Standup: Feld wechseln'],
+    ['!!', 'Standup: am Anfang des Stands = blockiert'],
+    ['f', 'Follow-up erfassen (@Person, !Datum, !!harte Frist)'],
+    ['h / c', '1:1: Highlight / Concern für die Person'],
+    ['Tab', 'in der Zeile: Art wechseln'],
+    ['p', 'neuer Vorbereitungspunkt'],
+    ['n', 'Mitschrift'],
+    ['w', '1:1: Woran die Person arbeitet'],
+    ['t', 'Teilnehmer ändern'],
+    ['Esc', 'Feld verlassen · zurück zur Liste'],
+    ['z', 'letzte Erfassung rückgängig'],
+  ];
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header"><span class="modal-title">Tastatur im Meeting</span><button class="modal-close" onclick="closeOverlay()">&#x2715;</button></div>
+    <div class="modal-body"><table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table></div>`;
+  openOverlay();
+}
+
+document.addEventListener('keydown', e => {
+  if (!String(currentView).startsWith('meetings:detail') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isOverlayOpen() || isTypingTarget(e.target)) return;
+  const m = mfMeeting();
+  if (!m) return;
+  const modes = mfModes(m);
+  const mode = modes.find(x => x.key === e.key);
+  const map = {
+    Escape: () => navigate('meetings'),
+    s: () => isStandupMeeting(m) && mfStartRound(),
+    p: () => addPrepBullet(m.id),
+    n: () => mfFocusNotes(),
+    w: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
+    t: () => isTeamMeeting(m) && mfToggleParticipants(),
+    z: () => { triageUndoLast(); },
+    '?': () => openMeetingFocusHelp(),
+  };
+  if (mode) { e.preventDefault(); mfOpenQuick(mode.id); return; }
+  if (!map[e.key]) return;
+  e.preventDefault();
+  map[e.key]();
+});

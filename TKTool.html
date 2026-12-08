@@ -6319,10 +6319,8 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-menu-item:hover { background: var(--surface-hover); border-color: var(--border); }
 .ov-menu-note { color: var(--text-muted); font-size: 12px; }
 
-.overlay-drawer .modal.modal-sheet { max-width: min(980px, 94vw); width: 100%; overflow-y: auto; }
-/* Seitenblatt: bündig oben/unten/rechts, auch gegen Theme-Overlay-Padding und -Radius */
-body .overlay.overlay-drawer { padding: 0; align-items: stretch; justify-content: flex-end; }
-body .overlay.overlay-drawer .modal.modal-sheet { margin: 0; height: 100vh; max-height: 100vh; border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0; }
+/* Blaetter m/r/i: gleiche Form wie Anwesenheit (v), mittig */
+.modal.modal-sheet { max-width: min(1180px, 96vw); width: 100%; max-height: 86vh; overflow-y: auto; }
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .sheet-tab { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .sheet-tab.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
@@ -6540,6 +6538,65 @@ body[data-theme] .page-head-reviews .dashboard-link-title { font-size: 13px; col
 .page-head-reviews .dashboard-link-edit { position: absolute; right: -6px; top: -4px; }
 .page-head-reviews .dashboard-sync-age { font-size: 12px; }
 body .card.ov-inbox { padding-top: 6px; }
+
+/* ============================================================
+   MEETING-FOKUS (js/meetingfocus.js): ganze Breite, Tasten oben
+   ============================================================ */
+.card.mf { padding: 14px 20px 20px; }
+.mf-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mf-back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; font: inherit; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+.mf-back:hover { color: var(--text); }
+.mf-title { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+.mf-title-text { font-size: 19px; font-weight: 650; color: var(--text); letter-spacing: -0.01em; }
+.mf-date { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 1px 10px; font: inherit; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.mf-title .meeting-member-links { margin: 0; }
+.mf-more { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.mf-more-btn { border: 0; background: none; padding: 3px 7px; border-radius: 6px; font: inherit; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+.mf-more-btn:hover { background: var(--surface-hover); color: var(--text); }
+.mf-more-btn.is-danger:hover { color: var(--danger); }
+.mf-more .meeting-format-picker { transform: scale(.9); }
+.ov-menu.mf-shortcuts { margin: 8px 0 4px -4px; }
+.mf-insights { font-size: 12.5px; color: var(--text-muted); margin: 0 0 10px; }
+.mf-push { color: var(--text-secondary); font-weight: 600; }
+.mf-quick { margin: 6px 0 12px; }
+.mf-quick .qa-line { gap: 6px; }
+.mf-quick .qa-mode, .mf-quick .qa-current { white-space: nowrap; flex-shrink: 0; }
+.mf-quick .qa-input { font-size: 14.5px; padding: 5px 2px; }
+.mf-quick .qa-current { display: inline-flex; }
+.mf-quick:not(.is-active) .qa-mode:not(.is-on) { display: none; }
+.mf-section { border-top: 1px solid var(--border); padding: 10px 0 6px; margin: 0; }
+.mf-section.meeting-section-card { border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; background: none; box-shadow: none; }
+.mf-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; border: 0; background: none; padding: 0 0 6px; font: inherit; text-align: left; cursor: default; }
+button.mf-section-head { cursor: pointer; }
+.mf-section-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); font-size: 13.5px; }
+.mf-section-note { font-size: 12px; color: var(--text-muted); }
+.mf-danger { color: var(--danger); font-weight: 600; }
+.mf-hints { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+.mf-hints kbd + kbd { margin-left: 2px; }
+.mf-row { display: grid; grid-template-columns: 3.6em 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+.mf-row:hover { background: var(--surface-hover); }
+.mf-code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+.mf-code.is-warn { color: var(--warning); }
+.mf-code.is-ok { color: var(--success); }
+.mf-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.mf-tag { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+.mf-tag.is-danger { color: var(--danger); }
+.mf-right { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mf-right.is-danger { color: var(--danger); font-weight: 600; }
+.mf-locked { font-size: 12px; color: var(--text-muted); padding: 4px 8px; }
+.mf-notes { min-height: 140px; resize: vertical; }
+.mf-participants { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 0 10px; font: inherit; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
+.mf-participants:hover { color: var(--text); }
+.mf .standup-round { border: 0; padding: 0; background: none; box-shadow: none; border-top: 1px solid var(--border); padding-top: 10px; margin: 0; }
+.mf .standup-input-row .btn { padding: 2px 8px; font-size: 11.5px; background: none; box-shadow: none; }
+.mf .standup-input-row .btn:not(.btn-danger) { color: var(--text-muted); border-color: transparent; }
+.mf .standup-input-row .btn:not(.btn-danger):hover { color: var(--danger); border-color: var(--danger); }
+body[data-theme] .card.mf .standup-round { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; padding: 10px 0 6px; }
+body[data-theme] .card.mf .standup-input { background: transparent; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; padding: 3px 2px; font-size: 13px; box-shadow: none; }
+body[data-theme] .card.mf .standup-input:focus { border-bottom: 1px solid var(--accent); background: var(--surface-hover); box-shadow: none; }
+body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted); opacity: .6; }
+.mf .standup-person-body { gap: 4px; }
+.mf .standup-block { padding-top: 2px; padding-bottom: 2px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -8396,8 +8453,8 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
     </div>
     <nav class="nav" id="nav">
       <button data-view="reviews" class="active" title="Übersicht (Alt+1)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="nav-label">Übersicht</span></button>
-      <button data-view="planung" title="Teamboard (Alt+2)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h6M10 17h7"/></svg><span class="nav-label">Teamboard</span></button>
-      <button data-view="overview" title="Aufgaben (Alt+3)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span class="nav-label">Aufgaben</span></button>
+      <button data-view="overview" title="Aufgaben (Alt+2)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span class="nav-label">Aufgaben</span></button>
+      <button data-view="planung" title="Teamboard (Alt+3)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h6M10 17h7"/></svg><span class="nav-label">Teamboard</span></button>
       <button data-view="meetings" title="Meetings (Alt+4)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span class="nav-label">Meetings</span></button>
       <button data-view="team" title="Team (Alt+5)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="nav-label">Team</span></button>
       <button data-view="notizen" title="Persönliche Notizen (Sudo, Alt+6)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="nav-label">Notizen</span></button>
@@ -8448,7 +8505,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.118';
+const APP_VERSION = '1.0.119';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13025,6 +13082,11 @@ function renderMeetingsDetailPlaceholder(upcoming) {
 }
 
 function renderMeetings() {
+  // Ein geoeffnetes Meeting bekommt die ganze Breite (js/meetingfocus.js).
+  const focused = currentView === 'meetings:detail' && data.meetings.find(m => m.id === viewState.meetingId);
+  if (focused) {
+    return `<section class="card mf" data-meeting-id="${esc(focused.id)}">${renderMeetingFocusHead(focused)}${renderMeetingDetailBody(focused)}</section>`;
+  }
   const filter = viewState.meetingFilter || 'all';
   const range = viewState.meetingRange || 'all';
   const rawQuery = viewState.meetingQuery || '';
@@ -13170,7 +13232,8 @@ function renderMeetingMemberLinks(personId) {
 }
 
 function toggleMeetingStatusSection() {
-  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed !== true;
+  // Standard ist zu; auf nur, solange ausdruecklich false.
+  viewState.meetingStatusCollapsed = viewState.meetingStatusCollapsed === false;
   render();
 }
 
@@ -13181,12 +13244,18 @@ function renderMeetingStatusSection(m) {
   if (m.type !== 'oneOnOne' || !m.personId) return '';
   const person = data.persons.find(p => p.id === m.personId);
   if (!person) return '';
-  const expanded = viewState.meetingStatusCollapsed !== true;
+  const expanded = viewState.meetingStatusCollapsed === false;
+  const work = personWorkItems(person);
+  const all = work ? [...work.active, ...work.waiting, ...work.next] : [];
+  const blocked = all.filter(i => i.blockedSince).length;
+  const summary = work
+    ? [`${work.active.length} in Arbeit`, blocked ? `<span class="mf-danger">${blocked} blockiert</span>` : '', work.waiting.length ? `${work.waiting.length} wartet` : '', work.next.length ? `${work.next.length} als Nächstes` : ''].filter(Boolean).join(' · ')
+    : 'kein Jira-Stand';
   return `
-    <div class="meeting-section-card ${expanded ? 'is-expanded' : 'is-collapsed'}">
-      <button class="meeting-section-toggle" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span>Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
-        <span class="meeting-section-toggle-icon" aria-hidden="true">${expanded ? '&#8722;' : '+'}</span>
+    <div class="meeting-section-card mf-section ${expanded ? 'is-expanded' : 'is-collapsed'}">
+      <button class="meeting-section-toggle mf-section-head" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
+        <span class="mf-section-title"><kbd>w</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
+        <span class="mf-section-note">${summary}</span>
       </button>
       ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
     </div>
@@ -13254,7 +13323,7 @@ function renderStandupItem(meeting, item) {
         </div>`).join('')}
       <div class="standup-input-row">
         <input class="form-input standup-input" id="${standupInputId(meeting.id, item.personId, item.key)}" type="text" autocomplete="off"
-          placeholder="Stand / hängt an … (Enter speichert, springt weiter)"
+          placeholder="Stand … (!! am Anfang = blockiert)"
           onkeydown="onStandupKey(event,'${meeting.id}','work',${JSON.stringify(item.personId + '|' + item.key).replace(/"/g, '&quot;')})">
         <button class="btn btn-sm ${item.blockedSince ? 'btn-danger' : 'btn-secondary'}" type="button"
           onclick="setWorkBlocked('${item.personId}',${keyArg}, ${!item.blockedSince}, '${meeting.date || todayStr()}')"
@@ -13302,7 +13371,8 @@ function renderStandupRound(m) {
   return `
     ${renderUpcomingReleaseLine()}
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round">
-      <h3>Runde <span class="oneonone-carryover-count">${people.length} Personen${blockedCount ? ` · ${blockedCount} blockiert` : ''} · Stand ${esc(jiraSyncAgeLabel() || 'ohne Jira')}</span></h3>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
+      <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -13322,7 +13392,15 @@ function setStandupPersonNote(meetingId, personId, value) {
 // Maus durch. Weil render() das DOM neu baut, wird der Fokus ueber die id
 // wiederhergestellt.
 function onStandupKey(event, meetingId, kind, id) {
-  if (event.key !== 'Enter' || event.isComposing) return;
+  if (event.isComposing) return;
+  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); event.target.blur(); return; }
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const all = Array.from(document.querySelectorAll('.standup-input'));
+    const to = all[all.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (to) { event.preventDefault(); to.focus(); to.scrollIntoView({ block: 'nearest' }); }
+    return;
+  }
+  if (event.key !== 'Enter') return;
   event.preventDefault();
   const inputs = Array.from(document.querySelectorAll('.standup-input'));
   const next = inputs[inputs.indexOf(event.target) + 1];
@@ -13330,7 +13408,14 @@ function onStandupKey(event, meetingId, kind, id) {
   if (kind === 'work') {
     const m = data.meetings.find(x => x.id === meetingId);
     const [personId, key] = String(id).split('|');
-    if (addWorkUpdate(personId, key, event.target.value, meetingId, (m && m.date) || todayStr())) render();
+    // "!! haengt an VPN" speichert den Stand und markiert blockiert.
+    const raw = event.target.value.trim();
+    const blocked = raw.startsWith('!!');
+    const text = blocked ? raw.slice(2).trim() : raw;
+    const date = (m && m.date) || todayStr();
+    const saved = text ? addWorkUpdate(personId, key, text, meetingId, date) : false;
+    if (blocked) setWorkBlocked(personId, key, true, date);
+    else if (saved) render();
   } else {
     setStandupPersonNote(meetingId, id, event.target.value);
   }
@@ -13438,7 +13523,11 @@ function renderMeetingDetailBody(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
   const participants = meetingParticipants(m);
   const teamMeeting = isTeamMeeting(m);
-  const participantCard = !teamMeeting ? '' : `
+  const participantNames = participants.map(p => p.name.split(' ')[0]).join(', ');
+  const participantCard = !teamMeeting ? '' : (!mfState.participantsOpen && participants.length) ? `
+    <button type="button" class="mf-participants" onclick="mfToggleParticipants()" title="Teilnehmer ändern (t)">
+      <kbd>t</kbd> Teilnehmer (${participants.length}): ${esc(participantNames)}
+    </button>` : `
     <div class="card">
       <div class="card-header">
         <span class="card-title">Teilnehmer (${participants.length})</span>
@@ -13461,39 +13550,34 @@ function renderMeetingDetailBody(m) {
       </div>
     </div>
   `;
-  return `
-    ${renderMeetingInsights(m)}
-
-    ${participantCard}
-
-    ${renderStandupRound(m)}
-
-    ${renderMeetingStatusSection(m)}
-
-    ${renderOneOnOneCarryover(m)}
-
-    ${renderSeriesCarryover(m)}
-
-    <div class="meeting-detail-section meeting-detail-section-emphasis">
-      <h3>Vorbereitung</h3>
+  const prep = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
-      <button class="btn btn-sm btn-secondary" onclick="addPrepBullet('${m.id}')">+ punkt</button>
-    </div>
-
-    <div class="meeting-detail-section meeting-detail-section-emphasis">
-      <h3>Mitschrift</h3>
-      <textarea class="form-textarea" style="min-height:400px" placeholder="Notizen..."
+    </section>`;
+  const notes = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
+      <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
+        oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>
-    </div>
-
-    <div class="card meeting-detail-section-emphasis">
-      <div class="card-header">
-        <span class="card-title">Follow-ups (${linkedItems.length})</span>
-        <button class="btn btn-sm btn-secondary" onclick="openMeetingFollowUp('${m.id}')">+ Follow-up</button>
-      </div>
-      ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : '<div style="color:var(--text-muted);font-size:14px">Noch keine Follow-ups</div>'}
-    </div>
+    </section>`;
+  const followups = `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>f</kbd> Follow-ups dieses Meetings</span><span class="mf-section-note">${linkedItems.length ? `${linkedItems.filter(i => i.status === 'done').length}/${linkedItems.length} erledigt` : 'noch keine'}</span></div>
+      ${linkedItems.length ? `<ul class="item-list">${linkedItems.map(item => renderItem(item)).join('')}</ul>` : ''}
+    </section>`;
+  return `
+    ${renderMeetingQuick(m)}
+    ${participantCard}
+    ${renderStandupRound(m)}
+    ${renderOneOnOneTakeaways(m)}
+    ${renderSeriesCarryover(m)}
+    ${prep}
+    ${renderMeetingStatusSection(m)}
+    ${notes}
+    ${followups}
   `;
 }
 
@@ -14693,6 +14777,20 @@ function triageLevel(entry) {
   return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
 }
 
+// Was "schlimmer" fuer diesen Eintrag heisst, im Klartext fuer den Toast.
+function triageWorseHint(entry) {
+  const hint = {
+    BLK: 'nach jeder weiteren Woche blockiert',
+    WIP: 'bei einem weiteren Auftrag parallel',
+    ALT: `wenn der Auftrag ${2 * TRIAGE_RULES.ageDays} Tage in Arbeit ist`,
+    STL: `nach ${2 * TRIAGE_RULES.stillDays} Tagen ohne Bewegung`,
+    MR: `nach ${2 * GITLAB_STALE_DAYS} Tagen ohne Review`,
+    CI: 'wenn die Pipeline 3 Tage rot ist',
+  }[entry.code];
+  return hint && entry.tone !== 'danger' || ['BLK', 'WIP'].includes(entry.code)
+    ? `Gesehen · kommt wieder ${hint}` : 'Gesehen · kommt nicht wieder, solange es so bleibt';
+}
+
 function triageHandledReason(entry) {
   if (entry.kind !== 'signal') return '';
   if (entry.taken) {
@@ -14814,8 +14912,14 @@ function triageSignals() {
     e.kind = 'signal';
     e.code = e.code || codeOf(e.sourceRef);
     e.taken = needsYouOpenTodo(e.sourceRef);
-    e.handled = triageHandledReason(e);
     e.age = daysSinceISO(e.since, today);
+    // "Schlimmer" = was ein "gesehen" wieder aufhebt: gelb wird rot, wenn
+    // es doppelt so lange liegt wie die Schwelle; ein Blocker steigt jede
+    // weitere Woche; WIP mit jedem zusaetzlichen Auftrag (level aus needsYou).
+    const doubled = { ALT: 2 * TRIAGE_RULES.ageDays, STL: 2 * TRIAGE_RULES.stillDays, MR: 2 * GITLAB_STALE_DAYS, CI: 3 }[e.code];
+    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.tone = 'danger';
+    if (e.code === 'BLK' && e.since) e.level = Math.floor(Math.max(0, workdaysBetween(e.since, today) - 1) / 5);
+    e.handled = triageHandledReason(e);
     e.right = e.age == null ? '' : e.age === 0 ? 'heute' : e.age === 1 ? '1 Tag' : `${e.age} Tage`;
     if (e.hrefTitle === 'In Jira öffnen') e.hrefTitle = 'Jira';
     if (e.hrefTitle === 'In GitLab öffnen') e.hrefTitle = 'GitLab';
@@ -15056,7 +15160,7 @@ function triageAction(action) {
       }
       triageRememberSetting('gesehen', 'seen', entry.sourceRef);
       triageSetting().seen = { ...triageSetting().seen, [entry.sourceRef]: { level: triageLevel(entry), at: todayStr() } };
-      return done('Gesehen · kommt wieder, wenn es schlimmer wird');
+      return done(triageWorseHint(entry));
 
     case 'snooze':
     case 'snoozeWeek': {
@@ -15855,7 +15959,6 @@ function openSheet(id) {
   const modal = document.getElementById('modal');
   modal.innerHTML = renderSheet(id);
   openOverlay();
-  document.getElementById('overlay').classList.add('overlay-drawer');
   modal.classList.add('modal-sheet');
 }
 
@@ -15899,6 +16002,323 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   openSheet(sheet.id);
 }, true);
+
+</script>
+<script data-source="./js/meetingfocus.js">
+// ============================================================
+// MEETING-FOKUS — 1:1 und Standup ohne Ablenkung, mit Tasten
+// ============================================================
+// Ein geoeffnetes Meeting nimmt die ganze Breite ein (Liste weg, Esc
+// fuehrt zurueck). Oben eine Zeile mit den Tasten, darunter nur, was im
+// Gespraech gebraucht wird. Alles Seltene (Titel, Art, Export, Loeschen)
+// steht klein rechts im Kopf.
+//
+//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht
+//   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
+//   p  Punkt          neuer Vorbereitungspunkt
+//   n  Mitschrift
+//   w  Woran die Person arbeitet (1:1, auf/zu)
+//   s  Runde starten  (Standup: erstes Feld)
+//   t  Teilnehmer     (Team-Meetings: auf/zu)
+//   Esc zurueck zur Liste · ? Hilfe
+
+const MF_MODES = [
+  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was ist zu tun? @Person  !Datum  !!harte Frist' },
+  { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
+  { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
+];
+const mfState = { mode: 'followup', draft: '', focus: false, participantsOpen: false };
+
+function mfMeeting() {
+  return currentView === 'meetings:detail' ? data.meetings.find(m => m.id === viewState.meetingId) || null : null;
+}
+
+function mfModes(m) {
+  return m && m.type === 'oneOnOne' ? MF_MODES : MF_MODES.slice(0, 1);
+}
+
+function mfMode(m) {
+  const modes = mfModes(m);
+  return modes.find(x => x.id === mfState.mode) || modes[0];
+}
+
+// --- Kopf -----------------------------------------------------------------
+function renderMeetingFocusHead(m) {
+  const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
+  const standup = isStandupMeeting(m);
+  const keys = [
+    standup ? ['s', 'Runde', `mfStartRound()`] : null,
+    ['f', 'Follow-up', `mfOpenQuick('followup')`],
+    m.type === 'oneOnOne' ? ['h', 'Highlight', `mfOpenQuick('highlight')`] : null,
+    m.type === 'oneOnOne' ? ['c', 'Concern', `mfOpenQuick('concern')`] : null,
+    ['p', 'Punkt', `addPrepBullet('${m.id}')`],
+    ['n', 'Mitschrift', `mfFocusNotes()`],
+    m.type === 'oneOnOne' && person ? ['w', `Woran ${person.name.split(' ')[0]} arbeitet`, 'toggleMeetingStatusSection()'] : null,
+    isTeamMeeting(m) ? ['t', 'Teilnehmer', 'mfToggleParticipants()'] : null,
+    ['?', 'Tastatur', 'openMeetingFocusHelp()'],
+  ].filter(Boolean);
+  return `
+    <div class="mf-head">
+      <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
+      <div class="mf-title">
+        ${person ? personAvatar(person, 'sm') : ''}
+        <span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span>
+        <button type="button" class="mf-date" title="Datum ändern" onclick="openScheduleMeetingDate('${m.id}')">${m.date ? esc(meetingRelativeDate(m.date)) : 'ohne Datum · einplanen'}</button>
+        ${m.type === 'oneOnOne' && m.personId ? renderMeetingMemberLinks(m.personId) : ''}
+      </div>
+      <div class="mf-more">
+        ${person ? `<button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">Person</button>` : ''}
+        ${m.type !== 'oneOnOne' ? renderMeetingFormatPicker(`setMeetingFormat('${m.id}','%')`, meetingFormat(m)) : ''}
+        ${m.type !== 'oneOnOne' ? `<button type="button" class="mf-more-btn" onclick="openMeetingTitleForm('${m.id}')">Titel</button>` : ''}
+        <button type="button" class="mf-more-btn" onclick="openMeetingFollowUp('${m.id}')" title="Follow-up mit allen Feldern">Formular</button>
+        <button type="button" class="mf-more-btn" onclick="exportMeeting('${m.id}')">Export .md</button>
+        <button type="button" class="mf-more-btn is-danger" onclick="deleteMeeting('${m.id}')">Löschen</button>
+      </div>
+    </div>
+    <div class="ov-menu mf-shortcuts">
+      ${keys.map(([k, label, on]) => `<button type="button" class="ov-menu-item" onclick="${on}"><kbd>${esc(k)}</kbd><span>${esc(label)}</span></button>`).join('')}
+    </div>
+    ${renderMeetingInsightLine(m)}`;
+}
+
+// Insights als eine Zeile statt Tabelle.
+function renderMeetingInsightLine(m) {
+  const parts = [];
+  const items = meetingItems(m.id);
+  if (items.length) {
+    const done = items.filter(i => i.status === 'done').length;
+    parts.push(`Follow-ups ${done}/${items.length} erledigt`);
+  }
+  if (m.type === 'oneOnOne' && m.personId) {
+    const person = data.persons.find(p => p.id === m.personId);
+    if (person && person.pushDirection) parts.unshift(`<span class="mf-push">Push: ${esc(person.pushDirection)}</span>`);
+    const ref = m.date || todayStr();
+    const prior = data.meetings
+      .filter(x => x.type === 'oneOnOne' && x.personId === m.personId && x.id !== m.id && x.date && x.date < ref)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (prior) {
+      const gap = Math.round((parseISO(ref) - parseISO(prior.date)) / 86400000);
+      parts.push(`${gap} Tage seit letztem 1:1 (<a href="#" onclick="event.preventDefault();openMeetingDetail('${prior.id}')">${formatDateShort(prior.date)}</a>)`);
+    }
+  } else if (m.title) {
+    const prior = data.meetings.filter(x => x.title === m.title && x.id !== m.id && x.date && m.date && x.date < m.date)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (prior) parts.push(`vorheriges <a href="#" onclick="event.preventDefault();openMeetingDetail('${prior.id}')">${formatDateShort(prior.date)}</a>`);
+  }
+  return parts.length ? `<div class="mf-insights">${parts.join(' · ')}</div>` : '';
+}
+
+// --- 1:1: Mitnehmen als eine Liste --------------------------------------
+function mfTakeawayRow(item, code, tone) {
+  const today = todayStr();
+  const overdue = item.status !== 'done' && item.date && item.date < today && item.type === 'todo';
+  const right = item.type === 'todo'
+    ? (item.date ? `${overdue ? 'überfällig ' : ''}${formatDateShort(item.date)}` : '')
+    : formatDateShort(item.date);
+  const check = item.type === 'todo'
+    ? `<button class="ov-check" type="button" onclick="event.stopPropagation();toggleItem('${item.id}')" title="Erledigt">&#10003;</button>`
+    : '<span class="ov-noavatar"></span>';
+  return `
+    <div class="mf-row" onclick="openEditItem('${item.id}')" title="Bearbeiten">
+      <span class="mf-code is-${tone}">${code}</span>
+      ${check}
+      <span class="mf-text">${esc(item.text)}${item.status === 'waiting' ? ' <span class="mf-tag">wartet</span>' : ''}${item.deadline ? ' <span class="mf-tag is-danger">Frist</span>' : ''}</span>
+      <span class="mf-right ${overdue ? 'is-danger' : ''}">${esc(right)}</span>
+    </div>`;
+}
+
+function renderOneOnOneTakeaways(m) {
+  const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
+  if (m.type !== 'oneOnOne' || !person) return '';
+  const c = oneOnOneCarryover(m);
+  const rows = [
+    ...c.openFollowUps.map(i => mfTakeawayRow(i, 'FUP', 'warn')),
+    ...c.openTodos.map(i => mfTakeawayRow(i, 'TODO', 'muted')),
+  ];
+  const signals = !isSudoMode()
+    ? `<div class="mf-locked">Concerns / Wins: Sudo Mode mit Cmd/Ctrl+Shift+S</div>`
+    : c.recentSignals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('');
+  const total = carryoverCount(c);
+  return `
+    <section class="mf-section">
+      <div class="mf-section-head"><span class="mf-section-title">Mitnehmen</span><span class="mf-section-note">${total ? `${total} offen aus früheren 1:1s, Todos und Signalen` : 'nichts offen'}</span></div>
+      ${rows.join('')}${signals}
+    </section>`;
+}
+
+// --- Schnellzeile ----------------------------------------------------------
+function renderMeetingQuick(m) {
+  const mode = mfMode(m);
+  const modes = mfModes(m);
+  return `
+    <div class="qa mf-quick ${mfState.focus ? 'is-active' : ''}" id="mfQuick">
+      <div class="qa-line">
+        ${modes.length > 1
+          ? modes.map(x => `<button type="button" class="qa-mode ${x.id === mode.id ? 'is-on' : ''}" onclick="mfOpenQuick('${x.id}')"><kbd>${x.key}</kbd>${esc(x.label)}</button>`).join('')
+          : `<span class="qa-current"><kbd>${mode.key}</kbd>${esc(mode.label)}</span>`}
+        <input class="qa-input" id="mfInput" autocomplete="off" spellcheck="false" value="${esc(mfState.draft)}"
+          placeholder="${esc(mode.placeholder)}"
+          oninput="mfState.draft=this.value;mfUpdatePreview()" onkeydown="onMeetingQuickKey(event)"
+          onfocus="mfState.focus=true;this.closest('.qa').classList.add('is-active')"
+          onblur="mfState.focus=false;this.closest('.qa')?.classList.remove('is-active')">
+      </div>
+      <div class="qa-preview" id="mfPreview">${mfPreviewHtml(m)}</div>
+    </div>`;
+}
+
+function mfParse(m) {
+  const mode = mfMode(m);
+  return parseQuickAdd(mfState.draft, mode.id === 'followup' ? 'todo' : mode.id);
+}
+
+function mfPreviewHtml(m) {
+  const mode = mfMode(m);
+  if (!mfState.draft.trim()) {
+    return mode.id === 'followup'
+      ? 'Wird Follow-up dieses Meetings · @Person · !Datum · !!harte Frist · Tab wechselt · ⏎ speichert · Esc'
+      : `Wird ${mode.label} für ${esc(personName(m.personId))} · ⏎ speichert · Tab wechselt · Esc`;
+  }
+  const p = mfParse(m);
+  const chips = [`<span class="qa-chip">${esc(mode.label)}</span>`];
+  const person = p.person || (m.personId ? data.persons.find(x => x.id === m.personId) : null);
+  if (person) chips.push(`<span class="qa-chip">@${esc(person.name)}</span>`);
+  if (p.deadline) chips.push(`<span class="qa-chip is-danger">harte Frist ${esc(qaDateLabel(p.deadline))}</span>`);
+  if (p.date) chips.push(`<span class="qa-chip">am ${esc(qaDateLabel(p.date))}</span>`);
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  return chips.join('') + errs.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
+    + (errs.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> speichern</span>');
+}
+
+function mfUpdatePreview() {
+  const m = mfMeeting();
+  const el = document.getElementById('mfPreview');
+  if (m && el) el.innerHTML = mfPreviewHtml(m);
+}
+
+function mfOpenQuick(modeId) {
+  mfState.mode = modeId;
+  const m = mfMeeting();
+  const box = document.getElementById('mfQuick');
+  if (m && box) box.outerHTML = renderMeetingQuick(m);
+  const input = document.getElementById('mfInput');
+  if (!input) return;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  input.scrollIntoView({ block: 'nearest' });
+}
+
+function onMeetingQuickKey(e) {
+  const m = mfMeeting();
+  if (!m) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (mfState.draft) { mfState.draft = ''; e.target.value = ''; mfUpdatePreview(); } else e.target.blur();
+    return;
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const modes = mfModes(m);
+    const i = modes.findIndex(x => x.id === mfMode(m).id);
+    mfOpenQuick(modes[(i + (e.shiftKey ? -1 : 1) + modes.length) % modes.length].id);
+    return;
+  }
+  if (e.key === 'Enter') { e.preventDefault(); saveMeetingQuick(m); }
+}
+
+function saveMeetingQuick(m) {
+  const mode = mfMode(m);
+  const p = mfParse(m);
+  if (!p.text) { toast('Text fehlt', 2000, 'error'); return; }
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  if (errs.length) { toast(errs[0], 2500, 'error'); return; }
+  const personId = p.person ? p.person.id : (m.personId || null);
+  const today = todayStr();
+  let item;
+  if (mode.id === 'followup') {
+    const date = p.deadline || p.date || m.date || today;
+    item = { id: uid(), type: 'todo', status: 'todo', text: p.text, personId, meetingId: m.id, date, month: date.slice(0, 7), deadline: !!p.deadline, notes: null };
+  } else {
+    const date = p.date || m.date || today;
+    item = { id: uid(), type: mode.id, status: 'done', text: p.text, personId, meetingId: null, date, month: date.slice(0, 7), notes: null };
+  }
+  data.items.push(item);
+  triageRemember(mode.label, () => { data.items = data.items.filter(i => i.id !== item.id); });
+  mfState.draft = '';
+  saveData(data);
+  toast(`${mode.label} gespeichert`, 1800);
+  render();
+  setTimeout(() => mfOpenQuick(mode.id), 0);
+}
+
+// --- Aktionen ---------------------------------------------------------------
+function mfFocusNotes() {
+  const el = document.getElementById('mfNotes');
+  if (!el) return;
+  el.focus();
+  el.setSelectionRange(el.value.length, el.value.length);
+  el.scrollIntoView({ block: 'center' });
+}
+
+function mfStartRound() {
+  const first = document.querySelector('.standup-input');
+  if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
+}
+
+function mfToggleParticipants() {
+  mfState.participantsOpen = !mfState.participantsOpen;
+  render();
+}
+
+function mfAutoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.max(140, el.scrollHeight + 2) + 'px';
+}
+
+function openMeetingFocusHelp() {
+  const rows = [
+    ['s', 'Standup: Runde starten (erstes Feld)'],
+    ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['↑ ↓', 'Standup: Feld wechseln'],
+    ['!!', 'Standup: am Anfang des Stands = blockiert'],
+    ['f', 'Follow-up erfassen (@Person, !Datum, !!harte Frist)'],
+    ['h / c', '1:1: Highlight / Concern für die Person'],
+    ['Tab', 'in der Zeile: Art wechseln'],
+    ['p', 'neuer Vorbereitungspunkt'],
+    ['n', 'Mitschrift'],
+    ['w', '1:1: Woran die Person arbeitet'],
+    ['t', 'Teilnehmer ändern'],
+    ['Esc', 'Feld verlassen · zurück zur Liste'],
+    ['z', 'letzte Erfassung rückgängig'],
+  ];
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header"><span class="modal-title">Tastatur im Meeting</span><button class="modal-close" onclick="closeOverlay()">&#x2715;</button></div>
+    <div class="modal-body"><table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table></div>`;
+  openOverlay();
+}
+
+document.addEventListener('keydown', e => {
+  if (!String(currentView).startsWith('meetings:detail') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isOverlayOpen() || isTypingTarget(e.target)) return;
+  const m = mfMeeting();
+  if (!m) return;
+  const modes = mfModes(m);
+  const mode = modes.find(x => x.key === e.key);
+  const map = {
+    Escape: () => navigate('meetings'),
+    s: () => isStandupMeeting(m) && mfStartRound(),
+    p: () => addPrepBullet(m.id),
+    n: () => mfFocusNotes(),
+    w: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
+    t: () => isTeamMeeting(m) && mfToggleParticipants(),
+    z: () => { triageUndoLast(); },
+    '?': () => openMeetingFocusHelp(),
+  };
+  if (mode) { e.preventDefault(); mfOpenQuick(mode.id); return; }
+  if (!map[e.key]) return;
+  e.preventDefault();
+  map[e.key]();
+});
 
 </script>
 <script data-source="./js/search.js">
