@@ -6,17 +6,19 @@
 // Gespraech gebraucht wird. Alles Seltene (Titel, Art, Export, Loeschen)
 // steht klein rechts im Kopf.
 //
-//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht
+//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht (du)
+//   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
 //   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
 //   p  Punkt          neuer Vorbereitungspunkt
 //   n  Mitschrift
-//   w  Woran die Person arbeitet (1:1, auf/zu)
+//   a  Woran die Person arbeitet (1:1, auf/zu)
 //   s  Runde starten  (Standup: erstes Feld)
 //   t  Teilnehmer     (Team-Meetings: auf/zu)
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
-  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was ist zu tun? @Person  !Datum  !!harte Frist' },
+  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
+  { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was liefert die Person? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
 ];
@@ -27,7 +29,7 @@ function mfMeeting() {
 }
 
 function mfModes(m) {
-  return m && m.type === 'oneOnOne' ? MF_MODES : MF_MODES.slice(0, 1);
+  return m && m.type === 'oneOnOne' ? MF_MODES : MF_MODES.slice(0, 2);
 }
 
 function mfMode(m) {
@@ -42,11 +44,12 @@ function renderMeetingFocusHead(m) {
   const keys = [
     standup ? ['s', 'Runde', `mfStartRound()`] : null,
     ['f', 'Follow-up', `mfOpenQuick('followup')`],
+    ['w', 'Warte auf', `mfOpenQuick('waiting')`],
     m.type === 'oneOnOne' ? ['h', 'Highlight', `mfOpenQuick('highlight')`] : null,
     m.type === 'oneOnOne' ? ['c', 'Concern', `mfOpenQuick('concern')`] : null,
     ['p', 'Punkt', `addPrepBullet('${m.id}')`],
     ['n', 'Mitschrift', `mfFocusNotes()`],
-    m.type === 'oneOnOne' && person ? ['w', `Woran ${person.name.split(' ')[0]} arbeitet`, 'toggleMeetingStatusSection()'] : null,
+    m.type === 'oneOnOne' && person ? ['a', `Woran ${person.name.split(' ')[0]} arbeitet`, 'toggleMeetingStatusSection()'] : null,
     isTeamMeeting(m) ? ['t', 'Teilnehmer', 'mfToggleParticipants()'] : null,
     ['?', 'Tastatur', 'openMeetingFocusHelp()'],
   ].filter(Boolean);
@@ -162,20 +165,23 @@ function renderMeetingQuick(m) {
 function mfParse(m) {
   const mode = mfMode(m);
   return parseQuickAdd(mfState.draft, mode.id === 'followup' ? 'todo' : mode.id);
+
 }
 
 function mfPreviewHtml(m) {
   const mode = mfMode(m);
   if (!mfState.draft.trim()) {
     return mode.id === 'followup'
-      ? 'Wird Follow-up dieses Meetings · @Person · !Datum · !!harte Frist · Tab wechselt · ⏎ speichert · Esc'
+      ? 'Dein Todo aus diesem Meeting · @Person · !Datum · !!harte Frist · Tab wechselt · ⏎ speichert · Esc'
+      : mode.id === 'waiting'
+      ? `Die Person liefert${m.personId ? ` (${esc(personName(m.personId).split(' ')[0])})` : ', @Person nötig'} · !Frist sonst +2 Werktage · Tab wechselt · ⏎ speichert`
       : `Wird ${mode.label} für ${esc(personName(m.personId))} · ⏎ speichert · Tab wechselt · Esc`;
   }
   const p = mfParse(m);
   const chips = [`<span class="qa-chip">${esc(mode.label)}</span>`];
   const person = p.person || (m.personId ? data.persons.find(x => x.id === m.personId) : null);
   if (person) chips.push(`<span class="qa-chip">@${esc(person.name)}</span>`);
-  if (p.deadline) chips.push(`<span class="qa-chip is-danger">harte Frist ${esc(qaDateLabel(p.deadline))}</span>`);
+  if (p.deadline) chips.push(`<span class="qa-chip is-danger">${mode.id === 'waiting' ? 'Frist' : 'harte Frist'} ${esc(qaDateLabel(p.deadline))}</span>`);
   if (p.date) chips.push(`<span class="qa-chip">am ${esc(qaDateLabel(p.date))}</span>`);
   const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
   return chips.join('') + errs.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
@@ -231,6 +237,10 @@ function saveMeetingQuick(m) {
   if (mode.id === 'followup') {
     const date = p.deadline || p.date || m.date || today;
     item = { id: uid(), type: 'todo', status: 'todo', text: p.text, personId, meetingId: m.id, date, month: date.slice(0, 7), deadline: !!p.deadline, notes: null };
+  } else if (mode.id === 'waiting') {
+    if (!personId) { toast('@Person fehlt', 2500, 'error'); return; }
+    const date = p.deadline || addWorkdaysISO(today, TRIAGE_RULES.urgeWorkdays);
+    item = { id: uid(), type: 'todo', status: 'waiting', text: p.text, personId, meetingId: m.id, date, month: date.slice(0, 7), deadline: true, nudgedAt: today, notes: null };
   } else {
     const date = p.date || m.date || today;
     item = { id: uid(), type: mode.id, status: 'done', text: p.text, personId, meetingId: null, date, month: date.slice(0, 7), notes: null };
@@ -274,12 +284,13 @@ function openMeetingFocusHelp() {
     ['⏎', 'Standup: Stand speichern, nächstes Feld'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
-    ['f', 'Follow-up erfassen (@Person, !Datum, !!harte Frist)'],
+    ['f', 'Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
+    ['w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
     ['h / c', '1:1: Highlight / Concern für die Person'],
     ['Tab', 'in der Zeile: Art wechseln'],
     ['p', 'neuer Vorbereitungspunkt'],
     ['n', 'Mitschrift'],
-    ['w', '1:1: Woran die Person arbeitet'],
+    ['a', '1:1: Woran die Person arbeitet'],
     ['t', 'Teilnehmer ändern'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
     ['z', 'letzte Erfassung rückgängig'],
@@ -302,7 +313,7 @@ document.addEventListener('keydown', e => {
     s: () => isStandupMeeting(m) && mfStartRound(),
     p: () => addPrepBullet(m.id),
     n: () => mfFocusNotes(),
-    w: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
+    a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
     t: () => isTeamMeeting(m) && mfToggleParticipants(),
     z: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),

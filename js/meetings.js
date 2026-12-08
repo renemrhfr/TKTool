@@ -500,7 +500,7 @@ function renderMeetingStatusSection(m) {
   return `
     <div class="meeting-section-card mf-section ${expanded ? 'is-expanded' : 'is-collapsed'}">
       <button class="meeting-section-toggle mf-section-head" onclick="toggleMeetingStatusSection()" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span class="mf-section-title"><kbd>w</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
+        <span class="mf-section-title"><kbd>a</kbd> Woran ${esc(person.name.split(' ')[0])} arbeitet</span>
         <span class="mf-section-note">${summary}</span>
       </button>
       ${expanded ? `<div class="meeting-section-content">${renderPersonWorkPanel(person, { withMrs: true })}</div>` : ''}
