@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TK · Triage (POC)</title>
+<meta name="claude:search" content="Proof of concept for a keyboard-driven triage inbox for a team lead. Signals computed from Jira and GitLab data list what needs attention, sorted by urgency, with one-key actions to mark done, snooze, note or hand off. Dark, calm, terminal-like monospace layout with a colon command line, similar to an email inbox or a BlackBerry-style tool.">
 <!--
   POC: TKTool als Werkzeug statt Dashboard.
   Eine Datei, Vanilla JS, keine Abhaengigkeiten. Liest die Dateien des
@@ -688,7 +689,10 @@ function addNote(e, text, to = '') {
 
 function openLink(e) {
   if (!e.url) return say('Kein Link für diesen Eintrag');
-  window.open(e.url, '_blank', 'noopener');
+  // Ein echter Link statt window.open: geht auch in eingebetteten Ansichten.
+  const a = document.createElement('a');
+  a.href = e.url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 function undo() {
