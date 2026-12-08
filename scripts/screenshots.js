@@ -35,7 +35,7 @@ const shots = [
   { name: 'weekly', theme: 'daylight', view: 'woche' },
   { name: 'shutdown', theme: 'daylight', view: 'abschluss', prepare: 'fillShutdown' },
 ];
-const THEME_GRID = ['daylight', 'dark', 'rose-pine-dawn', 'nord', 'matrix', 'kodama', 'arrakis', 'spaceship', 'starfox'];
+const THEME_GRID = ['daylight', 'dark', 'rose-pine-dawn', 'nord', 'matrix', 'kodama', 'arrakis', 'spaceship', 'blackberry'];
 
 const prepares = {
   openOneOnOne: () => {

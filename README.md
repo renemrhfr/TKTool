@@ -14,16 +14,16 @@ All screenshots use made-up people and tickets (see [Regenerating the
 screenshots](#regenerating-the-screenshots)).
 
 ![Übersicht](screenshots/dashboard.png)
-*Übersicht: what the team needs from you, your todos, merge requests, people*
+*Übersicht: one inbox for signals and todos, the team as a key bar, everything keyboard-first*
 
 ![Teamboard](screenshots/planner.png)
 *Teamboard: who works on what, since when, what waits in review — straight from Jira, no dates to maintain*
 
 ![1:1](screenshots/one-on-one.png)
-*A 1:1 with its carryover: open follow-ups, todos and signals since the last one*
+*A 1:1 in focus: the conversation on the left, push, carryover and current work on the right*
 
 ![Standup](screenshots/standup.png)
-*Standup round: per person the Aufträge they're on, how long, state and blockers*
+*Standup: your points on top, then the round person by person (j/k), context on the right*
 
 ![Wochenabschluss](screenshots/weekly.png)
 *Weekly review: what got done, what's stuck, which gaps per person*
@@ -171,20 +171,45 @@ Top right on the Übersicht, next to Monatsrückblicke, one button each for
 Jira and GitLab shows how old the last import is and opens the import. It
 turns yellow after a day, because the cards below then show yesterday.
 
-### Braucht dich and Meine Todos
+### Übersicht: one inbox, keyboard first
 
-The Übersicht starts with what the team needs from you: a blocked Auftrag,
-someone with three or more Aufträge in parallel, an Auftrag still open
-after its Fix Version's freeze, a merge request without review for five
-days. Each entry has an "Als Todo" button that turns it into a todo for
-today; the entry stays until the cause is gone but shows that you're on it.
+The Übersicht is a tool, not a dashboard. It is one list to work down to
+zero: first the signals ("Braucht dich"), then your todos due today, then
+what waits on others. Each signal has a short code and a glyph besides its
+colour (`‼ BLK` blocked, `‼ WIP` three or more Aufträge in parallel, `‼ REL`
+Fix Version passed, `! ALT` long in progress, `! STL` tickets without
+movement, `! MR` no review, `! CI` red pipeline, `! UNA` merged without
+approval). Thresholds live in `TRIAGE_RULES` in `js/triage.js`.
 
-Below it, your todos as one list. A date you set yourself means "I want to
-look at this then", not a deadline — so only todos marked as *harte Frist*
-turn red; everything else that's due lands in "Heute dran" with its age.
-"Warte auf andere" shows how long something has been waiting; a
-follow-up goes into the todo's notes. The Teamfokus below is about people:
-next 1:1, a quick point for it, what someone is working on right now.
+Everything works from the keyboard: `j`/`k` move, `Enter` opens the ticket
+or MR, `e` marks seen (or done), `s`/`S` snoozes to tomorrow/next week, `t`
+turns a signal into a todo, `d` hands it to someone as "Warte auf" with a
+deadline, `u` records that you followed up (urgiert), `b` resolves a blocker,
+`p` notes a point for the next 1:1, `z` undoes, `?` shows all keys. A seen
+signal comes back when it gets worse: yellow turns red at twice its
+threshold, a blocker every further week, WIP with every extra Auftrag.
+
+Capturing is one line instead of a form: `n` todo, `w` Warte auf, `h`
+highlight, `c` concern, `p` 1:1 point, with `@person`, `!fr` (just a date)
+and `!!fr` (hard deadline) in the text. The big capture dialog (Ctrl+K) is
+still there for everything else.
+
+The team is a bar of chips above the list; `1`–`9` opens a person's work in
+full width. Everything that used to sit below is one key away and works on
+every page: `v` who is here when (a three-week grid; enter an absence with
+`@lena 22.12.-2.1. Urlaub`, with live preview), `m` meetings and events,
+`r` merge requests, `i` impact and monthly focus.
+
+### Meetings in focus
+
+An open 1:1 or standup takes the full width; `Esc` goes back to the list.
+The same capture line sits on top: `f` follow-up (your todo, linked to the
+meeting and person), `w` Warte auf (the person delivers, deadline in two
+working days), and in a 1:1 `h`/`c` for a highlight or concern. `p` adds a
+prep point, `n` jumps into the notes. A 1:1 shows the push direction, what
+to carry over and what the person works on beside the conversation. In a
+standup `j`/`k` walks the round person by person, `Enter` types the update,
+and `!!` at the start of an update marks the Auftrag as blocked.
 
 ### Merge requests
 
@@ -216,8 +241,9 @@ context, and never maintaining a separate "agenda" document that drifts.
 
 What isn't an item yet — a thinly reviewed PR, an observation worth raising
 but not worth a message today — goes straight into the next 1:1's
-preparation from the Teamfokus row. If no 1:1 exists, an undated one is
-created, which the Teamfokus then shows as "nicht terminiert". Each point
+preparation, with `p` on the Übersicht (`@jonas PR-Größe ansprechen`) or on a
+selected signal. If no 1:1 exists, an undated one is created, which the
+person's panel then shows as "nicht terminiert". Each point
 carries the date it was noted: feedback loses weight with age, and a point
 that's two weeks old is a sign it should have been raised sooner.
 
@@ -292,11 +318,11 @@ header, a sans-serif UI with tabular numbers so dates and counts line up in
 columns. The tool should read like an instrument you operate every day, not
 a SaaS landing page that happens to store data.
 
-There are thirteen themes (daylight, dawn, nord, matrix, kodama, arrakis,
-spaceship, …), but a theme is only a palette. Form, spacing, radii and type
+There are fifteen themes (daylight, dawn, nord, matrix, kodama, arrakis,
+spaceship, blackberry, …), but a theme is only a palette. Form, spacing, radii and type
 live once in `styles.css`; a theme file sets colors and at most a background
-or an effect. That split is what keeps thirteen themes cheap: a layout change
-lands once instead of thirteen times, and no theme can break the layout.
+or an effect. That split is what keeps fifteen themes cheap: a layout change
+lands once instead of fifteen times, and no theme can break the layout.
 
 ## Running it
 

@@ -72,10 +72,6 @@ body[data-theme="blackberry-night"] {
   --timeline-incident: #ff3b30;
   --timeline-abwesenheit: #77808b;
 
-  --radius: 6px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 2px 6px rgba(0, 0, 0, 0.5);
   --on-accent: #fff;
   /* Auswahlbalken wie im alten Handy-Menue: blauer Verlauf, weisse Schrift */
