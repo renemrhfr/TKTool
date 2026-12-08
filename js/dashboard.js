@@ -284,8 +284,7 @@ function renderOverviewTeam() {
           <div class="ov-person-actions">
             ${renderTeamFocusOneOnOneMetric(entry)}
             <button class="ov-point" type="button" onclick="openQuickAdd('point', { text: '@${esc(p.name.split(' ')[0])} ' })" title="Punkt fürs nächste 1:1 notieren">+ Punkt</button>
-            <button class="ov-link" type="button" onclick="navigate('planung')">Teamboard →</button>
-            <button class="modal-close" type="button" onclick="toggleOverviewPerson('${p.id}')" title="Schließen (Esc oder dieselbe Zahl)">&#x2715;</button>
+            ${renderMemberLinkBar(p)}
           </div>
         </div>
         <div class="ov-person-detail">${renderPersonWorkPanel(p)}</div>
