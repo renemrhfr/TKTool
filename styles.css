@@ -6534,3 +6534,21 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf-quick .qa-line { flex-wrap: wrap; }
 .mf-quick .qa-input { flex: 1 1 100%; order: 2; }
 .mf-insights a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Standup im Fokus: Person als Karte, aktuelle Person markiert, Chips als Text */
+.mf-grid-standup { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); }
+@media (max-width: 1100px) { .mf-grid-standup .mf-col-side { order: 0; } }
+.mf .standup-person { border: 1px solid transparent; border-bottom: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 0 -10px; transition: background-color .1s, border-color .1s; }
+.mf .standup-person.is-current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.mf .standup-person-head { margin-bottom: 4px; }
+.mf .standup-person-head strong { font-size: 14px; }
+.mf .standup-person-body { padding-left: 32px; gap: 2px; }
+.mf .standup-block { border-left-width: 2px; padding: 2px 0 2px 10px; }
+.mf .standup-block-head { gap: 4px 10px; }
+.mf .standup-chip { border: 0; padding: 0; font-size: 11.5px; text-transform: none; color: var(--text-muted); background: none; }
+.mf .standup-chip-blocked { color: var(--danger); font-weight: 700; }
+.mf .standup-person-head .standup-chip-blocked { font-weight: 700; }
+.mf .standup-block-head .badge, .mf .standup-block-head [class*="version"] { font-size: 11.5px; }
+.mf-col-side .release-line, .mf-col-side > div:first-child:not(.mf-box) { font-size: 12.5px; }
+.mf-col-side .release-line { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.mf-col-side .release-line-item { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }

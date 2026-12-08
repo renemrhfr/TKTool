@@ -271,10 +271,38 @@ function mfFocusNotes() {
   el.scrollIntoView({ block: 'center' });
 }
 
-function mfStartRound() {
-  const first = document.querySelector('.standup-input');
-  if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
+// Runde: j/k waehlt die Person (Rahmen), Enter springt in ihr erstes Feld.
+let mfPersonIdx = -1;
+function mfPersons() { return Array.from(document.querySelectorAll('.standup-person:not(.is-absent)')); }
+function mfMarkPerson() {
+  const list = mfPersons();
+  document.querySelectorAll('.standup-person.is-current').forEach(el => el.classList.remove('is-current'));
+  const el = list[mfPersonIdx];
+  if (el) { el.classList.add('is-current'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
+function mfMovePerson(delta) {
+  const list = mfPersons();
+  if (!list.length) return;
+  mfPersonIdx = Math.max(0, Math.min(list.length - 1, mfPersonIdx + delta));
+  mfMarkPerson();
+}
+function mfEnterPerson() {
+  const el = mfPersons()[mfPersonIdx];
+  const input = el && el.querySelector('.standup-input');
+  if (input) { input.focus(); input.scrollIntoView({ block: 'nearest' }); }
+}
+function mfStartRound() {
+  mfPersonIdx = 0;
+  mfMarkPerson();
+  mfEnterPerson();
+}
+// Fokus in einem Feld markiert die Person mit (auch per Maus/Tab).
+document.addEventListener('focusin', e => {
+  const person = e.target.closest && e.target.closest('.standup-person');
+  if (!person) return;
+  const idx = mfPersons().indexOf(person);
+  if (idx >= 0 && (idx !== mfPersonIdx || !person.classList.contains("is-current"))) { mfPersonIdx = idx; mfMarkPerson(); }
+});
 
 function mfToggleParticipants() {
   mfState.participantsOpen = !mfState.participantsOpen;
@@ -290,6 +318,7 @@ function openMeetingFocusHelp() {
   const rows = [
     ['s', 'Standup: Runde starten (erstes Feld)'],
     ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
     ['f', 'Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
@@ -319,6 +348,9 @@ document.addEventListener('keydown', e => {
   const map = {
     Escape: () => navigate('meetings'),
     s: () => isStandupMeeting(m) && mfStartRound(),
+    j: () => isStandupMeeting(m) && mfMovePerson(1),
+    k: () => isStandupMeeting(m) && mfMovePerson(-1),
+    Enter: () => isStandupMeeting(m) && mfPersonIdx >= 0 && mfEnterPerson(),
     p: () => addPrepBullet(m.id),
     n: () => mfFocusNotes(),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),

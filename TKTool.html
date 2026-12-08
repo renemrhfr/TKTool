@@ -6619,6 +6619,24 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf-quick .qa-input { flex: 1 1 100%; order: 2; }
 .mf-insights a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
+/* Standup im Fokus: Person als Karte, aktuelle Person markiert, Chips als Text */
+.mf-grid-standup { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); }
+@media (max-width: 1100px) { .mf-grid-standup .mf-col-side { order: 0; } }
+.mf .standup-person { border: 1px solid transparent; border-bottom: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 0 -10px; transition: background-color .1s, border-color .1s; }
+.mf .standup-person.is-current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.mf .standup-person-head { margin-bottom: 4px; }
+.mf .standup-person-head strong { font-size: 14px; }
+.mf .standup-person-body { padding-left: 32px; gap: 2px; }
+.mf .standup-block { border-left-width: 2px; padding: 2px 0 2px 10px; }
+.mf .standup-block-head { gap: 4px 10px; }
+.mf .standup-chip { border: 0; padding: 0; font-size: 11.5px; text-transform: none; color: var(--text-muted); background: none; }
+.mf .standup-chip-blocked { color: var(--danger); font-weight: 700; }
+.mf .standup-person-head .standup-chip-blocked { font-weight: 700; }
+.mf .standup-block-head .badge, .mf .standup-block-head [class*="version"] { font-size: 11.5px; }
+.mf-col-side .release-line, .mf-col-side > div:first-child:not(.mf-box) { font-size: 12.5px; }
+.mf-col-side .release-line { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.mf-col-side .release-line-item { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+
 </style>
 <style data-source="./themes/dark.css">
 body[data-theme="dark"],
@@ -8526,7 +8544,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.121';
+const APP_VERSION = '1.0.122';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13368,7 +13386,7 @@ function renderStandupRound(m) {
     const activeCount = items.filter(i => i.state === 'active').length;
     const note = standupPersonNote(m, person.id);
     return `
-      <div class="standup-person ${absence ? 'is-absent' : ''}">
+      <div class="standup-person ${absence ? 'is-absent' : ''}" data-person-id="${person.id}">
         <div class="standup-person-head">
           ${personAvatar(person, 'sm')}
           <strong>${esc(person.name)}</strong>
@@ -13389,10 +13407,9 @@ function renderStandupRound(m) {
       </div>`;
   }).join('');
   return `
-    ${renderUpcomingReleaseLine()}
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
-      <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
+      <div class="mf-hints"><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -13572,7 +13589,7 @@ function renderMeetingDetailBody(m) {
   `;
   const prep = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
@@ -13606,14 +13623,22 @@ function renderMeetingDetailBody(m) {
         </div>
       </div>`;
   }
+  // Standup/Team: links deine Punkte und die Runde, rechts der Rest.
   return `
-    ${renderMeetingQuick(m)}
-    ${participantCard}
-    ${renderStandupRound(m)}
-    ${renderSeriesCarryover(m)}
-    ${prep}
-    ${notes}
-    ${followups}
+    <div class="mf-grid mf-grid-standup">
+      <div class="mf-col">
+        ${prep}
+        ${renderStandupRound(m)}
+      </div>
+      <div class="mf-col mf-col-side">
+        ${renderUpcomingReleaseLine()}
+        ${renderMeetingQuick(m)}
+        ${participantCard}
+        ${renderSeriesCarryover(m)}
+        ${notes}
+        ${followups}
+      </div>
+    </div>
   `;
 }
 
@@ -16314,10 +16339,38 @@ function mfFocusNotes() {
   el.scrollIntoView({ block: 'center' });
 }
 
-function mfStartRound() {
-  const first = document.querySelector('.standup-input');
-  if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
+// Runde: j/k waehlt die Person (Rahmen), Enter springt in ihr erstes Feld.
+let mfPersonIdx = -1;
+function mfPersons() { return Array.from(document.querySelectorAll('.standup-person:not(.is-absent)')); }
+function mfMarkPerson() {
+  const list = mfPersons();
+  document.querySelectorAll('.standup-person.is-current').forEach(el => el.classList.remove('is-current'));
+  const el = list[mfPersonIdx];
+  if (el) { el.classList.add('is-current'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
+function mfMovePerson(delta) {
+  const list = mfPersons();
+  if (!list.length) return;
+  mfPersonIdx = Math.max(0, Math.min(list.length - 1, mfPersonIdx + delta));
+  mfMarkPerson();
+}
+function mfEnterPerson() {
+  const el = mfPersons()[mfPersonIdx];
+  const input = el && el.querySelector('.standup-input');
+  if (input) { input.focus(); input.scrollIntoView({ block: 'nearest' }); }
+}
+function mfStartRound() {
+  mfPersonIdx = 0;
+  mfMarkPerson();
+  mfEnterPerson();
+}
+// Fokus in einem Feld markiert die Person mit (auch per Maus/Tab).
+document.addEventListener('focusin', e => {
+  const person = e.target.closest && e.target.closest('.standup-person');
+  if (!person) return;
+  const idx = mfPersons().indexOf(person);
+  if (idx >= 0 && (idx !== mfPersonIdx || !person.classList.contains("is-current"))) { mfPersonIdx = idx; mfMarkPerson(); }
+});
 
 function mfToggleParticipants() {
   mfState.participantsOpen = !mfState.participantsOpen;
@@ -16333,6 +16386,7 @@ function openMeetingFocusHelp() {
   const rows = [
     ['s', 'Standup: Runde starten (erstes Feld)'],
     ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
     ['f', 'Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
@@ -16362,6 +16416,9 @@ document.addEventListener('keydown', e => {
   const map = {
     Escape: () => navigate('meetings'),
     s: () => isStandupMeeting(m) && mfStartRound(),
+    j: () => isStandupMeeting(m) && mfMovePerson(1),
+    k: () => isStandupMeeting(m) && mfMovePerson(-1),
+    Enter: () => isStandupMeeting(m) && mfPersonIdx >= 0 && mfEnterPerson(),
     p: () => addPrepBullet(m.id),
     n: () => mfFocusNotes(),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),

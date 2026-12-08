@@ -593,7 +593,7 @@ function renderStandupRound(m) {
     const activeCount = items.filter(i => i.state === 'active').length;
     const note = standupPersonNote(m, person.id);
     return `
-      <div class="standup-person ${absence ? 'is-absent' : ''}">
+      <div class="standup-person ${absence ? 'is-absent' : ''}" data-person-id="${person.id}">
         <div class="standup-person-head">
           ${personAvatar(person, 'sm')}
           <strong>${esc(person.name)}</strong>
@@ -614,10 +614,9 @@ function renderStandupRound(m) {
       </div>`;
   }).join('');
   return `
-    ${renderUpcomingReleaseLine()}
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
       <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
-      <div class="mf-hints"><span><kbd>⏎</kbd> speichert, nächstes Feld</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld wechseln</span><span><kbd>!!</kbd> am Anfang = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
+      <div class="mf-hints"><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -797,7 +796,7 @@ function renderMeetingDetailBody(m) {
   `;
   const prep = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> Vorbereitung</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
@@ -831,14 +830,22 @@ function renderMeetingDetailBody(m) {
         </div>
       </div>`;
   }
+  // Standup/Team: links deine Punkte und die Runde, rechts der Rest.
   return `
-    ${renderMeetingQuick(m)}
-    ${participantCard}
-    ${renderStandupRound(m)}
-    ${renderSeriesCarryover(m)}
-    ${prep}
-    ${notes}
-    ${followups}
+    <div class="mf-grid mf-grid-standup">
+      <div class="mf-col">
+        ${prep}
+        ${renderStandupRound(m)}
+      </div>
+      <div class="mf-col mf-col-side">
+        ${renderUpcomingReleaseLine()}
+        ${renderMeetingQuick(m)}
+        ${participantCard}
+        ${renderSeriesCarryover(m)}
+        ${notes}
+        ${followups}
+      </div>
+    </div>
   `;
 }
 
