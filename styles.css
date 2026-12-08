@@ -6418,7 +6418,7 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 .wi-del:hover { color: var(--danger); }
 
 /* Team-Leiste oben (1–9), Details in voller Breite darunter */
-.ov-main { margin-bottom: 16px; }
+.ov-listwrap { margin-bottom: 16px; }
 .ov-team { margin-bottom: 12px; }
 .ov-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ov-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; font-size: 13px; }
@@ -6433,3 +6433,26 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 .ov-person-top .ov-person-main { flex: 1; }
 .ov-person-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; font-size: 12.5px; }
 .ov-team .ov-person-detail { padding: 8px 0 0 36px; }
+
+/* Übersicht kompakt: Titel, Quick-Links und Sync in einer Zeile, kein Datum. */
+.page-head.page-head-reviews { align-items: center; margin-bottom: 6px; }
+.page-head-reviews > div:first-child { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+.page-head-reviews .page-head-title { font-size: 20px; flex-shrink: 0; }
+.page-head-reviews .page-head-actions { align-items: center; flex-shrink: 0; }
+.page-head-reviews .dashboard-links { flex: 0 1 auto; scrollbar-gutter: auto; }
+body[data-theme] .page-head-reviews .dashboard-review-action { height: 30px; }
+body[data-theme] .page-head-reviews .dashboard-links { gap: 2px; }
+body[data-theme] .page-head-reviews :is(.dashboard-link, .dashboard-link-empty, .dashboard-link-add) { height: 28px; border-color: transparent; background: none; box-shadow: none; padding: 0 4px 0 6px; }
+body[data-theme] .page-head-reviews :is(.dashboard-link, .dashboard-link-empty):hover { background: var(--fill-hover); }
+body[data-theme] .page-head-reviews .dashboard-link-add { width: 28px; padding: 0; }
+body[data-theme] .page-head-reviews .dashboard-link-title { font-size: 13px; color: var(--text-secondary); }
+.ov-menu { margin: 0 0 8px -4px; }
+#quickAdd.qa { margin-bottom: 10px; padding: 2px 10px; }
+#quickAdd .qa-input { font-size: 14.5px; padding: 5px 2px; }
+.ov-team { margin-bottom: 10px; }
+.ov-chip { padding: 3px 9px 3px 5px; }
+.ov-inbox { padding-top: 0; }
+.page-head-reviews .dashboard-link { grid-template-columns: minmax(0, 1fr); position: relative; }
+.page-head-reviews .dashboard-link-edit { position: absolute; right: -6px; top: -4px; }
+.page-head-reviews .dashboard-sync-age { font-size: 12px; }
+body .card.ov-inbox { padding-top: 6px; }

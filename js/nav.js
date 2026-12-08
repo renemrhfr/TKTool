@@ -144,13 +144,15 @@ function renderPageHead(view) {
   if (!title) return '';
   const isDashboard = view === 'reviews';
   const week = view === 'woche' ? weekRange() : null;
-  const eyebrow = isDashboard || view === 'abschluss'
+  const eyebrow = view === 'abschluss'
     ? new Date().toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })
     : week ? `KW ${isoWeekNumber(week.start)} · ${formatDateShort(week.start)}–${formatDateShort(week.end)}` : '';
   // Die Uebersicht hat bewusst keine Zahlen-Pillen rechts oben: nicht
   // anklickbar, und dasselbe steht direkt darunter in "Braucht dich".
+  // Sync-Stand und Monatsrueckblicke sitzen hier in der Titelzeile, damit die
+  // Uebersicht ohne eigenen Kopfbereich auskommt.
   const side = isDashboard
-    ? ''
+    ? `<div class="page-head-actions">${renderDashboardSyncButtons()}${renderDashboardReviewAction()}</div>`
     : week
       ? `<div class="page-head-side">${renderWeeklyReviewStats()}<div class="page-head-actions">${renderPageHeadActions(view)}</div></div>`
       : view === 'abschluss'
@@ -161,6 +163,7 @@ function renderPageHead(view) {
       <div>
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
         <h1 class="page-head-title">${esc(title)}</h1>
+        ${isDashboard ? renderDashboardLinks() : ''}
       </div>
       ${side}
     </div>

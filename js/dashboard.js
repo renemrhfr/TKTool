@@ -151,7 +151,7 @@ function renderDashboardSyncButton(kind, label, generatedAt, onclick) {
     <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ' (älter als ein Tag)' : ''}">
       <span class="dashboard-sync-icon">${SYNC_ICONS[kind]}</span>
       <span>${label}</span>
-      <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt) : 'nie')}</span>
+      <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt).replace(/^vor /, '') : 'nie')}</span>
       <span aria-hidden="true">&#8635;</span>
     </button>`;
 }
@@ -303,17 +303,10 @@ function renderOverviewTeam() {
 // und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
 function renderReviews() {
   return `
-    <div class="section-header ov-header">
-      ${renderDashboardLinks()}
-      <div class="dashboard-header-actions">
-        ${renderDashboardSyncButtons()}
-        ${renderDashboardReviewAction()}
-      </div>
-    </div>
     ${renderSheetMenu()}
     ${renderQuickAdd()}
     ${renderOverviewTeam()}
-    <div class="ov-main">${renderOverviewList()}</div>
+    <div class="ov-listwrap">${renderOverviewList()}</div>
   `;
 }
 

@@ -79,7 +79,7 @@ function renderSheetMenu() {
   return `
     <div class="ov-menu">
       ${item('v', 'Anwesenheit', `${team - away}/${team} da`, 'openPresence()')}
-      ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
+      ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
       ${item('r', 'Merge Requests', openMrs ? `${openMrs} offen` : '', "openSheet('mrs')")}
       ${item('i', 'Impact & Focus', '', "openSheet('impact')")}
       ${item('?', 'Tastatur', '', 'openTriageHelp()')}
