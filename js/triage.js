@@ -663,6 +663,7 @@ function openTriageHelp() {
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
+    ['q', 'Quick-Links öffnen'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen'],
     ['?', 'diese Hilfe'],

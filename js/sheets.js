@@ -11,6 +11,7 @@ const SHEETS = {
   m: { id: 'meetings', label: 'Meetings & Events' },
   r: { id: 'mrs', label: 'Merge Requests' },
   i: { id: 'impact', label: 'Impact & Focus' },
+  q: { id: 'links', label: 'Links' },
 };
 let openSheetId = null;
 
@@ -80,6 +81,21 @@ function renderSheetBody(id) {
         ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
   }
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
+  if (id === 'links') {
+    const links = (data.dashboardLinks || []).filter(l => l.title && l.url);
+    return `
+      <div class="card sheet-links">
+        ${links.map(l => {
+          const href = normalizeExternalUrl(l.url);
+          let host = '';
+          try { host = new URL(href).host; } catch {}
+          return `<div class="sheet-link"><a class="sheet-link-row dashboard-link-${dashboardLinkKind(l)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+              <span class="dashboard-link-mark">${renderDashboardLinkMark(l)}</span><span class="sheet-link-title">${esc(l.title)}</span><span class="sheet-link-host">${esc(host)}</span></a>
+            <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten">&#9998;</button></div>`;
+        }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
+        <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
+      </div>${SHEET_ROW_FOOT}`;
+  }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
 }
@@ -87,8 +103,9 @@ function renderSheetBody(id) {
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main';
-const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen</span></div>';
+const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row';
+const SHEET_COL_SEL = '.review-due-section, .review-schedule-card';
+const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen</span></div>';
 let sheetRowIndex = -1;
 
 function sheetRows() {
@@ -105,6 +122,38 @@ function moveSheetRow(delta) {
   const rows = sheetRows();
   if (!rows.length) return;
   sheetRowIndex = sheetRowIndex < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, sheetRowIndex + delta));
+  markSheetRow();
+}
+
+// h/l (←/→): in die Nachbarspalte (MR: Offen / Zuletzt gemerged; Meetings /
+// Events), gleiche Höhe. g/G: Anfang/Ende der aktuellen Spalte.
+function sheetColumns() {
+  const rows = sheetRows();
+  const cols = [];
+  rows.forEach((r, i) => {
+    const col = r.closest(SHEET_COL_SEL) || r.closest('.modal-body');
+    let c = cols.find(x => x.el === col);
+    if (!c) cols.push(c = { el: col, idx: [] });
+    c.idx.push(i);
+  });
+  return cols;
+}
+
+function jumpSheetColumn(delta) {
+  const cols = sheetColumns();
+  if (!cols.length) return;
+  const ci = Math.max(0, cols.findIndex(c => c.idx.includes(sheetRowIndex)));
+  const pos = sheetRowIndex >= 0 ? cols[ci].idx.indexOf(sheetRowIndex) : 0;
+  const target = cols[Math.max(0, Math.min(cols.length - 1, ci + delta))];
+  sheetRowIndex = target.idx[Math.min(Math.max(pos, 0), target.idx.length - 1)];
+  markSheetRow();
+}
+
+function edgeSheetColumn(last) {
+  const cols = sheetColumns();
+  if (!cols.length) return;
+  const col = cols.find(c => c.idx.includes(sheetRowIndex)) || cols[0];
+  sheetRowIndex = last ? col.idx[col.idx.length - 1] : col.idx[0];
   markSheetRow();
 }
 
@@ -179,6 +228,9 @@ document.addEventListener('keydown', e => {
   if (isSheetOpen() && openSheetId !== 'todos') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
+    const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
+    if (col) { e.preventDefault(); jumpSheetColumn(col); return; }
+    if (e.key === 'g' || e.key === 'G') { e.preventDefault(); edgeSheetColumn(e.key === 'G'); return; }
     if (e.key === 'Enter' && sheetRowIndex >= 0) {
       const row = sheetRows()[sheetRowIndex];
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }

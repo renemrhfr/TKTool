@@ -106,7 +106,6 @@ const PAGE_TITLES = {
   team: 'Team',
   kontakte: 'Team',
   notizen: 'Notizen',
-  search: 'Suche',
   woche: 'Wochenabschluss',
   abschluss: 'Tagesabschluss',
 };
@@ -187,7 +186,6 @@ function render() {
   const scrollState = resetScrollOnNextRender ? null : captureScrollState();
   resetScrollOnNextRender = false;
   app.dataset.view = currentView.split(':')[0];
-  syncGlobalSearchInput();
   switch (currentView) {
     case 'overview': app.innerHTML = renderOverview(); break;
     case 'team': app.innerHTML = renderTeam(); break;
@@ -199,7 +197,6 @@ function render() {
     case 'reviews': app.innerHTML = renderReviews(); break;
     case 'planung': app.innerHTML = renderTeamboard(); break;
     case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
-    case 'search': app.innerHTML = renderSearch(); break;
     case 'woche': app.innerHTML = renderWeeklyReview(); break;
     case 'abschluss': app.innerHTML = renderShutdown(); setTimeout(initShutdownView, 0); break;
     default: app.innerHTML = renderOverview();

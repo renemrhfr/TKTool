@@ -303,7 +303,7 @@ function renderReviews() {
     ${renderQuickAdd()}
     ${renderOverviewTeam()}
     <div class="ov-listwrap">${renderOverviewList()}</div>
-    <div class="ov-links"><span class="ov-links-label">Links</span>${renderDashboardLinks()}</div>
+    <div class="ov-links"><button type="button" class="ov-links-label" onclick="openSheet('links')" title="Links per Tastatur öffnen"><kbd>q</kbd> Links</button>${renderDashboardLinks()}</div>
   `;
 }
 

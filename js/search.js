@@ -1,17 +1,6 @@
 // ============================================================
-// GLOBAL SEARCH
+// SUCHFOKUS (Suche selbst: js/spotlight.js)
 // ============================================================
-
-function syncGlobalSearchInput() {
-  const input = document.getElementById('globalSearchInput');
-  if (!input) return;
-  const nextValue = currentView === 'search' ? (viewState.query || '') : '';
-  if (input.value !== nextValue) input.value = nextValue;
-}
-
-function openGlobalSearch(query) {
-  navigate('search', { query });
-}
 
 function restoreOverviewSearchFocus() {
   if (currentView !== 'overview' || !pendingOverviewSearchSelection) return;
