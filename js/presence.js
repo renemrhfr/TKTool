@@ -87,8 +87,9 @@ function renderPresence() {
   const from = days[0], to = days[days.length - 1];
   return `
     <div class="modal-header">
-      <span class="modal-title">Wer ist da · ${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
+      ${renderSheetTabs('presence')}
       <span class="pr-nav">
+        <span class="pr-range">${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(-1)" title="Woche zurück">← <kbd>h</kbd></button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche"><kbd>t</kbd> heute</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(1)" title="Woche vor"><kbd>l</kbd> →</button>
@@ -114,12 +115,15 @@ function renderPresence() {
     </div>`;
 }
 
+// Reiter "Anwesenheit" im gemeinsamen Blatt-Modal (js/sheets.js).
 function openPresence() {
   presenceOffsetWeeks = 0;
+  openSheetId = 'presence';
   const modal = document.getElementById('modal');
+  modal.className = 'modal';
   modal.innerHTML = renderPresence();
   openOverlay();
-  modal.classList.add('modal-presence');
+  modal.classList.add('modal-sheet', 'modal-presence');
 }
 
 function rerenderPresence(keepFocus = false) {
@@ -292,7 +296,7 @@ function onPresenceInputKey(e) {
 }
 
 // --- Tasten ---------------------------------------------------------------
-// v oeffnet von ueberall (ausser beim Tippen). In der Ansicht: h/l bzw.
+// v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
 // ←/→ blaettern, t heute, n eintragen, z rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
@@ -303,10 +307,7 @@ document.addEventListener('keydown', e => {
       t: () => presenceShift(0),
       n: () => document.getElementById('presenceInput')?.focus(),
       z: () => { triageUndoLast(); rerenderPresence(); },
-      v: () => closeOverlay(),
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
-    return;
   }
-  if (e.key === 'v' && !isOverlayOpen()) { e.preventDefault(); openPresence(); }
 }, true);

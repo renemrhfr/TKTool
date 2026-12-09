@@ -135,7 +135,8 @@ function renderDashboardReviewAction() {
 // Wie alt sind Jira- und GitLab-Stand? Steht oben rechts, damit man vor dem
 // Lesen der Karten weiss, ob sie noch stimmen. Klick oeffnet den Import.
 // Ab einem Tag wird der Knopf gelb: dann zeigen die Karten gestern.
-const SYNC_STALE_HOURS = 24;
+// Ab hier wird das Alter gelb: ein Arbeitstag alt reicht schon.
+const SYNC_STALE_HOURS = 8;
 
 const SYNC_ICONS = {
   // Jira: zwei verschraenkte Rauten, angelehnt ans Logo
@@ -148,7 +149,7 @@ function renderDashboardSyncButton(kind, label, generatedAt, onclick) {
   const ageHours = generatedAt ? (Date.now() - Date.parse(generatedAt)) / 3600000 : Infinity;
   const stale = !(ageHours < SYNC_STALE_HOURS);
   return `
-    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ' (älter als ein Tag)' : ''}">
+    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''} · I: Jira und GitLab nacheinander">
       <span class="dashboard-sync-icon">${SYNC_ICONS[kind]}</span>
       <span>${label}</span>
       <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt).replace(/^vor /, '') : 'nie')}</span>
@@ -172,6 +173,15 @@ let openOverviewPersonId = null;
 
 // "urlaub bis 12.08." — ohne das Enddatum weiss man nur, dass jemand heute
 // weg ist, nicht ob man morgen wieder mit ihm rechnen kann.
+// Naechste Abwesenheit innerhalb von `days` Tagen (fuer die Team-Chips).
+function personNextAbsence(personId, days) {
+  const today = todayStr();
+  const until = toISO(addDays(parseISO(today), days));
+  return data.blocks
+    .filter(b => b.personId === personId && b.typ === 'abwesenheit' && b.start > today && b.start <= until)
+    .sort((a, b) => a.start.localeCompare(b.start))[0] || null;
+}
+
 function teamFocusAbsenceLabel(absence) {
   const label = (absence.label || 'abwesend').toLocaleLowerCase('de-AT');
   return absence.end ? `${label} bis ${formatDateShort(absence.end)}` : label;
@@ -252,6 +262,7 @@ function renderOverviewTeam() {
     const p = entry.person;
     const open = p.id === openOverviewPersonId;
     const away = entry.absenceToday;
+    const soon = !away && personNextAbsence(p.id, 10);
     const nowText = teamFocusNowText(entry);
     return `
       <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
@@ -259,7 +270,8 @@ function renderOverviewTeam() {
         ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : ''}
         ${personAvatar(p, 'sm', { absent: !!away })}
         <span class="ov-chip-name">${esc(p.name.split(' ')[0])}</span>
-        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>` : ''}
+        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>`
+          : soon ? `<span class="ov-chip-soon" title="${esc(teamFocusAbsenceLabel(soon))}">${esc(absenceShort(soon.label))} ab ${esc(dayLabel(soon.start))}</span>` : ''}
         ${triagePersonLed(p.id)}
       </div>`;
   }).join('');
@@ -299,10 +311,10 @@ function renderOverviewTeam() {
 // und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
 function renderReviews() {
   return `
-    ${renderSheetMenu()}
     ${renderQuickAdd()}
     ${renderOverviewTeam()}
     <div class="ov-listwrap">${renderOverviewList()}</div>
+    ${renderTriageStatus()}
     <div class="ov-links"><button type="button" class="ov-links-label" onclick="openSheet('links')" title="Links per Tastatur öffnen"><kbd>q</kbd> Links</button>${renderDashboardLinks()}</div>
   `;
 }

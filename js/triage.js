@@ -30,6 +30,13 @@ const TRIAGE_LABEL = {
 
 let triageSelRef = null;
 let triageShowHandled = false;
+let triageShowAllSignals = false;
+const TRIAGE_TOP = 5;
+
+function toggleTriageAllSignals() {
+  triageShowAllSignals = !triageShowAllSignals;
+  rerenderTriage();
+}
 let triageUndo = null;
 
 // --- Zustand (gesehen / zurueckgestellt) ---------------------------------
@@ -48,10 +55,10 @@ function triageReadSetting() {
   return (data.settings || []).find(x => x.id === TRIAGE_SETTING_ID) || { seen: {}, snoozed: {} };
 }
 
-// Gesehen bleibt gesehen, bis dieser Wert steigt: rot statt gelb, oder ein
+// Gesehen bleibt gesehen, bis dieser Wert steigt: eskaliert (doppelte Schwelle), oder ein
 // vierter Auftrag parallel.
 function triageLevel(entry) {
-  return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
+  return (entry.tone === 'danger' || entry.escalated ? 1000 : 0) + (entry.level || 0);
 }
 
 // Wann ein gesehenes Signal wiederkommt: der Tag, an dem es "schlimmer"
@@ -75,7 +82,7 @@ function triageReturnInfo(entry) {
     }
   }
   const doubled = TRIAGE_DOUBLED()[entry.code];
-  if (doubled && since && entry.tone !== 'danger') {
+  if (doubled && since && !entry.escalated) {
     const date = toISO(addDays(parseISO(since), doubled));
     const what = { ALT: `${doubled} Tage in Arbeit`, STL: `${doubled} Tage ohne Bewegung`, MR: `${doubled} Tage ohne Review`, CI: `${doubled} Tage rote Pipeline` }[entry.code];
     return { date, text: `dann ${what}` };
@@ -214,19 +221,23 @@ function triageSignals() {
     e.code = e.code || codeOf(e.sourceRef);
     e.taken = needsYouOpenTodo(e.sourceRef);
     e.age = daysSinceISO(e.since, today);
-    // "Schlimmer" = was ein "gesehen" wieder aufhebt: gelb wird rot, wenn
+    // "Schlimmer" = was ein "gesehen" wieder aufhebt: eskaliert, wenn
     // es doppelt so lange liegt wie die Schwelle; ein Blocker steigt jede
     // weitere Woche; WIP mit jedem zusaetzlichen Auftrag (level aus needsYou).
+    // Rot heisst "heute handeln": nur Blocker (und abgelaufene harte
+    // Fristen bei den Todos). WIP und Fix Version sind gelb; wer doppelt so
+    // lange liegt, eskaliert intern (gesehen hebt sich auf), bleibt aber gelb.
+    if (e.code === 'WIP' || e.code === 'REL') e.tone = 'warn';
     const doubled = TRIAGE_DOUBLED()[e.code];
-    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.tone = 'danger';
+    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.escalated = true;
     if (e.code === 'BLK' && e.since) e.level = blockedLevelOn(e.since, today);
     e.handled = triageHandledReason(e);
     e.right = e.age == null ? '' : e.age === 0 ? 'heute' : e.age === 1 ? '1 Tag' : `${e.age} Tage`;
     if (e.hrefTitle === 'In Jira öffnen') e.hrefTitle = 'Jira';
     if (e.hrefTitle === 'In GitLab öffnen') e.hrefTitle = 'GitLab';
   }
-  const rank = { danger: 2, warn: 1 };
-  return entries.sort((a, b) => (rank[b.tone] - rank[a.tone]) || ((b.age ?? -1) - (a.age ?? -1)) || a.sourceRef.localeCompare(b.sourceRef));
+  const rank = e => (e.tone === 'danger' ? 2 : e.tone === 'warn' ? 1 : 0) + (e.escalated ? 0.5 : 0);
+  return entries.sort((a, b) => (rank(b) - rank(a)) || ((b.age ?? -1) - (a.age ?? -1)) || a.sourceRef.localeCompare(b.sourceRef));
 }
 
 // --- Todos (Heute dran, Warte auf andere) --------------------------------------
@@ -267,9 +278,19 @@ function overviewGroups() {
   const rank = { danger: 2, warn: 1, '': 0 };
   const waiting = open.filter(i => i.status === 'waiting').map(i => todoEntry(i, today))
     .sort((a, b) => (rank[b.tone] - rank[a.tone]) || waitingSince(a.item).localeCompare(waitingSince(b.item)));
+  const hidden = triageShowAllSignals ? 0 : Math.max(0, signals.length - TRIAGE_TOP);
+  // Nichts brennt oder nichts faellig: zeigen, was als Naechstes dran waere.
+  const calm = !signals.some(e => !e.handled) || !todayItems.length;
+  const next = calm
+    ? open.filter(i => i.status === 'todo' && (!i.date || i.date > today))
+      .sort((a, b) => (!!b.deadline - !!a.deadline) || (a.date || '9999').localeCompare(b.date || '9999'))
+      .slice(0, TRIAGE_TOP)
+      .map(i => ({ ...todoEntry(i, today), right: i.date ? `${i.deadline ? 'Frist ' : ''}${dayLabel(i.date)}` : 'ohne Datum' }))
+    : [];
   return [
-    { id: 'signals', label: 'Braucht dich', entries: signals, empty: 'Nichts brennt. Niemand blockiert, nichts liegt herum.' },
-    { id: 'today', label: 'Heute dran', entries: todayItems, empty: 'Nichts für heute.' },
+    { id: 'signals', label: 'Braucht dich', entries: hidden ? signals.slice(0, TRIAGE_TOP) : signals, hidden, total: signals.length, empty: 'Nichts brennt.' },
+    { id: 'today', label: 'Heute dran', entries: todayItems, empty: next.length ? '' : 'Nichts für heute.' },
+    { id: 'next', label: 'Als Nächstes', entries: next, empty: '' },
     { id: 'waiting', label: 'Warte auf andere', entries: waiting, empty: '' },
   ];
 }
@@ -305,18 +326,14 @@ function renderOverviewRow(entry, selected) {
     : `<button class="ov-check" type="button" onclick="event.stopPropagation();toggleItem('${entry.item.id}')" title="Erledigt (e)">&#10003;</button>`;
   const chips = entry.kind !== 'signal' && entry.person
     ? `<span class="mt-chip">@${esc(entry.person.name.split(' ')[0])}</span>` : '';
-  const hints = selected
-    ? `<div class="ov-hints">${triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('')}</div>`
-    : '';
   return `
     <div class="ov-row ${entry.tone ? 'is-' + entry.tone : ''}${selected ? ' is-sel' : ''}${entry.handled ? ' is-handled' : ''}" data-ref="${esc(entry.sourceRef)}"
       onclick="selectTriage(this.dataset.ref)" ondblclick="selectTriage(this.dataset.ref);triageAction('open')">
-      <span class="ov-sig" title="${esc(TRIAGE_LABEL[entry.code] || '')}">${glyph ? `<span class="ov-glyph">${glyph}</span>${esc(entry.code)}` : ''}</span>
+      <span class="ov-sig" title="${esc(TRIAGE_LABEL[entry.code] || '')}"><span class="ov-glyph">${glyph}</span><span class="ov-code">${esc(entry.code || '')}</span></span>
       ${lead}
       <div class="ov-main">
         <div class="ov-title">${esc(entry.title)}${entry.key ? `<span class="ny-key">${esc(entry.key)}</span>` : ''}${entry.subject ? `<span class="ov-subject">${esc(entry.subject)}</span>` : ''}${chips}</div>
         ${entry.meta || entry.handled ? `<div class="ov-meta">${entry.handled ? `<span class="ov-handled">${esc(entry.handled)}</span>` : ''}${esc(entry.meta || '')}</div>` : ''}
-        ${hints}
       </div>
       <span class="ov-right ${entry.rightTone ? 'is-' + entry.rightTone : ''}">${esc(entry.right || '')}</span>
     </div>`;
@@ -336,20 +353,23 @@ function renderOverviewList() {
     <div class="card ov-inbox" id="overviewList">
       ${groups.map(g => {
         if (!g.entries.length && !g.empty) return '';
-        const hot = g.entries.filter(e => e.tone && !e.handled).length;
+        const hot = g.entries.filter(e => e.tone === 'danger' && !e.handled).length;
+        const count = g.total || g.entries.length;
         const side = g.id === 'signals'
           ? `${handledCount ? `<button class="ov-link" type="button" onclick="toggleTriageHandled()">${triageShowHandled ? 'gesehene ausblenden' : `${handledCount} gesehen`} <kbd>a</kbd></button>` : ''}
-             <button class="ov-link" type="button" onclick="openTriageHelp()">Tastatur <kbd>?</kbd></button>`
+`
           : g.id === 'today'
             ? `<span class="ov-group-note">${thisWeek ? `diese Woche noch ${thisWeek}` : 'diese Woche sonst nichts'}${undated ? ` · ohne Datum ${undated}` : ''} · <button class="ov-link" type="button" onclick="navigate('overview')">alle Aufgaben →</button></span>`
             : '';
         return `
           <div class="ov-group">
             <div class="ov-group-head">
-              <span class="ov-group-title">${esc(g.label)}${g.entries.length ? ` <span class="ov-count ${hot ? 'is-hot' : ''}">${g.entries.length}</span>` : ''}</span>
+              <span class="ov-group-title">${esc(g.label)}${count ? ` <span class="ov-count ${hot ? 'is-hot' : ''}">${count}</span>` : ''}</span>
               <span class="ov-group-side">${side}</span>
             </div>
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === triageSelRef)).join('') : `<div class="ov-empty">${esc(g.empty)}</div>`}
+            ${g.hidden ? `<button type="button" class="ov-more" onclick="toggleTriageAllSignals()">+${g.hidden} weitere <kbd>+</kbd></button>`
+              : g.id === 'signals' && triageShowAllSignals && g.entries.length > TRIAGE_TOP ? `<button type="button" class="ov-more" onclick="toggleTriageAllSignals()">nur die ersten ${TRIAGE_TOP} <kbd>+</kbd></button>` : ''}
           </div>`;
       }).join('')}
     </div>`;
@@ -369,7 +389,22 @@ function rerenderTriage() {
   const list = document.getElementById('overviewList');
   if (!list) return render();
   list.outerHTML = renderOverviewList();
+  const status = document.getElementById('triageStatus');
+  if (status) status.outerHTML = renderTriageStatus();
   document.querySelector('.ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+// Statuszeile unten (wie in Vim): Tasten fuer den gewaehlten Eintrag. Die
+// Zeilen selbst bleiben dadurch einzeilig und gleich hoch.
+function triageKeysHtml(entry) {
+  return entry ? triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('') : '';
+}
+
+function renderTriageStatus() {
+  const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
+  return `<div class="ov-status" id="triageStatus">${entry
+    ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
+    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}</div>`;
 }
 
 // Das Todo-Blatt (o) ist dieselbe Liste mit eigener Auswahl: alle Aktionen
@@ -664,6 +699,8 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Quick-Links öffnen'],
+    ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
+    ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen'],
     ['?', 'diese Hilfe'],
@@ -679,6 +716,7 @@ function openTriageHelp() {
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
     ['a', 'gesehene / zurückgestellte zeigen'],
+    ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
   const add = [
     ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
@@ -731,6 +769,7 @@ document.addEventListener('keydown', e => {
     b: () => triageAction('resolve'),
     z: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
+    '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),
   };
   if (/^[1-9]$/.test(e.key)) {

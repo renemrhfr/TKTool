@@ -4336,23 +4336,17 @@ body[data-theme] * {
 .sidebar-toggle:hover { background: var(--fill-hover); color: var(--text); }
 .sidebar-toggle-chevron { transition: transform 0.2s ease; transform-origin: 14px 12px; }
 
-body[data-theme] .header.sidebar { transition: width 0.2s ease; }
 body[data-theme] .main { transition: margin-left 0.2s ease; }
 
-body[data-theme].sidebar-collapsed { --sidebar-width: 64px; }
-body[data-theme].sidebar-collapsed .sidebar-inner { padding: 14px 10px; align-items: center; }
-body[data-theme].sidebar-collapsed .sidebar-brand { flex-direction: column; gap: 10px; padding: 2px 0 12px; }
-body[data-theme].sidebar-collapsed .sidebar-toggle { margin-left: 0; }
+/* Eingeklappt = ganz weg. Maus an den linken Rand (.sidebar-edge) laesst
+   sie ueber den Inhalt herausgleiten (body.sidebar-peek), Ctrl+B wie bisher. */
+body[data-theme] .header.sidebar { transition: width 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+body[data-theme].sidebar-collapsed .main { margin-left: 14px; }
+body[data-theme].sidebar-collapsed .header.sidebar { transform: translateX(-100%); }
+body[data-theme].sidebar-collapsed.sidebar-peek .header.sidebar { transform: none; box-shadow: 10px 0 36px rgba(0, 0, 0, 0.2); }
 body[data-theme].sidebar-collapsed .sidebar-toggle-chevron { transform: scaleX(-1); }
-body[data-theme].sidebar-collapsed :is(.sidebar-brand-name, .nav-label, .theme-trigger-label, .sidebar-capture span, .sidebar-capture kbd) { display: none; }
-body[data-theme].sidebar-collapsed .sidebar-capture { justify-content: center; padding: 9px; }
-body[data-theme].sidebar-collapsed .sidebar .header-search { width: 44px; margin: 4px 0 10px; cursor: pointer; }
-body[data-theme].sidebar-collapsed .sidebar .header-search input { padding: 8px 0 8px 44px; cursor: pointer; }
-body[data-theme].sidebar-collapsed .sidebar .header-search input::placeholder { color: transparent; }
-body[data-theme].sidebar-collapsed .header-search-icon { left: 14px; }
-body[data-theme].sidebar-collapsed .sidebar .nav button,
-body[data-theme].sidebar-collapsed .sidebar .theme-trigger { justify-content: center; width: 44px; padding: 10px 0; }
-body[data-theme].sidebar-collapsed .sidebar .theme-trigger-badge { left: 28px; top: 6px; }
+.sidebar-edge { display: none; position: fixed; inset: 0 auto 0 0; width: 10px; z-index: 119; }
+body.sidebar-collapsed .sidebar-edge { display: block; }
 
 @media (max-width: 980px) {
   body[data-theme] { --main-padding-x: 20px; }
@@ -5459,7 +5453,6 @@ body[data-theme] .review-due-item-age { white-space: nowrap; overflow-wrap: norm
 body[data-theme] .sidebar .nav .nav-shutdown:not(.active) .nav-icon { color: var(--accent); }
 .nav-shutdown-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; flex-shrink: 0; }
 .nav-shutdown.is-done .nav-shutdown-dot { display: none; }
-body[data-theme].sidebar-collapsed .nav-shutdown-dot { display: none; }
 
 .shutdown-stepper { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
 .shutdown-stepper li { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); font-size: 14px; background: var(--surface); }
@@ -5789,8 +5782,16 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-row.is-handled { opacity: .55; }
 .ov-sig { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding-top: 3px; white-space: nowrap; }
 .ov-glyph { display: inline-block; width: 1.3em; }
-.ov-row.is-danger .ov-sig, .ov-glyph.is-danger, .ov-right.is-danger { color: var(--danger); }
-.ov-row.is-warn .ov-sig, .ov-glyph.is-warn, .ov-right.is-warn { color: var(--warning); }
+.ov-row.is-danger .ov-glyph, .ov-glyph.is-danger, .ov-right.is-danger { color: var(--danger); }
+.ov-row.is-warn .ov-glyph, .ov-glyph.is-warn, .ov-right.is-warn { color: var(--warning); }
+.ov-code { color: var(--text-muted); }
+.ov-row .ov-title, .ov-row .ov-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-more { border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text-muted); cursor: pointer; padding: 4px 10px 2px 4.4em; }
+.ov-more:hover { color: var(--accent); }
+.ov-status { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(6px); font-size: 12.5px; color: var(--text-secondary); box-shadow: 0 -4px 14px rgba(0,0,0,.06); }
+.ov-status-what { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
+.ov-status-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ov-status-acts kbd { margin-right: 3px; }
 .ov-noavatar { width: 24px; }
 .ov-check { width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); color: transparent; cursor: pointer; font-size: 13px; padding: 0; }
 .ov-check:hover { border-color: var(--success); color: var(--success); }
@@ -5802,7 +5803,6 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-handled { color: var(--success); font-weight: 600; margin-right: 6px; }
 .ov-right { color: var(--text-muted); font-size: 12px; white-space: nowrap; padding-top: 3px; }
-.ov-hints { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
 
 .ov-team { padding-top: 6px; }
 .ov-person { border-top: 1px solid var(--border); }
@@ -5895,6 +5895,7 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 .ov-chip-name { font-weight: 600; color: var(--text); }
 .ov-chip.is-absent .ov-chip-name { color: var(--text-muted); }
 .ov-chip-away { font-size: 11.5px; color: var(--text-muted); }
+.ov-chip-soon { font-size: 11.5px; color: var(--warning); }
 .ov-team .ov-person.is-open { margin-top: 8px; padding: 12px 14px; border-top: 0; }
 .ov-person-top { display: flex; gap: 10px; align-items: center; }
 .ov-person-top .ov-person-main { flex: 1; }
@@ -5915,7 +5916,6 @@ body[data-theme] .ov-links :is(.dashboard-link, .dashboard-link-empty, .dashboar
 body[data-theme] .ov-links :is(.dashboard-link, .dashboard-link-empty):hover { background: var(--fill-hover); }
 body[data-theme] .ov-links .dashboard-link-add { width: 28px; padding: 0; }
 body[data-theme] .ov-links .dashboard-link-title { font-size: 13px; color: var(--text-secondary); }
-.ov-menu { margin: 0 0 8px -4px; }
 #quickAdd.qa { margin-bottom: 10px; padding: 2px 10px; }
 #quickAdd .qa-input { font-size: 14.5px; padding: 5px 2px; }
 .ov-team { margin-bottom: 10px; }
@@ -6044,8 +6044,14 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .snooze-custom .form-input { width: auto; padding: 3px 6px; }
 .sheet-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
 .sheet-foot kbd { margin-right: 2px; }
-.qa-idle { display: inline-flex; flex-wrap: wrap; gap: 2px 4px; flex-shrink: 0; }
-.qa.is-active .qa-idle { display: none; }
+.qa-idle { display: flex; align-items: center; gap: 2px 10px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+.qa.is-active .qa-idle, .qa.has-draft .qa-idle { display: none; }
+.qa:not(.is-active):not(.has-draft) .qa-idle ~ .qa-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.qa-idle .ov-menu { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0; flex: 1 1 auto; }
+.qa-idle-add { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--border); }
+.qa-key { border: 0; background: none; padding: 2px; cursor: pointer; }
+.qa-idle-label { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+#quickAdd .qa-line { position: relative; }
 #modal.modal-sheet .is-kbd-sel { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .queue-group h3 { font-size: 13px; margin: 14px 0 4px; display: flex; gap: 6px; align-items: baseline; }
 .queue-group h3 span { color: var(--text-muted); font-weight: 600; }
@@ -6076,6 +6082,9 @@ button.ov-links-label { border: 0; background: none; padding: 0; font: inherit; 
 .sheet-link-move:hover { color: var(--text); background: var(--surface-hover); }
 button.spot-more, .spot-foot-btn { border: 0; background: none; font: inherit; color: var(--text-muted); cursor: pointer; padding: 0; }
 button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
+.pr-range { font-size: 12.5px; color: var(--text-muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.modal.is-swap { animation: modal-swap .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes modal-swap { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -7679,9 +7688,9 @@ body[data-theme="blackberry"] :is(.card kbd, .qa kbd, .modal kbd, .ov-menu kbd, 
 
 /* LEDs */
 body[data-theme="blackberry"] .ov-led.is-danger,
-body[data-theme="blackberry"] .ov-row.is-danger .ov-sig { color: #e0281c; text-shadow: 0 0 5px rgba(255, 59, 48, 0.45); }
+body[data-theme="blackberry"] .ov-row.is-danger .ov-glyph { color: #e0281c; text-shadow: 0 0 5px rgba(255, 59, 48, 0.45); }
 body[data-theme="blackberry"] .ov-led.is-warn,
-body[data-theme="blackberry"] .ov-row.is-warn .ov-sig { color: #c47a00; text-shadow: 0 0 5px rgba(255, 176, 32, 0.45); }
+body[data-theme="blackberry"] .ov-row.is-warn .ov-glyph { color: #c47a00; text-shadow: 0 0 5px rgba(255, 176, 32, 0.45); }
 body[data-theme="blackberry"] .ov-led.is-ok { color: #1fae4b; text-shadow: 0 0 4px rgba(52, 199, 89, 0.55); opacity: 1; }
 
 /* Auswahl: blauer Balken */
@@ -7690,15 +7699,15 @@ body[data-theme="blackberry"] .ov-row.is-sel {
   border-left-color: #0d4a87;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(22, 95, 168, 0.3);
 }
-body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-hints, .ov-sig) { color: #fff; text-shadow: none; }
-body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-meta, .ov-subject, .ov-hints) { color: rgba(255, 255, 255, 0.88); }
+body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-sig, .ov-glyph, .ov-code) { color: #fff; text-shadow: none; }
+body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-meta, .ov-subject) { color: rgba(255, 255, 255, 0.88); }
 body[data-theme="blackberry"] .ov-row.is-sel :is(.ny-key, .mt-chip) { color: #fff; background: rgba(0, 0, 0, 0.2); }
 body[data-theme="blackberry"] .ov-row.is-sel .ov-sig { text-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
 body[data-theme="blackberry"] .ov-row:not(.is-sel):hover { background: #eef3f8; }
 
 body[data-theme="blackberry"] .ov-chip { background: var(--bb-chrome); border-color: #c3cad3; box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(20, 30, 45, 0.08); }
 body[data-theme="blackberry"] .ov-chip.is-open { background: var(--bb-select); border-color: #145a9e; }
-body[data-theme="blackberry"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away) { color: #fff; }
+body[data-theme="blackberry"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away, .ov-chip-soon) { color: #fff; }
 body[data-theme="blackberry"] .ov-chip.is-open .ov-led { text-shadow: 0 0 4px rgba(255, 255, 255, 0.6); }
 body[data-theme="blackberry"] .qa { background: #fff; border-color: #c3cad3; box-shadow: inset 0 1px 3px rgba(20, 30, 45, 0.12); }
 body[data-theme="blackberry"] .qa.is-active { border-color: var(--accent); box-shadow: inset 0 1px 3px rgba(20, 30, 45, 0.12), 0 0 0 3px rgba(31, 116, 201, 0.18); }
@@ -7859,9 +7868,9 @@ body[data-theme="blackberry-night"] :is(.card kbd, .qa kbd, .modal kbd, .ov-menu
 
 /* LEDs: Signale leuchten, gruen glimmt nur */
 body[data-theme="blackberry-night"] .ov-led.is-danger,
-body[data-theme="blackberry-night"] .ov-row.is-danger .ov-sig { color: #ff453a; text-shadow: 0 0 6px rgba(255, 59, 48, 0.75); }
+body[data-theme="blackberry-night"] .ov-row.is-danger .ov-glyph { color: #ff453a; text-shadow: 0 0 6px rgba(255, 59, 48, 0.75); }
 body[data-theme="blackberry-night"] .ov-led.is-warn,
-body[data-theme="blackberry-night"] .ov-row.is-warn .ov-sig { color: #ffb020; text-shadow: 0 0 6px rgba(255, 176, 32, 0.55); }
+body[data-theme="blackberry-night"] .ov-row.is-warn .ov-glyph { color: #ffb020; text-shadow: 0 0 6px rgba(255, 176, 32, 0.55); }
 body[data-theme="blackberry-night"] .ov-led.is-ok { color: #34c759; text-shadow: 0 0 5px rgba(52, 199, 89, 0.6); opacity: 1; }
 body[data-theme="blackberry-night"] .ov-right.is-danger { color: #ff453a; }
 
@@ -7871,8 +7880,8 @@ body[data-theme="blackberry-night"] .ov-row.is-sel {
   border-left-color: #7cc0ff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
 }
-body[data-theme="blackberry-night"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-hints, .ov-sig) { color: #fff; text-shadow: none; }
-body[data-theme="blackberry-night"] .ov-row.is-sel :is(.ov-meta, .ov-subject, .ov-hints) { color: rgba(255, 255, 255, 0.85); }
+body[data-theme="blackberry-night"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-sig, .ov-glyph, .ov-code) { color: #fff; text-shadow: none; }
+body[data-theme="blackberry-night"] .ov-row.is-sel :is(.ov-meta, .ov-subject) { color: rgba(255, 255, 255, 0.85); }
 body[data-theme="blackberry-night"] .ov-row.is-sel :is(.ny-key, .mt-chip) { color: #fff; background: rgba(0, 0, 0, 0.22); }
 body[data-theme="blackberry-night"] .ov-row.is-sel .ov-sig { text-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
 body[data-theme="blackberry-night"] .ov-row:not(.is-sel):hover { background: #1b1f25; }
@@ -7880,7 +7889,7 @@ body[data-theme="blackberry-night"] .ov-row:not(.is-sel):hover { background: #1b
 /* Team-Leiste und Erfassen-Zeile */
 body[data-theme="blackberry-night"] .ov-chip { background: var(--bb-chrome); border-color: #30363e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 body[data-theme="blackberry-night"] .ov-chip.is-open { background: var(--bb-select); border-color: #145a9e; }
-body[data-theme="blackberry-night"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away) { color: #fff; }
+body[data-theme="blackberry-night"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away, .ov-chip-soon) { color: #fff; }
 body[data-theme="blackberry-night"] .qa { background: #0e1013; border-color: #2b3139; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); }
 body[data-theme="blackberry-night"] .qa.is-active { border-color: var(--accent); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(47, 143, 232, 0.25); }
 
@@ -7976,7 +7985,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.142';
+const APP_VERSION = '1.0.143';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13639,7 +13648,8 @@ function renderDashboardReviewAction() {
 // Wie alt sind Jira- und GitLab-Stand? Steht oben rechts, damit man vor dem
 // Lesen der Karten weiss, ob sie noch stimmen. Klick oeffnet den Import.
 // Ab einem Tag wird der Knopf gelb: dann zeigen die Karten gestern.
-const SYNC_STALE_HOURS = 24;
+// Ab hier wird das Alter gelb: ein Arbeitstag alt reicht schon.
+const SYNC_STALE_HOURS = 8;
 
 const SYNC_ICONS = {
   // Jira: zwei verschraenkte Rauten, angelehnt ans Logo
@@ -13652,7 +13662,7 @@ function renderDashboardSyncButton(kind, label, generatedAt, onclick) {
   const ageHours = generatedAt ? (Date.now() - Date.parse(generatedAt)) / 3600000 : Infinity;
   const stale = !(ageHours < SYNC_STALE_HOURS);
   return `
-    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ' (älter als ein Tag)' : ''}">
+    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''} · I: Jira und GitLab nacheinander">
       <span class="dashboard-sync-icon">${SYNC_ICONS[kind]}</span>
       <span>${label}</span>
       <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt).replace(/^vor /, '') : 'nie')}</span>
@@ -13676,6 +13686,15 @@ let openOverviewPersonId = null;
 
 // "urlaub bis 12.08." — ohne das Enddatum weiss man nur, dass jemand heute
 // weg ist, nicht ob man morgen wieder mit ihm rechnen kann.
+// Naechste Abwesenheit innerhalb von `days` Tagen (fuer die Team-Chips).
+function personNextAbsence(personId, days) {
+  const today = todayStr();
+  const until = toISO(addDays(parseISO(today), days));
+  return data.blocks
+    .filter(b => b.personId === personId && b.typ === 'abwesenheit' && b.start > today && b.start <= until)
+    .sort((a, b) => a.start.localeCompare(b.start))[0] || null;
+}
+
 function teamFocusAbsenceLabel(absence) {
   const label = (absence.label || 'abwesend').toLocaleLowerCase('de-AT');
   return absence.end ? `${label} bis ${formatDateShort(absence.end)}` : label;
@@ -13756,6 +13775,7 @@ function renderOverviewTeam() {
     const p = entry.person;
     const open = p.id === openOverviewPersonId;
     const away = entry.absenceToday;
+    const soon = !away && personNextAbsence(p.id, 10);
     const nowText = teamFocusNowText(entry);
     return `
       <div class="ov-chip${open ? ' is-open' : ''}${away ? ' is-absent' : ''}" data-person-id="${esc(p.id)}"
@@ -13763,7 +13783,8 @@ function renderOverviewTeam() {
         ${index < 9 ? `<kbd class="ov-person-key">${index + 1}</kbd>` : ''}
         ${personAvatar(p, 'sm', { absent: !!away })}
         <span class="ov-chip-name">${esc(p.name.split(' ')[0])}</span>
-        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>` : ''}
+        ${away ? `<span class="ov-chip-away">${esc(absenceShort(away.label))}${away.end ? ` bis ${esc(formatDateShort(away.end))}` : ''}</span>`
+          : soon ? `<span class="ov-chip-soon" title="${esc(teamFocusAbsenceLabel(soon))}">${esc(absenceShort(soon.label))} ab ${esc(dayLabel(soon.start))}</span>` : ''}
         ${triagePersonLed(p.id)}
       </div>`;
   }).join('');
@@ -13803,10 +13824,10 @@ function renderOverviewTeam() {
 // und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
 function renderReviews() {
   return `
-    ${renderSheetMenu()}
     ${renderQuickAdd()}
     ${renderOverviewTeam()}
     <div class="ov-listwrap">${renderOverviewList()}</div>
+    ${renderTriageStatus()}
     <div class="ov-links"><button type="button" class="ov-links-label" onclick="openSheet('links')" title="Links per Tastatur öffnen"><kbd>q</kbd> Links</button>${renderDashboardLinks()}</div>
   `;
 }
@@ -13927,6 +13948,13 @@ const TRIAGE_LABEL = {
 
 let triageSelRef = null;
 let triageShowHandled = false;
+let triageShowAllSignals = false;
+const TRIAGE_TOP = 5;
+
+function toggleTriageAllSignals() {
+  triageShowAllSignals = !triageShowAllSignals;
+  rerenderTriage();
+}
 let triageUndo = null;
 
 // --- Zustand (gesehen / zurueckgestellt) ---------------------------------
@@ -13945,10 +13973,10 @@ function triageReadSetting() {
   return (data.settings || []).find(x => x.id === TRIAGE_SETTING_ID) || { seen: {}, snoozed: {} };
 }
 
-// Gesehen bleibt gesehen, bis dieser Wert steigt: rot statt gelb, oder ein
+// Gesehen bleibt gesehen, bis dieser Wert steigt: eskaliert (doppelte Schwelle), oder ein
 // vierter Auftrag parallel.
 function triageLevel(entry) {
-  return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
+  return (entry.tone === 'danger' || entry.escalated ? 1000 : 0) + (entry.level || 0);
 }
 
 // Wann ein gesehenes Signal wiederkommt: der Tag, an dem es "schlimmer"
@@ -13972,7 +14000,7 @@ function triageReturnInfo(entry) {
     }
   }
   const doubled = TRIAGE_DOUBLED()[entry.code];
-  if (doubled && since && entry.tone !== 'danger') {
+  if (doubled && since && !entry.escalated) {
     const date = toISO(addDays(parseISO(since), doubled));
     const what = { ALT: `${doubled} Tage in Arbeit`, STL: `${doubled} Tage ohne Bewegung`, MR: `${doubled} Tage ohne Review`, CI: `${doubled} Tage rote Pipeline` }[entry.code];
     return { date, text: `dann ${what}` };
@@ -14111,19 +14139,23 @@ function triageSignals() {
     e.code = e.code || codeOf(e.sourceRef);
     e.taken = needsYouOpenTodo(e.sourceRef);
     e.age = daysSinceISO(e.since, today);
-    // "Schlimmer" = was ein "gesehen" wieder aufhebt: gelb wird rot, wenn
+    // "Schlimmer" = was ein "gesehen" wieder aufhebt: eskaliert, wenn
     // es doppelt so lange liegt wie die Schwelle; ein Blocker steigt jede
     // weitere Woche; WIP mit jedem zusaetzlichen Auftrag (level aus needsYou).
+    // Rot heisst "heute handeln": nur Blocker (und abgelaufene harte
+    // Fristen bei den Todos). WIP und Fix Version sind gelb; wer doppelt so
+    // lange liegt, eskaliert intern (gesehen hebt sich auf), bleibt aber gelb.
+    if (e.code === 'WIP' || e.code === 'REL') e.tone = 'warn';
     const doubled = TRIAGE_DOUBLED()[e.code];
-    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.tone = 'danger';
+    if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.escalated = true;
     if (e.code === 'BLK' && e.since) e.level = blockedLevelOn(e.since, today);
     e.handled = triageHandledReason(e);
     e.right = e.age == null ? '' : e.age === 0 ? 'heute' : e.age === 1 ? '1 Tag' : `${e.age} Tage`;
     if (e.hrefTitle === 'In Jira öffnen') e.hrefTitle = 'Jira';
     if (e.hrefTitle === 'In GitLab öffnen') e.hrefTitle = 'GitLab';
   }
-  const rank = { danger: 2, warn: 1 };
-  return entries.sort((a, b) => (rank[b.tone] - rank[a.tone]) || ((b.age ?? -1) - (a.age ?? -1)) || a.sourceRef.localeCompare(b.sourceRef));
+  const rank = e => (e.tone === 'danger' ? 2 : e.tone === 'warn' ? 1 : 0) + (e.escalated ? 0.5 : 0);
+  return entries.sort((a, b) => (rank(b) - rank(a)) || ((b.age ?? -1) - (a.age ?? -1)) || a.sourceRef.localeCompare(b.sourceRef));
 }
 
 // --- Todos (Heute dran, Warte auf andere) --------------------------------------
@@ -14164,9 +14196,19 @@ function overviewGroups() {
   const rank = { danger: 2, warn: 1, '': 0 };
   const waiting = open.filter(i => i.status === 'waiting').map(i => todoEntry(i, today))
     .sort((a, b) => (rank[b.tone] - rank[a.tone]) || waitingSince(a.item).localeCompare(waitingSince(b.item)));
+  const hidden = triageShowAllSignals ? 0 : Math.max(0, signals.length - TRIAGE_TOP);
+  // Nichts brennt oder nichts faellig: zeigen, was als Naechstes dran waere.
+  const calm = !signals.some(e => !e.handled) || !todayItems.length;
+  const next = calm
+    ? open.filter(i => i.status === 'todo' && (!i.date || i.date > today))
+      .sort((a, b) => (!!b.deadline - !!a.deadline) || (a.date || '9999').localeCompare(b.date || '9999'))
+      .slice(0, TRIAGE_TOP)
+      .map(i => ({ ...todoEntry(i, today), right: i.date ? `${i.deadline ? 'Frist ' : ''}${dayLabel(i.date)}` : 'ohne Datum' }))
+    : [];
   return [
-    { id: 'signals', label: 'Braucht dich', entries: signals, empty: 'Nichts brennt. Niemand blockiert, nichts liegt herum.' },
-    { id: 'today', label: 'Heute dran', entries: todayItems, empty: 'Nichts für heute.' },
+    { id: 'signals', label: 'Braucht dich', entries: hidden ? signals.slice(0, TRIAGE_TOP) : signals, hidden, total: signals.length, empty: 'Nichts brennt.' },
+    { id: 'today', label: 'Heute dran', entries: todayItems, empty: next.length ? '' : 'Nichts für heute.' },
+    { id: 'next', label: 'Als Nächstes', entries: next, empty: '' },
     { id: 'waiting', label: 'Warte auf andere', entries: waiting, empty: '' },
   ];
 }
@@ -14202,18 +14244,14 @@ function renderOverviewRow(entry, selected) {
     : `<button class="ov-check" type="button" onclick="event.stopPropagation();toggleItem('${entry.item.id}')" title="Erledigt (e)">&#10003;</button>`;
   const chips = entry.kind !== 'signal' && entry.person
     ? `<span class="mt-chip">@${esc(entry.person.name.split(' ')[0])}</span>` : '';
-  const hints = selected
-    ? `<div class="ov-hints">${triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('')}</div>`
-    : '';
   return `
     <div class="ov-row ${entry.tone ? 'is-' + entry.tone : ''}${selected ? ' is-sel' : ''}${entry.handled ? ' is-handled' : ''}" data-ref="${esc(entry.sourceRef)}"
       onclick="selectTriage(this.dataset.ref)" ondblclick="selectTriage(this.dataset.ref);triageAction('open')">
-      <span class="ov-sig" title="${esc(TRIAGE_LABEL[entry.code] || '')}">${glyph ? `<span class="ov-glyph">${glyph}</span>${esc(entry.code)}` : ''}</span>
+      <span class="ov-sig" title="${esc(TRIAGE_LABEL[entry.code] || '')}"><span class="ov-glyph">${glyph}</span><span class="ov-code">${esc(entry.code || '')}</span></span>
       ${lead}
       <div class="ov-main">
         <div class="ov-title">${esc(entry.title)}${entry.key ? `<span class="ny-key">${esc(entry.key)}</span>` : ''}${entry.subject ? `<span class="ov-subject">${esc(entry.subject)}</span>` : ''}${chips}</div>
         ${entry.meta || entry.handled ? `<div class="ov-meta">${entry.handled ? `<span class="ov-handled">${esc(entry.handled)}</span>` : ''}${esc(entry.meta || '')}</div>` : ''}
-        ${hints}
       </div>
       <span class="ov-right ${entry.rightTone ? 'is-' + entry.rightTone : ''}">${esc(entry.right || '')}</span>
     </div>`;
@@ -14233,20 +14271,23 @@ function renderOverviewList() {
     <div class="card ov-inbox" id="overviewList">
       ${groups.map(g => {
         if (!g.entries.length && !g.empty) return '';
-        const hot = g.entries.filter(e => e.tone && !e.handled).length;
+        const hot = g.entries.filter(e => e.tone === 'danger' && !e.handled).length;
+        const count = g.total || g.entries.length;
         const side = g.id === 'signals'
           ? `${handledCount ? `<button class="ov-link" type="button" onclick="toggleTriageHandled()">${triageShowHandled ? 'gesehene ausblenden' : `${handledCount} gesehen`} <kbd>a</kbd></button>` : ''}
-             <button class="ov-link" type="button" onclick="openTriageHelp()">Tastatur <kbd>?</kbd></button>`
+`
           : g.id === 'today'
             ? `<span class="ov-group-note">${thisWeek ? `diese Woche noch ${thisWeek}` : 'diese Woche sonst nichts'}${undated ? ` · ohne Datum ${undated}` : ''} · <button class="ov-link" type="button" onclick="navigate('overview')">alle Aufgaben →</button></span>`
             : '';
         return `
           <div class="ov-group">
             <div class="ov-group-head">
-              <span class="ov-group-title">${esc(g.label)}${g.entries.length ? ` <span class="ov-count ${hot ? 'is-hot' : ''}">${g.entries.length}</span>` : ''}</span>
+              <span class="ov-group-title">${esc(g.label)}${count ? ` <span class="ov-count ${hot ? 'is-hot' : ''}">${count}</span>` : ''}</span>
               <span class="ov-group-side">${side}</span>
             </div>
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === triageSelRef)).join('') : `<div class="ov-empty">${esc(g.empty)}</div>`}
+            ${g.hidden ? `<button type="button" class="ov-more" onclick="toggleTriageAllSignals()">+${g.hidden} weitere <kbd>+</kbd></button>`
+              : g.id === 'signals' && triageShowAllSignals && g.entries.length > TRIAGE_TOP ? `<button type="button" class="ov-more" onclick="toggleTriageAllSignals()">nur die ersten ${TRIAGE_TOP} <kbd>+</kbd></button>` : ''}
           </div>`;
       }).join('')}
     </div>`;
@@ -14266,7 +14307,22 @@ function rerenderTriage() {
   const list = document.getElementById('overviewList');
   if (!list) return render();
   list.outerHTML = renderOverviewList();
+  const status = document.getElementById('triageStatus');
+  if (status) status.outerHTML = renderTriageStatus();
   document.querySelector('.ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+// Statuszeile unten (wie in Vim): Tasten fuer den gewaehlten Eintrag. Die
+// Zeilen selbst bleiben dadurch einzeilig und gleich hoch.
+function triageKeysHtml(entry) {
+  return entry ? triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('') : '';
+}
+
+function renderTriageStatus() {
+  const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
+  return `<div class="ov-status" id="triageStatus">${entry
+    ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
+    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}</div>`;
 }
 
 // Das Todo-Blatt (o) ist dieselbe Liste mit eigener Auswahl: alle Aktionen
@@ -14561,6 +14617,8 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Quick-Links öffnen'],
+    ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
+    ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen'],
     ['?', 'diese Hilfe'],
@@ -14576,6 +14634,7 @@ function openTriageHelp() {
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
     ['a', 'gesehene / zurückgestellte zeigen'],
+    ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
   const add = [
     ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
@@ -14628,6 +14687,7 @@ document.addEventListener('keydown', e => {
     b: () => triageAction('resolve'),
     z: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
+    '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),
   };
   if (/^[1-9]$/.test(e.key)) {
@@ -14793,15 +14853,18 @@ function qaPreviewHtml() {
   return chips.join('') + errs + (p.errors.length ? '' : `<span class="qa-enter"><kbd>⏎</kbd> speichern${details}</span>`);
 }
 
+// Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
+// die Erfassen-Tasten, n/w/h/c/p verwandeln sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
+  const onReviews = currentView === 'reviews';
   return `
-    <div class="qa ${qaState.focus ? 'is-active' : ''}" id="quickAdd">
+    <div class="qa ${qaState.focus ? 'is-active' : ''}${qaState.draft ? ' has-draft' : ''}" id="quickAdd">
       <div class="qa-modes" role="tablist">
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      <span class="qa-idle">${QA_MODES.map(m => `<button type="button" class="qa-mode" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}</span>
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add">${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Taste ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
@@ -15015,8 +15078,9 @@ function renderPresence() {
   const from = days[0], to = days[days.length - 1];
   return `
     <div class="modal-header">
-      <span class="modal-title">Wer ist da · ${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
+      ${renderSheetTabs('presence')}
       <span class="pr-nav">
+        <span class="pr-range">${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(-1)" title="Woche zurück">← <kbd>h</kbd></button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche"><kbd>t</kbd> heute</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(1)" title="Woche vor"><kbd>l</kbd> →</button>
@@ -15042,12 +15106,15 @@ function renderPresence() {
     </div>`;
 }
 
+// Reiter "Anwesenheit" im gemeinsamen Blatt-Modal (js/sheets.js).
 function openPresence() {
   presenceOffsetWeeks = 0;
+  openSheetId = 'presence';
   const modal = document.getElementById('modal');
+  modal.className = 'modal';
   modal.innerHTML = renderPresence();
   openOverlay();
-  modal.classList.add('modal-presence');
+  modal.classList.add('modal-sheet', 'modal-presence');
 }
 
 function rerenderPresence(keepFocus = false) {
@@ -15220,7 +15287,7 @@ function onPresenceInputKey(e) {
 }
 
 // --- Tasten ---------------------------------------------------------------
-// v oeffnet von ueberall (ausser beim Tippen). In der Ansicht: h/l bzw.
+// v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
 // ←/→ blaettern, t heute, n eintragen, z rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
@@ -15231,12 +15298,9 @@ document.addEventListener('keydown', e => {
       t: () => presenceShift(0),
       n: () => document.getElementById('presenceInput')?.focus(),
       z: () => { triageUndoLast(); rerenderPresence(); },
-      v: () => closeOverlay(),
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
-    return;
   }
-  if (e.key === 'v' && !isOverlayOpen()) { e.preventDefault(); openPresence(); }
 }, true);
 
 </script>
@@ -15250,6 +15314,7 @@ document.addEventListener('keydown', e => {
 // solange man nicht tippt. Dieselbe Taste oder Esc schliesst.
 
 const SHEETS = {
+  v: { id: 'presence', label: 'Anwesenheit' },
   o: { id: 'todos', label: 'Alle Todos' },
   m: { id: 'meetings', label: 'Meetings & Events' },
   r: { id: 'mrs', label: 'Merge Requests' },
@@ -15417,6 +15482,29 @@ function moveDashboardLink(id, delta) {
   markSheetRow();
 }
 
+// I: Jira- und GitLab-Import nacheinander. Schliesst der Jira-Dialog (nach
+// dem Einspielen oder mit Esc zum Ueberspringen), gleitet GitLab herein.
+function startCombinedImport() {
+  const modal = document.getElementById('modal');
+  const slide = () => { modal.classList.remove('is-swap'); void modal.offsetWidth; modal.classList.add('is-swap'); };
+  if (typeof openJiraImport === 'function' && (jiraSyncData || getJiraBaseUrl())) {
+    overlayReturn = () => {
+      if (!(gitlabSyncData || getGitlabGroupUrls().length)) return;
+      openGitlabImport();
+      openOverlay();
+      slide();
+    };
+    openJiraImport();
+    openOverlay();
+    slide();
+    toast('Import 1/2: Jira · Esc überspringt', 2200);
+  } else {
+    openGitlabImport();
+    openOverlay();
+    slide();
+  }
+}
+
 // Vor dem eigentlichen Klick: Blatt schliessen oder Rueckweg merken.
 function prepareSheetRowClick(row, target) {
   const nested = target && target.closest('button, a');
@@ -15431,11 +15519,22 @@ document.addEventListener('click', e => {
   if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
 }, true);
 
+// Ein Modal, viele Reiter: die Taste springt auf ihren Reiter, Tab und
+// Shift+Tab wechseln, dieselbe Taste oder Esc schliesst.
+function renderSheetTabs(id) {
+  return `<span class="sheet-tabs">${Object.entries(SHEETS).map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>`;
+}
+
+function cycleSheet(delta) {
+  const ids = Object.values(SHEETS).map(s => s.id);
+  const i = ids.indexOf(openSheetId);
+  openSheet(ids[(i + delta + ids.length) % ids.length]);
+}
+
 function renderSheet(id) {
-  const keys = Object.entries(SHEETS);
   return `
     <div class="modal-header">
-      <span class="sheet-tabs">${keys.map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>
+      ${renderSheetTabs(id)}
       <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc)">&#x2715;</button>
     </div>
     <div class="modal-body sheet-body">${renderSheetBody(id)}</div>`;
@@ -15449,6 +15548,8 @@ function openSheet(id) {
   if (openSheetId !== id) sheetRowIndex = -1;
   openSheetId = id;
   const modal = document.getElementById('modal');
+  if (id === 'presence') return openPresence();
+  modal.className = 'modal';
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
@@ -15458,11 +15559,12 @@ function openSheet(id) {
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
 // nachdem im Blatt ein Focus geloescht wurde).
 function refreshOpenSheet() {
-  if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
-  else if (typeof isPresenceOpen === 'function' && isPresenceOpen()) rerenderPresence();
+  if (isPresenceOpen()) rerenderPresence();
+  else if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
 }
 
-// Schmale Leiste unter dem Kopf der Uebersicht: was eine Taste weg ist.
+// Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
+// Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
 function renderSheetMenu() {
   const today = todayStr();
   const { meetings, markers } = sheetUpcoming();
@@ -15473,14 +15575,15 @@ function renderSheetMenu() {
   const nextMarker = markers[0];
   const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
   return `
-    <div class="ov-menu">
-      ${item('v', 'Anwesenheit', `${team - away}/${team} da`, 'openPresence()')}
-      ${item('o', 'Alle Todos', `${sheetOpenTodos().todo.length} offen`, "openSheet('todos')")}
+    <span class="ov-menu">
+      ${item('v', 'Da', `${team - away}/${team}`, "openSheet('presence')")}
+      ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
       ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
-      ${item('r', 'Merge Requests', openMrs ? `${openMrs} offen` : '', "openSheet('mrs')")}
-      ${item('i', 'Impact & Focus', '', "openSheet('impact')")}
-      ${item('?', 'Tastatur', '', 'openTriageHelp()')}
-    </div>`;
+      ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
+      ${item('i', 'Impact', '', "openSheet('impact')")}
+      ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('?', '', '', 'openTriageHelp()')}
+    </span>`;
 }
 
 document.addEventListener('keydown', e => {
@@ -15492,7 +15595,8 @@ document.addEventListener('keydown', e => {
     if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
     if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
   }
-  if (isSheetOpen() && openSheetId !== 'todos') {
+  if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
+  if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
@@ -15503,6 +15607,7 @@ document.addEventListener('keydown', e => {
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
     }
   }
+  if (e.key === 'I' && !isOverlayOpen()) { e.preventDefault(); startCombinedImport(); return; }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {
@@ -20679,6 +20784,7 @@ function applySidebarCollapsed(collapsed) {
 
 function toggleSidebar() {
   const collapsed = !document.body.classList.contains('sidebar-collapsed');
+  document.body.classList.remove('sidebar-peek');
   applySidebarCollapsed(collapsed);
   try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch {}
 }
@@ -20687,13 +20793,12 @@ function initSidebar() {
   let collapsed = false;
   try { collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch {}
   applySidebarCollapsed(collapsed);
-  // Eingeklappt ist das Suchfeld nur noch eine Lupe: Klick klappt auf und
-  // setzt den Cursor ins Feld.
-  document.querySelector('.sidebar .header-search')?.addEventListener('click', () => {
-    if (!document.body.classList.contains('sidebar-collapsed')) return;
-    toggleSidebar();
-    document.getElementById('globalSearchInput')?.focus();
-  });
+  // Eingeklappt ist die Leiste weg; am linken Rand gleitet sie heraus und
+  // verschwindet wieder, sobald die Maus sie verlaesst.
+  const edge = Object.assign(document.createElement('div'), { className: 'sidebar-edge' });
+  document.body.appendChild(edge);
+  edge.addEventListener('mouseenter', () => document.body.classList.add('sidebar-peek'));
+  document.querySelector('.sidebar')?.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
 }
 
 initSidebar();

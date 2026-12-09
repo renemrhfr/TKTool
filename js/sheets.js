@@ -7,6 +7,7 @@
 // solange man nicht tippt. Dieselbe Taste oder Esc schliesst.
 
 const SHEETS = {
+  v: { id: 'presence', label: 'Anwesenheit' },
   o: { id: 'todos', label: 'Alle Todos' },
   m: { id: 'meetings', label: 'Meetings & Events' },
   r: { id: 'mrs', label: 'Merge Requests' },
@@ -174,6 +175,29 @@ function moveDashboardLink(id, delta) {
   markSheetRow();
 }
 
+// I: Jira- und GitLab-Import nacheinander. Schliesst der Jira-Dialog (nach
+// dem Einspielen oder mit Esc zum Ueberspringen), gleitet GitLab herein.
+function startCombinedImport() {
+  const modal = document.getElementById('modal');
+  const slide = () => { modal.classList.remove('is-swap'); void modal.offsetWidth; modal.classList.add('is-swap'); };
+  if (typeof openJiraImport === 'function' && (jiraSyncData || getJiraBaseUrl())) {
+    overlayReturn = () => {
+      if (!(gitlabSyncData || getGitlabGroupUrls().length)) return;
+      openGitlabImport();
+      openOverlay();
+      slide();
+    };
+    openJiraImport();
+    openOverlay();
+    slide();
+    toast('Import 1/2: Jira · Esc überspringt', 2200);
+  } else {
+    openGitlabImport();
+    openOverlay();
+    slide();
+  }
+}
+
 // Vor dem eigentlichen Klick: Blatt schliessen oder Rueckweg merken.
 function prepareSheetRowClick(row, target) {
   const nested = target && target.closest('button, a');
@@ -188,11 +212,22 @@ document.addEventListener('click', e => {
   if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
 }, true);
 
+// Ein Modal, viele Reiter: die Taste springt auf ihren Reiter, Tab und
+// Shift+Tab wechseln, dieselbe Taste oder Esc schliesst.
+function renderSheetTabs(id) {
+  return `<span class="sheet-tabs">${Object.entries(SHEETS).map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>`;
+}
+
+function cycleSheet(delta) {
+  const ids = Object.values(SHEETS).map(s => s.id);
+  const i = ids.indexOf(openSheetId);
+  openSheet(ids[(i + delta + ids.length) % ids.length]);
+}
+
 function renderSheet(id) {
-  const keys = Object.entries(SHEETS);
   return `
     <div class="modal-header">
-      <span class="sheet-tabs">${keys.map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>
+      ${renderSheetTabs(id)}
       <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc)">&#x2715;</button>
     </div>
     <div class="modal-body sheet-body">${renderSheetBody(id)}</div>`;
@@ -206,6 +241,8 @@ function openSheet(id) {
   if (openSheetId !== id) sheetRowIndex = -1;
   openSheetId = id;
   const modal = document.getElementById('modal');
+  if (id === 'presence') return openPresence();
+  modal.className = 'modal';
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
@@ -215,11 +252,12 @@ function openSheet(id) {
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
 // nachdem im Blatt ein Focus geloescht wurde).
 function refreshOpenSheet() {
-  if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
-  else if (typeof isPresenceOpen === 'function' && isPresenceOpen()) rerenderPresence();
+  if (isPresenceOpen()) rerenderPresence();
+  else if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
 }
 
-// Schmale Leiste unter dem Kopf der Uebersicht: was eine Taste weg ist.
+// Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
+// Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
 function renderSheetMenu() {
   const today = todayStr();
   const { meetings, markers } = sheetUpcoming();
@@ -230,14 +268,15 @@ function renderSheetMenu() {
   const nextMarker = markers[0];
   const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
   return `
-    <div class="ov-menu">
-      ${item('v', 'Anwesenheit', `${team - away}/${team} da`, 'openPresence()')}
-      ${item('o', 'Alle Todos', `${sheetOpenTodos().todo.length} offen`, "openSheet('todos')")}
+    <span class="ov-menu">
+      ${item('v', 'Da', `${team - away}/${team}`, "openSheet('presence')")}
+      ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
       ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
-      ${item('r', 'Merge Requests', openMrs ? `${openMrs} offen` : '', "openSheet('mrs')")}
-      ${item('i', 'Impact & Focus', '', "openSheet('impact')")}
-      ${item('?', 'Tastatur', '', 'openTriageHelp()')}
-    </div>`;
+      ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
+      ${item('i', 'Impact', '', "openSheet('impact')")}
+      ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('?', '', '', 'openTriageHelp()')}
+    </span>`;
 }
 
 document.addEventListener('keydown', e => {
@@ -249,7 +288,8 @@ document.addEventListener('keydown', e => {
     if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
     if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
   }
-  if (isSheetOpen() && openSheetId !== 'todos') {
+  if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
+  if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
@@ -260,6 +300,7 @@ document.addEventListener('keydown', e => {
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
     }
   }
+  if (e.key === 'I' && !isOverlayOpen()) { e.preventDefault(); startCombinedImport(); return; }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {

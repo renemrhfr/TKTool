@@ -255,6 +255,7 @@ function applySidebarCollapsed(collapsed) {
 
 function toggleSidebar() {
   const collapsed = !document.body.classList.contains('sidebar-collapsed');
+  document.body.classList.remove('sidebar-peek');
   applySidebarCollapsed(collapsed);
   try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch {}
 }
@@ -263,13 +264,12 @@ function initSidebar() {
   let collapsed = false;
   try { collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch {}
   applySidebarCollapsed(collapsed);
-  // Eingeklappt ist das Suchfeld nur noch eine Lupe: Klick klappt auf und
-  // setzt den Cursor ins Feld.
-  document.querySelector('.sidebar .header-search')?.addEventListener('click', () => {
-    if (!document.body.classList.contains('sidebar-collapsed')) return;
-    toggleSidebar();
-    document.getElementById('globalSearchInput')?.focus();
-  });
+  // Eingeklappt ist die Leiste weg; am linken Rand gleitet sie heraus und
+  // verschwindet wieder, sobald die Maus sie verlaesst.
+  const edge = Object.assign(document.createElement('div'), { className: 'sidebar-edge' });
+  document.body.appendChild(edge);
+  edge.addEventListener('mouseenter', () => document.body.classList.add('sidebar-peek'));
+  document.querySelector('.sidebar')?.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
 }
 
 initSidebar();

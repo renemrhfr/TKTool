@@ -141,15 +141,18 @@ function qaPreviewHtml() {
   return chips.join('') + errs + (p.errors.length ? '' : `<span class="qa-enter"><kbd>⏎</kbd> speichern${details}</span>`);
 }
 
+// Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
+// die Erfassen-Tasten, n/w/h/c/p verwandeln sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
+  const onReviews = currentView === 'reviews';
   return `
-    <div class="qa ${qaState.focus ? 'is-active' : ''}" id="quickAdd">
+    <div class="qa ${qaState.focus ? 'is-active' : ''}${qaState.draft ? ' has-draft' : ''}" id="quickAdd">
       <div class="qa-modes" role="tablist">
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      <span class="qa-idle">${QA_MODES.map(m => `<button type="button" class="qa-mode" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}</span>
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add">${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Taste ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"

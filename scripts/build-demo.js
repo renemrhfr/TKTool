@@ -85,13 +85,20 @@ function demoHandles() {
 }
 
 const banner = `
-<div id="demoBanner" style="position:fixed;left:12px;bottom:58px;z-index:900;display:flex;gap:10px;align-items:center;
-  padding:6px 10px;border-radius:6px;font:12px/1.3 system-ui,sans-serif;background:rgba(20,24,30,.82);color:#e8edf2;
-  box-shadow:0 2px 10px rgba(0,0,0,.25)">
+<div id="demoBanner" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 8px;
+  padding:6px 10px;border-radius:6px;font:12px/1.3 system-ui,sans-serif;background:rgba(20,24,30,.82);color:#e8edf2">
   <span>Demo-Daten</span>
   <button type="button" onclick="resetDemo()" style="font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.35);
     border-radius:4px;padding:2px 8px;cursor:pointer">zur&uuml;cksetzen</button>
-</div>`;
+</div>
+<script>
+  // In die Seitenleiste ueber die Einstellungen: ueberdeckt so nichts und
+  // verschwindet mit der eingeklappten Leiste.
+  (function () {
+    var b = document.getElementById('demoBanner'), f = document.querySelector('.sidebar-footer');
+    if (b && f) f.parentNode.insertBefore(b, f);
+  })();
+</script>`;
 
 let html = read('index.html');
 html = html.replace(/<link\s+rel=["']stylesheet["']\s+href=["']([^"']+)["']\s*>/g,
