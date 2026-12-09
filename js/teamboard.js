@@ -859,10 +859,18 @@ function renderPersonMrCard(mr) {
 }
 
 // Eine Zeile mit den naechsten Freeze-/Release-Terminen, fuer den Standup.
+// Im Meeting-Fokus rechts oben: je Fix Version eine Kopfzeile, darunter
+// Freeze/Release als Zeilen mit fester Spaltenbreite, damit auch bei
+// langen Versionsnamen und schmalen Bildschirmen alles untereinander steht.
 function renderUpcomingReleaseLine() {
   const groups = upcomingVersionGroups(2);
   if (!groups.length) return '';
-  return `<div class="release-line">${groups.map(g => `<span class="release-line-item">${g.markers.map(m =>
-    `<span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(markerTitle(m))}</span>${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${markerWhen(m.date)}`).join(' ')
-  }${g.open ? ` · ${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`).join('')}</div>`;
+  return `<div class="release-line mf-box">${groups.map(g => `
+    <div class="rl-group">
+      <div class="rl-head"><span class="rl-version">${esc(g.version || markerTitle(g.markers[0]))}</span>${g.open ? `<span class="rl-open">${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen</span>` : ''}</div>
+      ${g.markers.map(m => {
+        const kind = MARKER_KINDS.find(k => k.val === markerKind(m));
+        return `<div class="rl-row"><span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(kind && m.version ? (kind.val === 'freeze' ? 'Freeze' : kind.label) : markerTitle(m))}</span><span class="rl-date">${formatWeekdayShort(m.date)} ${formatDateShort(m.date)}</span><span class="rl-when">${markerWhen(m.date)}</span></div>`;
+      }).join('')}
+    </div>`).join('')}</div>`;
 }

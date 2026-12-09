@@ -5842,7 +5842,6 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .mt-chip.is-warn { background: var(--warning-light); color: var(--warning); }
 .form-check-inline { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
 .release-line { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--text-secondary); }
-.release-line-item { display: inline-flex; gap: 8px; align-items: center; }
 .release-line-pill { color: #fff; font-weight: 700; font-size: 12px; border-radius: 7px; padding: 2px 8px; }
 a.standup-block-title { color: inherit; text-decoration: none; }
 a.standup-block-title:hover { text-decoration: underline; }
@@ -6024,8 +6023,15 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf .standup-person-head .standup-chip-blocked { font-weight: 700; }
 .mf .standup-block-head .badge, .mf .standup-block-head [class*="version"] { font-size: 11.5px; }
 .mf-col-side .release-line, .mf-col-side > div:first-child:not(.mf-box) { font-size: 12.5px; }
-.mf-col-side .release-line { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.mf-col-side .release-line-item { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.mf-col-side .release-line { margin: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.rl-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rl-version { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.rl-open { font-size: 12px; color: var(--text-muted); }
+.rl-row { display: grid; grid-template-columns: 5.2em 5.5em minmax(0, 1fr); gap: 8px; align-items: center; }
+.rl-row .release-line-pill { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rl-when { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mf > .mf-quick .qa-line { flex-wrap: nowrap; }
 .mf > .mf-quick .qa-input { flex: 1 1 auto; order: 0; min-width: 0; }
 .mf-count { font-weight: 700; color: var(--text-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
@@ -7970,7 +7976,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.141';
+const APP_VERSION = '1.0.142';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -19485,12 +19491,20 @@ function renderPersonMrCard(mr) {
 }
 
 // Eine Zeile mit den naechsten Freeze-/Release-Terminen, fuer den Standup.
+// Im Meeting-Fokus rechts oben: je Fix Version eine Kopfzeile, darunter
+// Freeze/Release als Zeilen mit fester Spaltenbreite, damit auch bei
+// langen Versionsnamen und schmalen Bildschirmen alles untereinander steht.
 function renderUpcomingReleaseLine() {
   const groups = upcomingVersionGroups(2);
   if (!groups.length) return '';
-  return `<div class="release-line">${groups.map(g => `<span class="release-line-item">${g.markers.map(m =>
-    `<span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(markerTitle(m))}</span>${formatWeekdayShort(m.date)} ${formatDateShort(m.date)} · ${markerWhen(m.date)}`).join(' ')
-  }${g.open ? ` · ${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen` : ''}</span>`).join('')}</div>`;
+  return `<div class="release-line mf-box">${groups.map(g => `
+    <div class="rl-group">
+      <div class="rl-head"><span class="rl-version">${esc(g.version || markerTitle(g.markers[0]))}</span>${g.open ? `<span class="rl-open">${g.open} ${g.open === 1 ? 'Auftrag' : 'Aufträge'} offen</span>` : ''}</div>
+      ${g.markers.map(m => {
+        const kind = MARKER_KINDS.find(k => k.val === markerKind(m));
+        return `<div class="rl-row"><span class="release-line-pill" style="background:${esc(markerColor(m))}">${esc(kind && m.version ? (kind.val === 'freeze' ? 'Freeze' : kind.label) : markerTitle(m))}</span><span class="rl-date">${formatWeekdayShort(m.date)} ${formatDateShort(m.date)}</span><span class="rl-when">${markerWhen(m.date)}</span></div>`;
+      }).join('')}
+    </div>`).join('')}</div>`;
 }
 
 </script>
