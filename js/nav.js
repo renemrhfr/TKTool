@@ -163,7 +163,6 @@ function renderPageHead(view) {
       <div>
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
         <h1 class="page-head-title">${esc(title)}</h1>
-        ${isDashboard ? renderDashboardLinks() : ''}
       </div>
       ${side}
     </div>

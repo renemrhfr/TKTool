@@ -303,6 +303,7 @@ function renderReviews() {
     ${renderQuickAdd()}
     ${renderOverviewTeam()}
     <div class="ov-listwrap">${renderOverviewList()}</div>
+    <div class="ov-links"><span class="ov-links-label">Links</span>${renderDashboardLinks()}</div>
   `;
 }
 
