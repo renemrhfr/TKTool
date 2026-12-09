@@ -7993,7 +7993,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.145';
+const APP_VERSION = '1.0.146';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14637,7 +14637,7 @@ function openTriageHelp() {
     ['S', 'zurückstellen bis … (Montag, 5, 7, 14, 30 Tage, Datum)'],
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
     ['u', 'urgiert: Vermerk im Todo, neue Frist'],
-    ['t', 'Signal als eigenes Todo übernehmen'],
+    ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
@@ -14683,7 +14683,7 @@ document.addEventListener('keydown', e => {
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
   // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
   // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
-  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key); return; }
+  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key === 'n' ? 't' : e.key); return; }
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
@@ -14744,7 +14744,7 @@ document.addEventListener('keydown', e => {
 // (Strg+K) bleibt fuer alles, was mehr Felder braucht.
 
 const QA_MODES = [
-  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Erfassen: n Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
+  { id: 'todo', key: 't', label: 'Todo', placeholder: 'Erfassen: t Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: '@Person Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: '@Person Was ist dir aufgefallen?' },
@@ -14865,7 +14865,7 @@ function qaPreviewHtml() {
 }
 
 // Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
-// die Erfassen-Arten. Leertaste, dann n/w/h/c/p verwandelt sie in das Eingabefeld.
+// die Erfassen-Arten. Leertaste, dann t/w/h/c/p verwandelt sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
   const onReviews = currentView === 'reviews';
@@ -15717,7 +15717,7 @@ document.addEventListener('keydown', e => {
 // steht klein rechts im Kopf, der Titel wird direkt angeklickt.
 //
 // Erfassen wie ueberall mit der Leertaste, dann (quickadd.js):
-//   n  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
+//   t  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
 //   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
 //   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
 //   p  Punkt          neuer Vorbereitungspunkt
@@ -15727,7 +15727,7 @@ document.addEventListener('keydown', e => {
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
-  { id: 'followup', key: 'n', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
+  { id: 'followup', key: 't', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was liefert die Person? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
@@ -16036,7 +16036,7 @@ function openMeetingFocusHelp() {
     ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
-    ['␣ n', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
+    ['␣ t', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
     ['␣ w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
     ['␣ h / ␣ c', '1:1: Highlight / Concern für die Person'],
     ['␣ p', 'neuer Vorbereitungspunkt'],
@@ -16057,12 +16057,12 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  // Erfassen (Leertaste, dann n/w/h/c/p/m) steckt in quickadd.js. Die alten
+  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js. Die alten
   // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
-  if (['n', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
+  if (['n', 't', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
     e.preventDefault();
     if (e.key === 's') toast('Runde starten: ⏎ oder j');
-    else captureLeaderNudge({ f: 'n', s: 'n' }[e.key] || e.key);
+    else captureLeaderNudge({ f: 't', n: 't' }[e.key] || e.key);
     return;
   }
   const map = {

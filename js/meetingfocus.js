@@ -7,7 +7,7 @@
 // steht klein rechts im Kopf, der Titel wird direkt angeklickt.
 //
 // Erfassen wie ueberall mit der Leertaste, dann (quickadd.js):
-//   n  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
+//   t  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
 //   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
 //   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
 //   p  Punkt          neuer Vorbereitungspunkt
@@ -17,7 +17,7 @@
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
-  { id: 'followup', key: 'n', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
+  { id: 'followup', key: 't', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was liefert die Person? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
@@ -326,7 +326,7 @@ function openMeetingFocusHelp() {
     ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
-    ['␣ n', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
+    ['␣ t', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
     ['␣ w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
     ['␣ h / ␣ c', '1:1: Highlight / Concern für die Person'],
     ['␣ p', 'neuer Vorbereitungspunkt'],
@@ -347,12 +347,12 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  // Erfassen (Leertaste, dann n/w/h/c/p/m) steckt in quickadd.js. Die alten
+  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js. Die alten
   // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
-  if (['n', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
+  if (['n', 't', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
     e.preventDefault();
     if (e.key === 's') toast('Runde starten: ⏎ oder j');
-    else captureLeaderNudge({ f: 'n', s: 'n' }[e.key] || e.key);
+    else captureLeaderNudge({ f: 't', n: 't' }[e.key] || e.key);
     return;
   }
   const map = {

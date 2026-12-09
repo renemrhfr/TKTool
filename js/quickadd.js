@@ -21,7 +21,7 @@
 // (Strg+K) bleibt fuer alles, was mehr Felder braucht.
 
 const QA_MODES = [
-  { id: 'todo', key: 'n', label: 'Todo', placeholder: 'Erfassen: n Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
+  { id: 'todo', key: 't', label: 'Todo', placeholder: 'Erfassen: t Todo · w Warte auf · h Highlight · c Concern · p 1:1-Punkt' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was soll jemand tun? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: '@Person Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: '@Person Was ist dir aufgefallen?' },
@@ -142,7 +142,7 @@ function qaPreviewHtml() {
 }
 
 // Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
-// die Erfassen-Arten. Leertaste, dann n/w/h/c/p verwandelt sie in das Eingabefeld.
+// die Erfassen-Arten. Leertaste, dann t/w/h/c/p verwandelt sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
   const onReviews = currentView === 'reviews';

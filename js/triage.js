@@ -711,7 +711,7 @@ function openTriageHelp() {
     ['S', 'zurückstellen bis … (Montag, 5, 7, 14, 30 Tage, Datum)'],
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
     ['u', 'urgiert: Vermerk im Todo, neue Frist'],
-    ['t', 'Signal als eigenes Todo übernehmen'],
+    ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
@@ -757,7 +757,7 @@ document.addEventListener('keydown', e => {
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
   // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
   // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
-  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key); return; }
+  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key === 'n' ? 't' : e.key); return; }
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
