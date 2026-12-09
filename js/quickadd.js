@@ -67,8 +67,8 @@ function qaParseDate(token) {
     const diff = (QA_WEEKDAYS[wd] - today.getDay() + 7) % 7;
     return toISO(addDays(today, diff));
   }
-  let m = t.match(/^\+(\d{1,3})(w?)$/);
-  if (m) return toISO(addDays(today, Number(m[1]) * (m[2] ? 7 : 1)));
+  let m = t.match(/^\+(\d{1,3})([wd]?)$/);
+  if (m) return toISO(addDays(today, Number(m[1]) * (m[2] === 'w' ? 7 : 1)));
   m = t.match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$/);
   if (m) {
     let year = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : today.getFullYear();
@@ -149,12 +149,12 @@ function renderQuickAdd() {
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      <button type="button" class="qa-current" onclick="openQuickAdd('${mode.id}')" title="Tab wechselt die Art"><kbd>${mode.key}</kbd>${esc(mode.label)}</button>
+      <span class="qa-idle">${QA_MODES.map(m => `<button type="button" class="qa-mode" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}</span>
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
-        placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
+        placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
-        onfocus="qaState.focus=true;document.getElementById('quickAdd').classList.add('is-active')"
-        onblur="qaState.focus=false;document.getElementById('quickAdd')?.classList.remove('is-active')">
+        onfocus="qaState.focus=true;this.placeholder=this.dataset.placeholder;document.getElementById('quickAdd').classList.add('is-active')"
+        onblur="qaState.focus=false;if(!this.value)this.placeholder='';document.getElementById('quickAdd')?.classList.remove('is-active')">
       </div>
       <div class="qa-preview" id="qaPreview">${qaPreviewHtml()}</div>
     </div>`;

@@ -77,12 +77,50 @@ function renderSheetBody(id) {
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
         ${renderReviewMeetingList(meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
       <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>`;
+        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
   }
-  if (id === 'mrs') return renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>';
+  if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
 }
+
+// Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
+// woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
+// (Event, Einplanen), kehrt danach ins Blatt zurueck.
+const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main';
+const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen</span></div>';
+let sheetRowIndex = -1;
+
+function sheetRows() {
+  return [...document.querySelectorAll(`#modal.modal-sheet ${SHEET_ROW_SEL.split(', ').join(', #modal.modal-sheet ')}`)];
+}
+
+function markSheetRow() {
+  const rows = sheetRows();
+  rows.forEach((r, i) => r.classList.toggle('is-kbd-sel', i === sheetRowIndex));
+  rows[sheetRowIndex]?.scrollIntoView({ block: 'nearest' });
+}
+
+function moveSheetRow(delta) {
+  const rows = sheetRows();
+  if (!rows.length) return;
+  sheetRowIndex = sheetRowIndex < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, sheetRowIndex + delta));
+  markSheetRow();
+}
+
+// Vor dem eigentlichen Klick: Blatt schliessen oder Rueckweg merken.
+function prepareSheetRowClick(row, target) {
+  const nested = target && target.closest('button, a');
+  const opensDialog = row.classList.contains('review-marker-row') || (nested && nested !== row && row.contains(nested));
+  if (opensDialog) { const id = openSheetId; overlayReturn = () => openSheet(id); }
+  else closeOverlay();
+}
+
+document.addEventListener('click', e => {
+  if (!isSheetOpen() || openSheetId === 'todos') return;
+  const row = e.target.closest && e.target.closest(SHEET_ROW_SEL);
+  if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
+}, true);
 
 function renderSheet(id) {
   const keys = Object.entries(SHEETS);
@@ -99,11 +137,13 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
+  if (openSheetId !== id) sheetRowIndex = -1;
   openSheetId = id;
   const modal = document.getElementById('modal');
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
+  if (sheetRowIndex >= 0) markSheetRow();
 }
 
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
@@ -136,6 +176,14 @@ function renderSheetMenu() {
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  if (isSheetOpen() && openSheetId !== 'todos') {
+    const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
+    if (move) { e.preventDefault(); moveSheetRow(move); return; }
+    if (e.key === 'Enter' && sheetRowIndex >= 0) {
+      const row = sheetRows()[sheetRowIndex];
+      if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
+    }
+  }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {

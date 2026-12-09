@@ -3608,12 +3608,6 @@ a.jira-ticket-key:hover { text-decoration: underline; }
 
 .tl-block { box-shadow: none; }
 
-.waiting-queue { margin-top: 18px; }
-.waiting-queue > summary { cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
-.waiting-queue > summary::before { content: '▸'; }
-.waiting-queue[open] > summary::before { content: '▾'; }
-.waiting-queue > summary > span, .waiting-queue small { color: var(--text-secondary); }
-.waiting-queue small { margin-left: auto; }
 
 .queue-help, .queue-notice { color: var(--text-secondary); font-size: 12px; }
 
@@ -3657,8 +3651,6 @@ body {
   --section-gutter: color-mix(in srgb, var(--text) 9%, var(--bg));
 }
 
-.waiting-queue { margin-top: 24px; }
-.waiting-queue[open] > summary { border-bottom: 1px solid var(--section-border); }
 
 .oneonone-carryover[open] > summary { margin-bottom: 12px; }
 .overview-board:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -6098,6 +6090,11 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .snooze-custom .form-input { width: auto; padding: 3px 6px; }
 .sheet-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
 .sheet-foot kbd { margin-right: 2px; }
+.qa-idle { display: inline-flex; flex-wrap: wrap; gap: 2px 4px; flex-shrink: 0; }
+.qa.is-active .qa-idle { display: none; }
+#modal.modal-sheet .is-kbd-sel { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.queue-group h3 { font-size: 13px; margin: 14px 0 4px; display: flex; gap: 6px; align-items: baseline; }
+.queue-group h3 span { color: var(--text-muted); font-weight: 600; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -7998,7 +7995,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.136';
+const APP_VERSION = '1.0.137';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14873,8 +14870,8 @@ function qaParseDate(token) {
     const diff = (QA_WEEKDAYS[wd] - today.getDay() + 7) % 7;
     return toISO(addDays(today, diff));
   }
-  let m = t.match(/^\+(\d{1,3})(w?)$/);
-  if (m) return toISO(addDays(today, Number(m[1]) * (m[2] ? 7 : 1)));
+  let m = t.match(/^\+(\d{1,3})([wd]?)$/);
+  if (m) return toISO(addDays(today, Number(m[1]) * (m[2] === 'w' ? 7 : 1)));
   m = t.match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$/);
   if (m) {
     let year = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : today.getFullYear();
@@ -14955,12 +14952,12 @@ function renderQuickAdd() {
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      <button type="button" class="qa-current" onclick="openQuickAdd('${mode.id}')" title="Tab wechselt die Art"><kbd>${mode.key}</kbd>${esc(mode.label)}</button>
+      <span class="qa-idle">${QA_MODES.map(m => `<button type="button" class="qa-mode" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}</span>
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
-        placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
+        placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
-        onfocus="qaState.focus=true;document.getElementById('quickAdd').classList.add('is-active')"
-        onblur="qaState.focus=false;document.getElementById('quickAdd')?.classList.remove('is-active')">
+        onfocus="qaState.focus=true;this.placeholder=this.dataset.placeholder;document.getElementById('quickAdd').classList.add('is-active')"
+        onblur="qaState.focus=false;if(!this.value)this.placeholder='';document.getElementById('quickAdd')?.classList.remove('is-active')">
       </div>
       <div class="qa-preview" id="qaPreview">${qaPreviewHtml()}</div>
     </div>`;
@@ -15474,12 +15471,50 @@ function renderSheetBody(id) {
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
         ${renderReviewMeetingList(meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
       <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>`;
+        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
   }
-  if (id === 'mrs') return renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>';
+  if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
 }
+
+// Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
+// woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
+// (Event, Einplanen), kehrt danach ins Blatt zurueck.
+const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main';
+const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen</span></div>';
+let sheetRowIndex = -1;
+
+function sheetRows() {
+  return [...document.querySelectorAll(`#modal.modal-sheet ${SHEET_ROW_SEL.split(', ').join(', #modal.modal-sheet ')}`)];
+}
+
+function markSheetRow() {
+  const rows = sheetRows();
+  rows.forEach((r, i) => r.classList.toggle('is-kbd-sel', i === sheetRowIndex));
+  rows[sheetRowIndex]?.scrollIntoView({ block: 'nearest' });
+}
+
+function moveSheetRow(delta) {
+  const rows = sheetRows();
+  if (!rows.length) return;
+  sheetRowIndex = sheetRowIndex < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, sheetRowIndex + delta));
+  markSheetRow();
+}
+
+// Vor dem eigentlichen Klick: Blatt schliessen oder Rueckweg merken.
+function prepareSheetRowClick(row, target) {
+  const nested = target && target.closest('button, a');
+  const opensDialog = row.classList.contains('review-marker-row') || (nested && nested !== row && row.contains(nested));
+  if (opensDialog) { const id = openSheetId; overlayReturn = () => openSheet(id); }
+  else closeOverlay();
+}
+
+document.addEventListener('click', e => {
+  if (!isSheetOpen() || openSheetId === 'todos') return;
+  const row = e.target.closest && e.target.closest(SHEET_ROW_SEL);
+  if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
+}, true);
 
 function renderSheet(id) {
   const keys = Object.entries(SHEETS);
@@ -15496,11 +15531,13 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
+  if (openSheetId !== id) sheetRowIndex = -1;
   openSheetId = id;
   const modal = document.getElementById('modal');
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
+  if (sheetRowIndex >= 0) markSheetRow();
 }
 
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
@@ -15533,6 +15570,14 @@ function renderSheetMenu() {
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  if (isSheetOpen() && openSheetId !== 'todos') {
+    const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
+    if (move) { e.preventDefault(); moveSheetRow(move); return; }
+    if (e.key === 'Enter' && sheetRowIndex >= 0) {
+      const row = sheetRows()[sheetRowIndex];
+      if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
+    }
+  }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {
@@ -18436,12 +18481,27 @@ function waitingStatusCounts(tickets) {
   return [...counts].map(([status, count]) => `${status} ${count}`).join(' · ');
 }
 
-function openWaitingQueue(personId = '') {
-  if (currentView !== 'planung') navigate('planung');
-  viewState.planungQueuePerson = personId;
-  viewState.planungShowHandover = true;
-  render();
-  document.getElementById('waiting-queue')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+// Warteschlange: alle Tickets im Handover-Status (Review, QA …), nach
+// Status gruppiert. War frueher ein Abschnitt im Planner.
+function openWaitingQueue() {
+  const tickets = jiraWaitingTickets();
+  const groups = new Map();
+  for (const t of tickets) {
+    if (!groups.has(t.status)) groups.set(t.status, []);
+    groups.get(t.status).push(t);
+  }
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Warteschlange · ${tickets.length} Tickets</span>
+      <button class="modal-close" onclick="closeOverlay()" aria-label="Schließen">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p class="queue-help">Tickets im Wartestatus, teamweit · Jira ${esc(jiraSyncAgeLabel() || 'kein Import')}${jiraSyncData?.truncated ? ' · Jira-Antwort unvollständig' : ''}</p>
+      ${[...groups].map(([status, rows]) => `<section class="queue-group"><h3>${esc(status)} <span>${rows.length}</span></h3>
+        ${rows.map(t => `<div class="queue-ticket">${jiraKeyLink(t.key)}<span class="queue-ticket-title">${esc(t.summary || t.key)}</span><span>${esc(personName(t.personId))}</span></div>`).join('')}
+      </section>`).join('') || '<p class="queue-notice">Keine wartenden Tickets.</p>'}
+    </div>`;
+  openOverlay();
 }
 
 const JIRA_CHANGE_LABELS = { waiting: 'In Wartestatus', returned: 'Wieder beim Team', done: 'Erledigt' };

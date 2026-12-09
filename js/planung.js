@@ -679,12 +679,27 @@ function waitingStatusCounts(tickets) {
   return [...counts].map(([status, count]) => `${status} ${count}`).join(' · ');
 }
 
-function openWaitingQueue(personId = '') {
-  if (currentView !== 'planung') navigate('planung');
-  viewState.planungQueuePerson = personId;
-  viewState.planungShowHandover = true;
-  render();
-  document.getElementById('waiting-queue')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+// Warteschlange: alle Tickets im Handover-Status (Review, QA …), nach
+// Status gruppiert. War frueher ein Abschnitt im Planner.
+function openWaitingQueue() {
+  const tickets = jiraWaitingTickets();
+  const groups = new Map();
+  for (const t of tickets) {
+    if (!groups.has(t.status)) groups.set(t.status, []);
+    groups.get(t.status).push(t);
+  }
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Warteschlange · ${tickets.length} Tickets</span>
+      <button class="modal-close" onclick="closeOverlay()" aria-label="Schließen">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p class="queue-help">Tickets im Wartestatus, teamweit · Jira ${esc(jiraSyncAgeLabel() || 'kein Import')}${jiraSyncData?.truncated ? ' · Jira-Antwort unvollständig' : ''}</p>
+      ${[...groups].map(([status, rows]) => `<section class="queue-group"><h3>${esc(status)} <span>${rows.length}</span></h3>
+        ${rows.map(t => `<div class="queue-ticket">${jiraKeyLink(t.key)}<span class="queue-ticket-title">${esc(t.summary || t.key)}</span><span>${esc(personName(t.personId))}</span></div>`).join('')}
+      </section>`).join('') || '<p class="queue-notice">Keine wartenden Tickets.</p>'}
+    </div>`;
+  openOverlay();
 }
 
 const JIRA_CHANGE_LABELS = { waiting: 'In Wartestatus', returned: 'Wieder beim Team', done: 'Erledigt' };
