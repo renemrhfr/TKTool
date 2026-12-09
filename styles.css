@@ -6012,5 +6012,5 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .snooze-label { flex: 1; font-weight: 600; }
 .snooze-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .snooze-custom .form-input { width: auto; padding: 3px 6px; }
-.sheet-todos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; align-items: start; }
-.sheet-foot { margin-top: 10px; text-align: right; }
+.sheet-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
+.sheet-foot kbd { margin-right: 2px; }

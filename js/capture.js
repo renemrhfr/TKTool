@@ -1652,9 +1652,15 @@ function isOverlayOpen() {
   return document.getElementById('overlay').classList.contains('open');
 }
 
+// Ein Dialog, der aus einem Blatt heraus geoeffnet wurde, fuehrt beim
+// Schliessen dorthin zurueck.
+let overlayReturn = null;
 function closeOverlay() {
   document.getElementById('overlay').classList.remove('open', 'overlay-drawer');
   document.getElementById('modal').className = 'modal';
+  const back = overlayReturn;
+  overlayReturn = null;
+  if (back) back();
 }
 
 let toastTimer = null;

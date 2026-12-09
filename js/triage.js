@@ -294,7 +294,8 @@ function triageKeysFor(entry) {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['u', 'urgiert'], ['d', 'an jemand anderen']);
   }
   if (entry.person && entry.person.type !== 'kontakt') keys.push(['p', '1:1-Punkt']);
-  return keys;
+  // d und p brauchen die Erfassungszeile der Uebersicht.
+  return triageInSheet() ? keys.filter(([k]) => k !== 'd' && k !== 'p') : keys;
 }
 
 function renderOverviewRow(entry, selected) {
@@ -371,7 +372,29 @@ function rerenderTriage() {
   document.querySelector('.ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
 }
 
+// Das Todo-Blatt (o) ist dieselbe Liste mit eigener Auswahl: alle Aktionen
+// wirken dann dort.
+let sheetSelRef = null;
+function triageInSheet() {
+  return typeof isSheetOpen === 'function' && isSheetOpen() && openSheetId === 'todos';
+}
+function triageList() {
+  return triageInSheet() ? sheetTodoEntries() : overviewEntries();
+}
+function triageSel() {
+  return triageInSheet() ? sheetSelRef : triageSelRef;
+}
+function setTriageSel(ref) {
+  if (triageInSheet()) sheetSelRef = ref; else triageSelRef = ref;
+}
+
 function selectTriage(ref) {
+  if (triageInSheet()) {
+    sheetSelRef = ref;
+    refreshOpenSheet();
+    document.querySelector('.modal .ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+    return;
+  }
   triageSelRef = ref;
   rerenderTriage();
 }
@@ -383,13 +406,13 @@ function toggleTriageHandled() {
 
 // --- Aktionen ---------------------------------------------------------------
 function triageSelected() {
-  return overviewEntries().find(e => e.sourceRef === triageSelRef) || null;
+  return triageList().find(e => e.sourceRef === triageSel()) || null;
 }
 
 function triageMove(delta) {
-  const list = overviewEntries();
+  const list = triageList();
   if (!list.length) return;
-  const i = list.findIndex(e => e.sourceRef === triageSelRef);
+  const i = list.findIndex(e => e.sourceRef === triageSel());
   const next = delta === Infinity ? list.length - 1 : delta === -Infinity ? 0 : Math.max(0, Math.min(list.length - 1, i + delta));
   selectTriage(list[next].sourceRef);
 }
@@ -397,21 +420,21 @@ function triageMove(delta) {
 // Nach einer Aktion steht die Auswahl auf dem naechsten Eintrag, wie in
 // einem Mailprogramm.
 function triageAdvanceFrom(ref) {
-  const before = overviewEntries().findIndex(e => e.sourceRef === ref);
+  const before = triageList().findIndex(e => e.sourceRef === ref);
   return () => {
-    const after = overviewEntries();
+    const after = triageList();
     const stays = after.find(e => e.sourceRef === ref);
     if (stays && !stays.handled) return;
     const rest = after.filter(e => e.sourceRef !== ref);
     const next = rest[Math.min(Math.max(before, 0), rest.length - 1)];
-    triageSelRef = next ? next.sourceRef : null;
+    setTriageSel(next ? next.sourceRef : null);
   };
 }
 
 // saveData tauscht die Objekte in data aus: Rueckgaengig merkt sich deshalb
 // nur Ids und alte Feldwerte, keine Objekte.
 function triageRemember(label, restore) {
-  triageUndo = { label, restore, ref: triageSelRef };
+  triageUndo = { label, restore, ref: triageSel() };
 }
 
 function triageRememberItem(label, item, fields) {
@@ -472,6 +495,7 @@ function triageAction(action) {
     // Enter oeffnet den Eintrag selbst (Notizen, Status), Shift+Enter den
     // Link nach draussen.
     case 'open': {
+      if (triageInSheet()) overlayReturn = () => openSheet('todos');
       if (item) return openEditItem(item.id);
       const inner = triageInnerTarget(entry);
       const pid = entry.person && entry.person.id;
@@ -503,6 +527,7 @@ function triageAction(action) {
 
     case 'snoozePick':
       if (entry.kind === 'waiting') return toast('Wartet auf jemanden: u für urgiert');
+      if (triageInSheet()) overlayReturn = () => openSheet('todos');
       return openTriageSnoozePicker(entry);
 
     case 'urge': {
@@ -622,7 +647,7 @@ function triageUndoLast() {
   const { label, restore, ref } = triageUndo;
   triageUndo = null;
   restore();
-  triageSelRef = ref;
+  setTriageSel(ref);
   saveData(data);
   toast(`${label} rückgängig gemacht`);
   render();
@@ -681,9 +706,13 @@ function openTriageHelp() {
 }
 
 // --- Tastatur -----------------------------------------------------------------
+const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'u', 'z'];
 document.addEventListener('keydown', e => {
-  if (currentView !== 'reviews' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (isTypingTarget(e.target) || isOverlayOpen()) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const inSheet = triageInSheet();
+  if (inSheet) {
+    if (!TRIAGE_SHEET_KEYS.includes(e.key)) return;
+  } else if (currentView !== 'reviews' || isOverlayOpen()) return;
   // n, w, h, c: Schnellerfassung. p haengt am gewaehlten Eintrag (Person).
   const mode = QA_MODES.find(m => m.key === e.key && m.id !== 'point');
   if (mode) { e.preventDefault(); openQuickAdd(mode.id); return; }

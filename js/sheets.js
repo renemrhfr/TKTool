@@ -31,19 +31,44 @@ function sheetOpenTodos() {
   };
 }
 
+// Gruppen wie auf der Aufgaben-Seite, Zeilen wie im Posteingang.
+function sheetTodoGroups() {
+  const today = todayStr();
+  const t = sheetOpenTodos();
+  const weekEnd = toISO(addDays(parseISO(today), 6));
+  const todo = t.todo.map(i => {
+    const e = todoEntry(i, today);
+    // Zukuenftiges Datum: der Tag statt "seit -3 Tagen".
+    return i.date > today ? { ...e, right: `${i.deadline ? 'Frist ' : ''}${dayLabel(i.date)}` } : e;
+  });
+  return [
+    { id: 'todo', label: 'Fällig', entries: todo.filter(e => !e.item.date || e.item.date <= today) },
+    { id: 'week', label: 'Diese Woche', entries: todo.filter(e => e.item.date > today && e.item.date <= weekEnd) },
+    { id: 'later', label: 'Später', entries: todo.filter(e => e.item.date > weekEnd) },
+    { id: 'waiting', label: 'Warte auf', entries: t.waiting.map(i => todoEntry(i, today)) },
+    { id: 'backlog', label: 'Backlog', entries: t.backlog.map(i => ({ ...todoEntry(i, today), right: '' })) },
+  ];
+}
+
+function sheetTodoEntries() {
+  return sheetTodoGroups().flatMap(g => g.entries);
+}
+
 function renderSheetBody(id) {
   if (id === 'todos') {
-    const t = sheetOpenTodos();
-    const section = (title, items, empty) => `
-      <div class="card"><div class="card-header"><span class="card-title">${title} <span class="mf-count">${items.length}</span></span></div>
-        ${items.length ? `<ul class="item-list">${items.map(i => renderItem(i)).join('')}</ul>` : `<div class="ov-empty">${empty}</div>`}</div>`;
+    const groups = sheetTodoGroups();
+    const flat = groups.flatMap(g => g.entries);
+    if (!flat.some(e => e.sourceRef === sheetSelRef)) sheetSelRef = flat.length ? flat[0].sourceRef : null;
     return `
-      <div class="sheet-todos">
-        ${section('Todo', t.todo, 'Keine offenen Todos.')}
-        ${section('Warte auf', t.waiting, 'Du wartest auf niemanden.')}
-        ${t.backlog.length ? section('Backlog', t.backlog, '') : ''}
+      <div class="card ov-inbox sheet-todo-list">
+        ${groups.filter(g => g.entries.length || g.id === 'todo').map(g => `
+          <div class="ov-group">
+            <div class="ov-group-head"><span class="ov-group-title">${esc(g.label)}${g.entries.length ? ` <span class="ov-count">${g.entries.length}</span>` : ''}</span></div>
+            ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === sheetSelRef)).join('') : '<div class="ov-empty">Keine offenen Todos.</div>'}
+          </div>`).join('')}
       </div>
-      <div class="sheet-foot"><button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
+      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>u</kbd> urgiert · <kbd>z</kbd> rückgängig</span>
+        <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
   }
   if (id === 'meetings') {
     const { meetings, markers } = sheetUpcoming();
