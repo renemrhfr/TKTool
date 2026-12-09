@@ -330,7 +330,7 @@ function needsYouEntries() {
         tone: 'danger', person, key: item.key, sourceRef: `blocked:${person.id}:${item.key}`, since: item.blockedSince,
         title: `${first} ist blockiert`, subject: item.title,
         meta: `⛔ seit ${formatDateShort(item.blockedSince)}${days ? ` (${days} ${days === 1 ? 'Werktag' : 'Werktage'})` : ''}${item.lastUpdate ? ` · „${item.lastUpdate.text}“` : ''}`,
-        todoText: `${item.key}: Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
+        todoText: `${item.key} ${item.title} — Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
         href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
         resolve: `setWorkBlocked('${person.id}','${esc(item.key)}',false)`,
       });
@@ -351,7 +351,7 @@ function needsYouEntries() {
         tone: 'danger', person, key: item.key, sourceRef: `release:${item.key}`,
         title: `Fix Version ${late.name} ist durch, Auftrag noch offen`, subject: item.title,
         meta: `${late.title} · @${person.name}`,
-        todoText: `${item.key}: mit ${first} klären, ob es noch in ${late.name} geht`,
+        todoText: `${item.key} ${item.title} — mit ${first} klären, ob es noch in ${late.name} geht`,
         href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
       });
     }
@@ -365,7 +365,7 @@ function needsYouEntries() {
         tone: 'warn', person: author, sourceRef: `mr:${mr.url}`, since: mr.createdAt,
         title: `MR ${gitlabAgeLabel(mr.createdAt, 'seit')} ohne Review`, key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: mr.author ? `@${mr.author.name}` : '',
-        todoText: `Review für ${mr.project}!${mr.iid} organisieren (${mr.title})`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — Review organisieren`,
         href: mr.url, hrefTitle: 'In GitLab öffnen',
       });
     }

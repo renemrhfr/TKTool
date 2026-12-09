@@ -7989,7 +7989,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.132';
+const APP_VERSION = '1.0.133';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13980,7 +13980,7 @@ function needsYouEntries() {
         tone: 'danger', person, key: item.key, sourceRef: `blocked:${person.id}:${item.key}`, since: item.blockedSince,
         title: `${first} ist blockiert`, subject: item.title,
         meta: `⛔ seit ${formatDateShort(item.blockedSince)}${days ? ` (${days} ${days === 1 ? 'Werktag' : 'Werktage'})` : ''}${item.lastUpdate ? ` · „${item.lastUpdate.text}“` : ''}`,
-        todoText: `${item.key}: Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
+        todoText: `${item.key} ${item.title} — Blocker von ${first} lösen${item.lastUpdate ? ` (${item.lastUpdate.text})` : ''}`,
         href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
         resolve: `setWorkBlocked('${person.id}','${esc(item.key)}',false)`,
       });
@@ -14001,7 +14001,7 @@ function needsYouEntries() {
         tone: 'danger', person, key: item.key, sourceRef: `release:${item.key}`,
         title: `Fix Version ${late.name} ist durch, Auftrag noch offen`, subject: item.title,
         meta: `${late.title} · @${person.name}`,
-        todoText: `${item.key}: mit ${first} klären, ob es noch in ${late.name} geht`,
+        todoText: `${item.key} ${item.title} — mit ${first} klären, ob es noch in ${late.name} geht`,
         href: jiraUrl(item.key), hrefTitle: 'In Jira öffnen',
       });
     }
@@ -14015,7 +14015,7 @@ function needsYouEntries() {
         tone: 'warn', person: author, sourceRef: `mr:${mr.url}`, since: mr.createdAt,
         title: `MR ${gitlabAgeLabel(mr.createdAt, 'seit')} ohne Review`, key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: mr.author ? `@${mr.author.name}` : '',
-        todoText: `Review für ${mr.project}!${mr.iid} organisieren (${mr.title})`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — Review organisieren`,
         href: mr.url, hrefTitle: 'In GitLab öffnen',
       });
     }
@@ -14194,7 +14194,7 @@ function triageSignals() {
         meta: [old ? item.status : '', ...still.map(x => `${x.t.key} ${x.days} T still (${x.t.status})`),
           item.lastUpdate ? `„${item.lastUpdate.text}“` : ''].filter(Boolean).join(' · '),
         since: old ? item.since : String(still[0].t.updated).slice(0, 10),
-        todoText: `${item.key}: mit ${first} schauen, wo es hängt`,
+        todoText: `${item.key} ${item.title} — mit ${first} schauen, wo es hängt`,
         href: jiraUrl(item.key), hrefTitle: 'Jira',
       });
     }
@@ -14210,7 +14210,7 @@ function triageSignals() {
         tone: 'warn', code: 'CI', person: gitlabPerson(mr.author), sourceRef: `ci:${mr.url}`,
         title: 'Pipeline rot', key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: mr.author ? `@${mr.author.name}` : '', since: mr.createdAt,
-        todoText: `${mr.project}!${mr.iid}: rote Pipeline ansprechen (${mr.title})`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — rote Pipeline ansprechen`,
         href: mr.url, hrefTitle: 'GitLab',
       });
     }
@@ -14220,7 +14220,7 @@ function triageSignals() {
         title: 'Ohne Approval gemerged', key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: `${mr.mergedBy ? `von @${mr.mergedBy.name}` : ''}${mr.targetBranch ? ` nach ${mr.targetBranch}` : ''}`.trim(),
         since: mr.mergedAt,
-        todoText: `${mr.project}!${mr.iid} ohne Approval gemerged — mit ${mr.author ? mr.author.name.split(' ')[0] : 'Autor'} klären`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — ohne Approval gemerged, mit ${mr.author ? mr.author.name.split(' ')[0] : 'Autor'} klären`,
         href: mr.url, hrefTitle: 'GitLab',
       });
     }

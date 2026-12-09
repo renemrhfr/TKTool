@@ -152,7 +152,7 @@ function triageSignals() {
         meta: [old ? item.status : '', ...still.map(x => `${x.t.key} ${x.days} T still (${x.t.status})`),
           item.lastUpdate ? `„${item.lastUpdate.text}“` : ''].filter(Boolean).join(' · '),
         since: old ? item.since : String(still[0].t.updated).slice(0, 10),
-        todoText: `${item.key}: mit ${first} schauen, wo es hängt`,
+        todoText: `${item.key} ${item.title} — mit ${first} schauen, wo es hängt`,
         href: jiraUrl(item.key), hrefTitle: 'Jira',
       });
     }
@@ -168,7 +168,7 @@ function triageSignals() {
         tone: 'warn', code: 'CI', person: gitlabPerson(mr.author), sourceRef: `ci:${mr.url}`,
         title: 'Pipeline rot', key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: mr.author ? `@${mr.author.name}` : '', since: mr.createdAt,
-        todoText: `${mr.project}!${mr.iid}: rote Pipeline ansprechen (${mr.title})`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — rote Pipeline ansprechen`,
         href: mr.url, hrefTitle: 'GitLab',
       });
     }
@@ -178,7 +178,7 @@ function triageSignals() {
         title: 'Ohne Approval gemerged', key: `${mr.project}!${mr.iid}`, subject: mr.title,
         meta: `${mr.mergedBy ? `von @${mr.mergedBy.name}` : ''}${mr.targetBranch ? ` nach ${mr.targetBranch}` : ''}`.trim(),
         since: mr.mergedAt,
-        todoText: `${mr.project}!${mr.iid} ohne Approval gemerged — mit ${mr.author ? mr.author.name.split(' ')[0] : 'Autor'} klären`,
+        todoText: `${mr.project}!${mr.iid} ${mr.title} — ohne Approval gemerged, mit ${mr.author ? mr.author.name.split(' ')[0] : 'Autor'} klären`,
         href: mr.url, hrefTitle: 'GitLab',
       });
     }
