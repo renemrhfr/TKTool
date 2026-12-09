@@ -269,7 +269,7 @@ function renderSheetMenu() {
   const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
   return `
     <span class="ov-menu">
-      ${item('v', 'Da', `${team - away}/${team}`, "openSheet('presence')")}
+      ${item('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
       ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
       ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
