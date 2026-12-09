@@ -316,10 +316,6 @@ function hideCaptureLeader() {
   if (el) el.hidden = true;
   document.getElementById('quickAdd')?.classList.remove('is-leader');
 }
-// Alte Gewohnheit (n/w/h/c/f ohne Leertaste): nur ein Hinweis, keine zweite Bedeutung.
-function captureLeaderNudge(key) {
-  toast(`Erfassen: Leertaste, dann ${key}`);
-}
 window.addEventListener('keydown', e => {
   if (captureLeader) {
     if (['Shift', 'CapsLock'].includes(e.key)) return;

@@ -312,7 +312,7 @@ function triageKeysFor(entry) {
   } else if (entry.kind === 'todo') {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['S', 'später…'], ['d', 'weitergeben']);
   } else {
-    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['u', 'urgiert'], ['d', 'an jemand anderen']);
+    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken (urgiert)'], ['d', 'an jemand anderen']);
   }
   if (entry.person && entry.person.type !== 'kontakt') keys.push(['p', '1:1-Punkt']);
   // d und p brauchen die Erfassungszeile der Uebersicht.
@@ -710,11 +710,11 @@ function openTriageHelp() {
     ['s', 'auf morgen'],
     ['S', 'zurückstellen bis … (Montag, 5, 7, 14, 30 Tage, Datum)'],
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
-    ['u', 'urgiert: Vermerk im Todo, neue Frist'],
+    ['n', 'nachhaken (urgiert): Vermerk im Todo, neue Frist'],
     ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
-    ['z', 'letzte Aktion rückgängig'],
+    ['u', 'letzte Aktion rückgängig (undo)'],
     ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
@@ -748,16 +748,14 @@ function openTriageHelp() {
 }
 
 // --- Tastatur -----------------------------------------------------------------
-const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'u', 'z'];
+const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   const inSheet = triageInSheet();
   if (inSheet) {
     if (!TRIAGE_SHEET_KEYS.includes(e.key)) return;
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
-  // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
-  // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
-  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key === 'n' ? 't' : e.key); return; }
+  // Erfassen laeuft ueber die Leertaste (quickadd.js): keine Taste hat zwei Bedeutungen.
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
@@ -766,11 +764,11 @@ document.addEventListener('keydown', e => {
     e: () => triageAction('done'),
     s: () => triageAction('snooze'), S: () => triageAction('snoozePick'),
     d: () => triageAction('handoff'),
-    u: () => triageAction('urge'),
+    n: () => triageAction('urge'),
     t: () => triageAction('todo'),
     p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
-    z: () => triageAction('undo'),
+    u: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
     '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),

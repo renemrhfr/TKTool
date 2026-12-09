@@ -298,7 +298,7 @@ function onPresenceInputKey(e) {
 // --- Tasten ---------------------------------------------------------------
 // v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
 // ←/→ blaettern, g heute (Anfang), Leertaste eintragen (quickadd.js),
-// z rueckgaengig, v/Esc schliesst.
+// u rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   if (isPresenceOpen()) {
@@ -306,7 +306,7 @@ document.addEventListener('keydown', e => {
       h: () => presenceShift(-1), ArrowLeft: () => presenceShift(-1),
       l: () => presenceShift(1), ArrowRight: () => presenceShift(1),
       g: () => presenceShift(0),
-      z: () => { triageUndoLast(); rerenderPresence(); },
+      u: () => { triageUndoLast(); rerenderPresence(); },
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
   }

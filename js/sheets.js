@@ -69,7 +69,7 @@ function renderSheetBody(id) {
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === sheetSelRef)).join('') : '<div class="ov-empty">Keine offenen Todos.</div>'}
           </div>`).join('')}
       </div>
-      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>u</kbd> urgiert · <kbd>z</kbd> rückgängig</span>
+      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig</span>
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
   }
   if (id === 'meetings') {

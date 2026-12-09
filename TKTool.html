@@ -7993,7 +7993,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.146';
+const APP_VERSION = '1.0.147';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14238,7 +14238,7 @@ function triageKeysFor(entry) {
   } else if (entry.kind === 'todo') {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['S', 'später…'], ['d', 'weitergeben']);
   } else {
-    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['u', 'urgiert'], ['d', 'an jemand anderen']);
+    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken (urgiert)'], ['d', 'an jemand anderen']);
   }
   if (entry.person && entry.person.type !== 'kontakt') keys.push(['p', '1:1-Punkt']);
   // d und p brauchen die Erfassungszeile der Uebersicht.
@@ -14636,11 +14636,11 @@ function openTriageHelp() {
     ['s', 'auf morgen'],
     ['S', 'zurückstellen bis … (Montag, 5, 7, 14, 30 Tage, Datum)'],
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
-    ['u', 'urgiert: Vermerk im Todo, neue Frist'],
+    ['n', 'nachhaken (urgiert): Vermerk im Todo, neue Frist'],
     ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
-    ['z', 'letzte Aktion rückgängig'],
+    ['u', 'letzte Aktion rückgängig (undo)'],
     ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
@@ -14674,16 +14674,14 @@ function openTriageHelp() {
 }
 
 // --- Tastatur -----------------------------------------------------------------
-const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'u', 'z'];
+const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   const inSheet = triageInSheet();
   if (inSheet) {
     if (!TRIAGE_SHEET_KEYS.includes(e.key)) return;
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
-  // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
-  // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
-  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key === 'n' ? 't' : e.key); return; }
+  // Erfassen laeuft ueber die Leertaste (quickadd.js): keine Taste hat zwei Bedeutungen.
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
@@ -14692,11 +14690,11 @@ document.addEventListener('keydown', e => {
     e: () => triageAction('done'),
     s: () => triageAction('snooze'), S: () => triageAction('snoozePick'),
     d: () => triageAction('handoff'),
-    u: () => triageAction('urge'),
+    n: () => triageAction('urge'),
     t: () => triageAction('todo'),
     p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
-    z: () => triageAction('undo'),
+    u: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
     '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),
@@ -15039,10 +15037,6 @@ function hideCaptureLeader() {
   if (el) el.hidden = true;
   document.getElementById('quickAdd')?.classList.remove('is-leader');
 }
-// Alte Gewohnheit (n/w/h/c/f ohne Leertaste): nur ein Hinweis, keine zweite Bedeutung.
-function captureLeaderNudge(key) {
-  toast(`Erfassen: Leertaste, dann ${key}`);
-}
 window.addEventListener('keydown', e => {
   if (captureLeader) {
     if (['Shift', 'CapsLock'].includes(e.key)) return;
@@ -15368,7 +15362,7 @@ function onPresenceInputKey(e) {
 // --- Tasten ---------------------------------------------------------------
 // v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
 // ←/→ blaettern, g heute (Anfang), Leertaste eintragen (quickadd.js),
-// z rueckgaengig, v/Esc schliesst.
+// u rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   if (isPresenceOpen()) {
@@ -15376,7 +15370,7 @@ document.addEventListener('keydown', e => {
       h: () => presenceShift(-1), ArrowLeft: () => presenceShift(-1),
       l: () => presenceShift(1), ArrowRight: () => presenceShift(1),
       g: () => presenceShift(0),
-      z: () => { triageUndoLast(); rerenderPresence(); },
+      u: () => { triageUndoLast(); rerenderPresence(); },
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
   }
@@ -15455,7 +15449,7 @@ function renderSheetBody(id) {
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === sheetSelRef)).join('') : '<div class="ov-empty">Keine offenen Todos.</div>'}
           </div>`).join('')}
       </div>
-      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>u</kbd> urgiert · <kbd>z</kbd> rückgängig</span>
+      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig</span>
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
   }
   if (id === 'meetings') {
@@ -16044,7 +16038,7 @@ function openMeetingFocusHelp() {
     ['Tab', 'in der Zeile: Art wechseln'],
     ['a', '1:1: Ausgeblendetes zeigen (Woran die Person arbeitet)'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
-    ['z', 'letzte Erfassung rückgängig'],
+    ['u', 'letzte Erfassung rückgängig'],
   ];
   document.getElementById('modal').innerHTML = `
     <div class="modal-header"><span class="modal-title">Tastatur im Meeting</span><button class="modal-close" onclick="closeOverlay()">&#x2715;</button></div>
@@ -16057,21 +16051,14 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js. Die alten
-  // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
-  if (['n', 't', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
-    e.preventDefault();
-    if (e.key === 's') toast('Runde starten: ⏎ oder j');
-    else captureLeaderNudge({ f: 't', n: 't' }[e.key] || e.key);
-    return;
-  }
+  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js.
   const map = {
     Escape: () => navigate('meetings'),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
     Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
-    z: () => { triageUndoLast(); },
+    u: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),
   };
   if (!map[e.key]) return;

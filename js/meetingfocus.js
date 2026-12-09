@@ -334,7 +334,7 @@ function openMeetingFocusHelp() {
     ['Tab', 'in der Zeile: Art wechseln'],
     ['a', '1:1: Ausgeblendetes zeigen (Woran die Person arbeitet)'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
-    ['z', 'letzte Erfassung rückgängig'],
+    ['u', 'letzte Erfassung rückgängig'],
   ];
   document.getElementById('modal').innerHTML = `
     <div class="modal-header"><span class="modal-title">Tastatur im Meeting</span><button class="modal-close" onclick="closeOverlay()">&#x2715;</button></div>
@@ -347,21 +347,14 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js. Die alten
-  // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
-  if (['n', 't', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
-    e.preventDefault();
-    if (e.key === 's') toast('Runde starten: ⏎ oder j');
-    else captureLeaderNudge({ f: 't', n: 't' }[e.key] || e.key);
-    return;
-  }
+  // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js.
   const map = {
     Escape: () => navigate('meetings'),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
     Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
-    z: () => { triageUndoLast(); },
+    u: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),
   };
   if (!map[e.key]) return;
