@@ -2,11 +2,12 @@
 // BLAETTER — alles, was nicht taeglich abgearbeitet wird, eine Taste weg
 // ============================================================
 // Die Uebersicht zeigt nur Posteingang und Team. Meetings/Events, Merge
-// Requests und Impact/Focus kommen als Blatt von rechts, Anwesenheit (v)
+// Requests, Impact/Focus und alle Todos kommen als Blatt von rechts, Anwesenheit (v)
 // als eigenes Raster (js/presence.js). Die Tasten gelten auf jeder Seite,
 // solange man nicht tippt. Dieselbe Taste oder Esc schliesst.
 
 const SHEETS = {
+  o: { id: 'todos', label: 'Alle Todos' },
   m: { id: 'meetings', label: 'Meetings & Events' },
   r: { id: 'mrs', label: 'Merge Requests' },
   i: { id: 'impact', label: 'Impact & Focus' },
@@ -21,7 +22,29 @@ function sheetUpcoming() {
   };
 }
 
+function sheetOpenTodos() {
+  const open = data.items.filter(i => i.type === 'todo' && !i.deleted && !isGrowthEntry(i) && i.status !== 'done');
+  return {
+    todo: open.filter(i => i.status === 'todo').sort(compareByDueDate),
+    waiting: open.filter(i => i.status === 'waiting').sort(compareByDueDate),
+    backlog: open.filter(i => i.status === 'backlog').sort(compareByDueDate),
+  };
+}
+
 function renderSheetBody(id) {
+  if (id === 'todos') {
+    const t = sheetOpenTodos();
+    const section = (title, items, empty) => `
+      <div class="card"><div class="card-header"><span class="card-title">${title} <span class="mf-count">${items.length}</span></span></div>
+        ${items.length ? `<ul class="item-list">${items.map(i => renderItem(i)).join('')}</ul>` : `<div class="ov-empty">${empty}</div>`}</div>`;
+    return `
+      <div class="sheet-todos">
+        ${section('Todo', t.todo, 'Keine offenen Todos.')}
+        ${section('Warte auf', t.waiting, 'Du wartest auf niemanden.')}
+        ${t.backlog.length ? section('Backlog', t.backlog, '') : ''}
+      </div>
+      <div class="sheet-foot"><button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
+  }
   if (id === 'meetings') {
     const { meetings, markers } = sheetUpcoming();
     return `
@@ -78,6 +101,7 @@ function renderSheetMenu() {
   return `
     <div class="ov-menu">
       ${item('v', 'Anwesenheit', `${team - away}/${team} da`, 'openPresence()')}
+      ${item('o', 'Alle Todos', `${sheetOpenTodos().todo.length} offen`, "openSheet('todos')")}
       ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
       ${item('r', 'Merge Requests', openMrs ? `${openMrs} offen` : '', "openSheet('mrs')")}
       ${item('i', 'Impact & Focus', '', "openSheet('impact')")}

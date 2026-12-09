@@ -594,7 +594,7 @@ function openTriageSnoozePicker(entry) {
         </button>`).join('')}
       <label class="snooze-opt snooze-custom"><kbd>d</kbd><span class="snooze-label">Datum</span>
         <input type="date" class="form-input" id="snoozeDate" min="${toISO(addDays(parseISO(todayStr()), 1))}"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();pickTriageSnooze(this.value)}"></label>
+          onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();pickTriageSnooze(this.value)}"></label>
       <div class="one-on-one-point-hint">${entry.item ? 'Das Todo bekommt das neue Datum.' : 'Das Signal ist bis dahin ausgeblendet und kommt dann wieder, auch wenn sich nichts ändert.'}</div>
     </div>`;
   openOverlay();
@@ -605,8 +605,10 @@ function onSnoozePickKey(e) {
   if (e.target.id === 'snoozeDate') return;
   const opts = triageSnoozeOptions();
   const n = Number(e.key);
-  if (n >= 1 && n <= opts.length) { e.preventDefault(); pickTriageSnooze(opts[n - 1][1]); return; }
-  if (e.key === 'd') { e.preventDefault(); document.getElementById('snoozeDate')?.focus(); }
+  // stopPropagation: sonst landet die Zahl nach dem Schliessen noch bei der
+  // Team-Leiste (1-9).
+  if (n >= 1 && n <= opts.length) { e.preventDefault(); e.stopPropagation(); pickTriageSnooze(opts[n - 1][1]); return; }
+  if (e.key === 'd') { e.preventDefault(); e.stopPropagation(); document.getElementById('snoozeDate')?.focus(); }
 }
 
 function pickTriageSnooze(iso) {
@@ -635,6 +637,7 @@ function openTriageHelp() {
     ['⇧⏎', 'Jira bzw. GitLab im Browser'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
+    ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche'],
     ['?', 'diese Hilfe'],
@@ -654,6 +657,7 @@ function openTriageHelp() {
   const add = [
     ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
     ['@lena', 'Person'], ['!fr  !12.12.  !+3', 'Datum'], ['!!fr', 'harte Frist'], ['w … !mi', 'Warte auf: Frist zum Nachhaken'],
+    ['⇧⏎', 'speichern und Details (Notizen) erfassen'],
     ['Tab', 'Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
   ];
   const tbl = rows => `<table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>`;

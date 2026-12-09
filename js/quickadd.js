@@ -137,7 +137,8 @@ function qaPreviewHtml() {
   if (qaState.editId) chips.push('<span class="qa-chip">bestehendes Todo</span>');
   if (qaState.link) chips.push('<span class="qa-chip">mit Link</span>');
   const errs = p.errors.map(e => `<span class="qa-err">${esc(e)}</span>`).join('');
-  return chips.join('') + errs + (p.errors.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> speichern</span>');
+  const details = ['todo', 'waiting'].includes(qaState.mode) ? ' <kbd>⇧⏎</kbd> mit Details' : '';
+  return chips.join('') + errs + (p.errors.length ? '' : `<span class="qa-enter"><kbd>⏎</kbd> speichern${details}</span>`);
 }
 
 function renderQuickAdd() {
@@ -204,12 +205,13 @@ function onQuickAddKey(e) {
   }
   if (e.key === 'Enter') {
     e.preventDefault();
-    saveQuickAdd();
+    saveQuickAdd({ details: e.shiftKey });
   }
 }
 
 // --- Speichern ----------------------------------------------------------
-function saveQuickAdd() {
+// details: danach gleich den Bearbeiten-Dialog mit dem Notizfeld oeffnen.
+function saveQuickAdd({ details = false } = {}) {
   const mode = qaState.mode;
   const p = parseQuickAdd(qaState.draft, mode);
   if (p.errors.length) { toast(p.errors[0], 2500, 'error'); return; }
@@ -218,6 +220,7 @@ function saveQuickAdd() {
   const personId = p.person ? p.person.id : null;
   const first = p.person ? p.person.name.split(' ')[0] : '';
   let msg = '';
+  let savedId = null;
 
   if (mode === 'todo' || mode === 'waiting') {
     const date = p.deadline || p.date || today;
@@ -230,12 +233,14 @@ function saveQuickAdd() {
     if (existing) {
       triageRememberItem('weitergegeben', existing, ['text', 'personId', 'date', 'month', 'deadline', 'status', 'nudgedAt']);
       Object.assign(existing, fields, { text: p.text || existing.text });
+      savedId = existing.id;
     } else {
       const item = {
         id: uid(), type: 'todo', meetingId: null, notes: qaState.link || null,
         ...(qaState.sourceRef ? { sourceRef: qaState.sourceRef } : {}), ...fields,
       };
       data.items.push(item);
+      savedId = item.id;
       triageRemember(mode === 'waiting' ? 'weitergegeben' : 'Todo angelegt', () => { data.items = data.items.filter(i => i.id !== item.id); });
     }
     msg = mode === 'waiting'
@@ -258,6 +263,11 @@ function saveQuickAdd() {
   saveData(data);
   toast(msg + ' · z macht es rückgängig', 2600);
   render();
+  if (details && savedId) {
+    openEditItem(savedId);
+    setTimeout(() => document.getElementById('editNotes')?.focus(), 60);
+    return;
+  }
   // Gleich weiter erfassen koennen.
   setTimeout(() => document.getElementById('qaInput')?.focus(), 0);
 }
