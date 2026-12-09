@@ -6066,6 +6066,10 @@ button.ov-links-label { border: 0; background: none; padding: 0; font: inherit; 
 .sheet-link-host { margin-left: auto; color: var(--text-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-link-add { align-self: flex-start; margin: 6px 10px 0; }
 .spot-row .ov-title, .spot-row .ov-meta { overflow-wrap: anywhere; }
+.sheet-link-move { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 10px; padding: 4px; border-radius: 4px; }
+.sheet-link-move:hover { color: var(--text); background: var(--surface-hover); }
+button.spot-more, .spot-foot-btn { border: 0; background: none; font: inherit; color: var(--text-muted); cursor: pointer; padding: 0; }
+button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -7966,7 +7970,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.140';
+const APP_VERSION = '1.0.141';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -15324,10 +15328,12 @@ function renderSheetBody(id) {
           try { host = new URL(href).host; } catch {}
           return `<div class="sheet-link"><a class="sheet-link-row dashboard-link-${dashboardLinkKind(l)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
               <span class="dashboard-link-mark">${renderDashboardLinkMark(l)}</span><span class="sheet-link-title">${esc(l.title)}</span><span class="sheet-link-host">${esc(host)}</span></a>
+            <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',-1)" title="Nach oben (Alt+↑ oder K)">&#9650;</button>
+            <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',1)" title="Nach unten (Alt+↓ oder J)">&#9660;</button>
             <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten">&#9998;</button></div>`;
         }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
-      </div>${SHEET_ROW_FOOT}`;
+      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>e</kbd> bearbeiten</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
@@ -15387,6 +15393,21 @@ function edgeSheetColumn(last) {
   if (!cols.length) return;
   const col = cols.find(c => c.idx.includes(sheetRowIndex)) || cols[0];
   sheetRowIndex = last ? col.idx[col.idx.length - 1] : col.idx[0];
+  markSheetRow();
+}
+
+// Reihenfolge der Quick-Links: Zeile verschieben, Auswahl wandert mit.
+function moveDashboardLink(id, delta) {
+  const list = (data.dashboardLinks || []).filter(l => l.title && l.url);
+  const i = list.findIndex(l => l.id === id);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  const all = data.dashboardLinks;
+  const a = all.indexOf(list[i]), b = all.indexOf(list[j]);
+  [all[a], all[b]] = [all[b], all[a]];
+  saveData(data);
+  sheetRowIndex = j;
+  render();
   markSheetRow();
 }
 
@@ -15457,7 +15478,14 @@ function renderSheetMenu() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const linksSheet = isSheetOpen() && openSheetId === 'links';
+  if (e.ctrlKey || e.metaKey || (e.altKey && !linksSheet) || isTypingTarget(e.target)) return;
+  if (linksSheet && sheetRowIndex >= 0) {
+    const shift = e.key === 'J' || (e.altKey && e.key === 'ArrowDown') ? 1 : e.key === 'K' || (e.altKey && e.key === 'ArrowUp') ? -1 : 0;
+    const link = (data.dashboardLinks || []).filter(l => l.title && l.url)[sheetRowIndex];
+    if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
+    if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
+  }
   if (isSheetOpen() && openSheetId !== 'todos') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
@@ -15999,7 +16027,7 @@ function renderSpotResults() {
   let i = 0;
   return groups.map(g => `
     <div class="spot-group">
-      <div class="spot-group-head">${esc(g.label)}${g.more ? `<span class="spot-more">+${g.more} weitere · ⇧⏎ alle</span>` : ''}</div>
+      <div class="spot-group-head">${esc(g.label)}${g.more ? `<button type="button" class="spot-more" onmousedown="event.preventDefault()" onclick="spotShowAll()">+${g.more} weitere · alle zeigen <kbd>⇧⏎</kbd></button>` : ''}</div>
       ${g.rows.map(r => {
         const idx = i++;
         return `
@@ -16030,7 +16058,7 @@ function openSpotlight(prefill = '') {
       <kbd>Esc</kbd>
     </div>
     <div class="spot-results" id="spotResults">${renderSpotResults()}</div>
-    <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><span><kbd>⇧⏎</kbd> alle Treffer zeigen</span></div>`;
+    <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><button type="button" class="spot-foot-btn" onmousedown="event.preventDefault()" onclick="spotShowAll()"><kbd>⇧⏎</kbd> alle Treffer zeigen</button></div>`;
   openOverlay();
   modal.classList.add('modal-spot');
   setTimeout(() => document.getElementById('spotInput')?.focus(), 0);
@@ -16044,6 +16072,12 @@ function spotRefresh() {
   const el = document.getElementById('spotResults');
   if (el) el.innerHTML = renderSpotResults();
   document.querySelector('.spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+function spotShowAll() {
+  spotState.all = true;
+  spotRefresh();
+  document.getElementById('spotInput')?.focus();
 }
 
 function spotHover(idx) {
@@ -16071,11 +16105,7 @@ function onSpotKey(e) {
   }
   if (e.key === 'Enter') {
     e.preventDefault();
-    if (e.shiftKey) {
-      spotState.all = true;
-      spotRefresh();
-      return;
-    }
+    if (e.shiftKey) return spotShowAll();
     spotOpen(spotState.index);
     return;
   }

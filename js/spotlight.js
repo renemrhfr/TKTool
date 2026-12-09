@@ -113,7 +113,7 @@ function renderSpotResults() {
   let i = 0;
   return groups.map(g => `
     <div class="spot-group">
-      <div class="spot-group-head">${esc(g.label)}${g.more ? `<span class="spot-more">+${g.more} weitere · ⇧⏎ alle</span>` : ''}</div>
+      <div class="spot-group-head">${esc(g.label)}${g.more ? `<button type="button" class="spot-more" onmousedown="event.preventDefault()" onclick="spotShowAll()">+${g.more} weitere · alle zeigen <kbd>⇧⏎</kbd></button>` : ''}</div>
       ${g.rows.map(r => {
         const idx = i++;
         return `
@@ -144,7 +144,7 @@ function openSpotlight(prefill = '') {
       <kbd>Esc</kbd>
     </div>
     <div class="spot-results" id="spotResults">${renderSpotResults()}</div>
-    <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><span><kbd>⇧⏎</kbd> alle Treffer zeigen</span></div>`;
+    <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><button type="button" class="spot-foot-btn" onmousedown="event.preventDefault()" onclick="spotShowAll()"><kbd>⇧⏎</kbd> alle Treffer zeigen</button></div>`;
   openOverlay();
   modal.classList.add('modal-spot');
   setTimeout(() => document.getElementById('spotInput')?.focus(), 0);
@@ -158,6 +158,12 @@ function spotRefresh() {
   const el = document.getElementById('spotResults');
   if (el) el.innerHTML = renderSpotResults();
   document.querySelector('.spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+function spotShowAll() {
+  spotState.all = true;
+  spotRefresh();
+  document.getElementById('spotInput')?.focus();
 }
 
 function spotHover(idx) {
@@ -185,11 +191,7 @@ function onSpotKey(e) {
   }
   if (e.key === 'Enter') {
     e.preventDefault();
-    if (e.shiftKey) {
-      spotState.all = true;
-      spotRefresh();
-      return;
-    }
+    if (e.shiftKey) return spotShowAll();
     spotOpen(spotState.index);
     return;
   }

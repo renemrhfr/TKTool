@@ -91,10 +91,12 @@ function renderSheetBody(id) {
           try { host = new URL(href).host; } catch {}
           return `<div class="sheet-link"><a class="sheet-link-row dashboard-link-${dashboardLinkKind(l)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
               <span class="dashboard-link-mark">${renderDashboardLinkMark(l)}</span><span class="sheet-link-title">${esc(l.title)}</span><span class="sheet-link-host">${esc(host)}</span></a>
+            <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',-1)" title="Nach oben (Alt+↑ oder K)">&#9650;</button>
+            <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',1)" title="Nach unten (Alt+↓ oder J)">&#9660;</button>
             <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten">&#9998;</button></div>`;
         }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
-      </div>${SHEET_ROW_FOOT}`;
+      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>e</kbd> bearbeiten</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
@@ -154,6 +156,21 @@ function edgeSheetColumn(last) {
   if (!cols.length) return;
   const col = cols.find(c => c.idx.includes(sheetRowIndex)) || cols[0];
   sheetRowIndex = last ? col.idx[col.idx.length - 1] : col.idx[0];
+  markSheetRow();
+}
+
+// Reihenfolge der Quick-Links: Zeile verschieben, Auswahl wandert mit.
+function moveDashboardLink(id, delta) {
+  const list = (data.dashboardLinks || []).filter(l => l.title && l.url);
+  const i = list.findIndex(l => l.id === id);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  const all = data.dashboardLinks;
+  const a = all.indexOf(list[i]), b = all.indexOf(list[j]);
+  [all[a], all[b]] = [all[b], all[a]];
+  saveData(data);
+  sheetRowIndex = j;
+  render();
   markSheetRow();
 }
 
@@ -224,7 +241,14 @@ function renderSheetMenu() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const linksSheet = isSheetOpen() && openSheetId === 'links';
+  if (e.ctrlKey || e.metaKey || (e.altKey && !linksSheet) || isTypingTarget(e.target)) return;
+  if (linksSheet && sheetRowIndex >= 0) {
+    const shift = e.key === 'J' || (e.altKey && e.key === 'ArrowDown') ? 1 : e.key === 'K' || (e.altKey && e.key === 'ArrowUp') ? -1 : 0;
+    const link = (data.dashboardLinks || []).filter(l => l.title && l.url)[sheetRowIndex];
+    if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
+    if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
+  }
   if (isSheetOpen() && openSheetId !== 'todos') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
