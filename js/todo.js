@@ -211,7 +211,7 @@ function renderSearch() {
       </div>
       <div class="empty-state">
         <div class="empty-state-icon">&#128269;</div>
-        <div class="empty-state-text">Oben im Header einen Suchbegriff eingeben</div>
+        <div class="empty-state-text">Mit / suchen</div>
       </div>
     `;
   }
@@ -228,7 +228,7 @@ function renderSearch() {
   const focusResults = data.focuses
     .filter(focus => focusMatchesQuery(focus, query))
     .sort((a, b) => (b.month || '').localeCompare(a.month || ''));
-  const noteResults = (data.notes || [])
+  const noteResults = (isSudoMode() ? data.notes || [] : [])
     .filter(note => [note.title, note.text].some(value => includesQuery(value, query)))
     .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 

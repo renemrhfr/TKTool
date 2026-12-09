@@ -664,7 +664,7 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
-    ['/', 'Suche'],
+    ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen'],
     ['?', 'diese Hilfe'],
   ];
   const act = [
@@ -731,7 +731,6 @@ document.addEventListener('keydown', e => {
     z: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
     '?': () => openTriageHelp(),
-    '/': () => document.getElementById('globalSearchInput')?.focus(),
   };
   if (/^[1-9]$/.test(e.key)) {
     const row = document.querySelectorAll('.ov-chip[data-person-id]')[Number(e.key) - 1];

@@ -723,7 +723,14 @@ function includesQuery(value, query) {
   return String(value || '').toLocaleLowerCase('de-AT').includes(query);
 }
 
+// Wins/Concerns, Push-Richtung, Personennotizen und Notizen sind nur im
+// Sudo Mode sichtbar, also auch nur dann findbar.
+function isPrivateItem(item) {
+  return item.type === 'highlight' || item.type === 'concern';
+}
+
 function itemMatchesQuery(item, query) {
+  if (isPrivateItem(item) && !isSudoMode()) return false;
   const linkedMeeting = item.meetingId ? data.meetings.find(m => m.id === item.meetingId) : null;
   return [
     item.text,
@@ -740,8 +747,8 @@ function itemMatchesQuery(item, query) {
 function personMatchesQuery(person, query) {
   return [
     person.name,
-    person.pushDirection,
-    person.type === 'kontakt' ? '' : person.notes,
+    isSudoMode() ? person.pushDirection : '',
+    person.type === 'kontakt' || !isSudoMode() ? '' : person.notes,
     person.jiraUrl,
     person.jiraAccountId,
     person.gitlabMrUrl,
@@ -749,7 +756,7 @@ function personMatchesQuery(person, query) {
 }
 
 function meetingMatchesQuery(meeting, query) {
-  const linkedItems = data.items.filter(item => item.meetingId === meeting.id);
+  const linkedItems = data.items.filter(item => item.meetingId === meeting.id && (isSudoMode() || !isPrivateItem(item)));
   return [
     meeting.title,
     meeting.prep,

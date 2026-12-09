@@ -42,10 +42,10 @@
       <input
         id="globalSearchInput"
         type="search"
-        placeholder="Suchen…"
+        placeholder="Suchen…   /"
         autocomplete="off"
-        oninput="handleGlobalSearchInput(this.value)"
-        onkeydown="handleGlobalSearchKeydown(event)"
+        readonly
+        onfocus="this.blur();openSpotlight(this.value)"
       >
     </div>
     <nav class="nav" id="nav">
@@ -114,6 +114,7 @@
 <script src="./js/sheets.js"></script>
 <script src="./js/meetingfocus.js"></script>
 <script src="./js/search.js"></script>
+<script src="./js/spotlight.js"></script>
 <script src="./js/capture.js"></script>
 <script src="./js/planung.js"></script>
 <script src="./js/teamboard.js"></script>

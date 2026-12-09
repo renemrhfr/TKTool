@@ -1,7 +1,6 @@
 // ============================================================
 // GLOBAL SEARCH
 // ============================================================
-let globalSearchReturnTarget = null;
 
 function syncGlobalSearchInput() {
   const input = document.getElementById('globalSearchInput');
@@ -11,53 +10,7 @@ function syncGlobalSearchInput() {
 }
 
 function openGlobalSearch(query) {
-  if (currentView !== 'search') {
-    globalSearchReturnTarget = {
-      view: currentView,
-      state: { ...viewState },
-    };
-  }
   navigate('search', { query });
-}
-
-function closeGlobalSearch() {
-  if (currentView !== 'search') return;
-  const target = globalSearchReturnTarget;
-  globalSearchReturnTarget = null;
-  navigate(target?.view || 'overview', target?.state || {});
-}
-
-function handleGlobalSearchInput(value) {
-  const query = value.trim();
-  if (!query) {
-    closeGlobalSearch();
-    return;
-  }
-  openGlobalSearch(value);
-}
-
-function handleGlobalSearchKeydown(event) {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    event.currentTarget.value = '';
-    closeGlobalSearch();
-    return;
-  }
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    submitGlobalSearch();
-  }
-}
-
-function submitGlobalSearch() {
-  const input = document.getElementById('globalSearchInput');
-  if (!input) return;
-  const query = input.value.trim();
-  if (!query) {
-    closeGlobalSearch();
-    return;
-  }
-  openGlobalSearch(query);
 }
 
 function restoreOverviewSearchFocus() {
