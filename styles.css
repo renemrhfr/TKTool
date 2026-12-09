@@ -6005,3 +6005,10 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf > .mf-quick .qa-line { flex-wrap: nowrap; }
 .mf > .mf-quick .qa-input { flex: 1 1 auto; order: 0; min-width: 0; }
 .mf-count { font-weight: 700; color: var(--text-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.snooze-pick { display: flex; flex-direction: column; gap: 4px; outline: none; }
+.snooze-subject { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.snooze-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 1px solid transparent; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
+.snooze-opt:hover, .snooze-opt:focus-visible, .snooze-opt:focus-within { border-color: var(--border); background: var(--interactive-hover-bg); }
+.snooze-label { flex: 1; font-weight: 600; }
+.snooze-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.snooze-custom .form-input { width: auto; padding: 3px 6px; }

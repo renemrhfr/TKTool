@@ -6089,6 +6089,13 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .mf > .mf-quick .qa-line { flex-wrap: nowrap; }
 .mf > .mf-quick .qa-input { flex: 1 1 auto; order: 0; min-width: 0; }
 .mf-count { font-weight: 700; color: var(--text-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.snooze-pick { display: flex; flex-direction: column; gap: 4px; outline: none; }
+.snooze-subject { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.snooze-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 1px solid transparent; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
+.snooze-opt:hover, .snooze-opt:focus-visible, .snooze-opt:focus-within { border-color: var(--border); background: var(--interactive-hover-bg); }
+.snooze-label { flex: 1; font-weight: 600; }
+.snooze-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.snooze-custom .form-input { width: auto; padding: 3px 6px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -7989,7 +7996,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.133';
+const APP_VERSION = '1.0.134';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14096,18 +14103,39 @@ function triageLevel(entry) {
   return (entry.tone === 'danger' ? 1000 : 0) + (entry.level || 0);
 }
 
-// Was "schlimmer" fuer diesen Eintrag heisst, im Klartext fuer den Toast.
+// Wann ein gesehenes Signal wiederkommt: der Tag, an dem es "schlimmer"
+// wird (gelb -> rot bei doppelter Schwelle, Blocker jede Woche). WIP haengt
+// an der Zahl der Auftraege, nicht am Datum.
+const TRIAGE_DOUBLED = () => ({ ALT: 2 * TRIAGE_RULES.ageDays, STL: 2 * TRIAGE_RULES.stillDays, MR: 2 * GITLAB_STALE_DAYS, CI: 3 });
+
+function blockedLevelOn(since, iso) {
+  return Math.floor(Math.max(0, workdaysBetween(since, iso) - 1) / 5);
+}
+
+function triageReturnInfo(entry) {
+  const since = entry.since ? String(entry.since).slice(0, 10) : '';
+  if (entry.code === 'WIP') return { date: '', text: 'bei einem weiteren Auftrag parallel' };
+  if (entry.code === 'BLK' && since) {
+    const level = blockedLevelOn(since, todayStr());
+    let d = parseISO(todayStr());
+    for (let i = 0; i < 40; i++) {
+      d = addDays(d, 1);
+      if (blockedLevelOn(since, toISO(d)) > level) return { date: toISO(d), text: 'wenn es eine weitere Woche blockiert ist' };
+    }
+  }
+  const doubled = TRIAGE_DOUBLED()[entry.code];
+  if (doubled && since && entry.tone !== 'danger') {
+    const date = toISO(addDays(parseISO(since), doubled));
+    const what = { ALT: `${doubled} Tage in Arbeit`, STL: `${doubled} Tage ohne Bewegung`, MR: `${doubled} Tage ohne Review`, CI: `${doubled} Tage rote Pipeline` }[entry.code];
+    return { date, text: `dann ${what}` };
+  }
+  return null;
+}
+
 function triageWorseHint(entry) {
-  const hint = {
-    BLK: 'nach jeder weiteren Woche blockiert',
-    WIP: 'bei einem weiteren Auftrag parallel',
-    ALT: `wenn der Auftrag ${2 * TRIAGE_RULES.ageDays} Tage in Arbeit ist`,
-    STL: `nach ${2 * TRIAGE_RULES.stillDays} Tagen ohne Bewegung`,
-    MR: `nach ${2 * GITLAB_STALE_DAYS} Tagen ohne Review`,
-    CI: 'wenn die Pipeline 3 Tage rot ist',
-  }[entry.code];
-  return hint && entry.tone !== 'danger' || ['BLK', 'WIP'].includes(entry.code)
-    ? `Gesehen · kommt wieder ${hint}` : 'Gesehen · kommt nicht wieder, solange es so bleibt';
+  const r = triageReturnInfo(entry);
+  if (!r) return 'Gesehen · kommt nicht wieder, solange es so bleibt (S stellt auf ein Datum zurück)';
+  return r.date ? `Gesehen · kommt wieder ${dayLabel(r.date)}, ${r.text}` : `Gesehen · kommt wieder ${r.text}`;
 }
 
 function triageHandledReason(entry) {
@@ -14121,7 +14149,10 @@ function triageHandledReason(entry) {
   const until = s.snoozed && s.snoozed[entry.sourceRef];
   if (until && until > todayStr()) return `zurück ${formatWeekdayShort(until)} ${formatDateShort(until)}`;
   const seen = s.seen && s.seen[entry.sourceRef];
-  if (seen && seen.level >= triageLevel(entry)) return 'gesehen';
+  if (seen && seen.level >= triageLevel(entry)) {
+    const r = triageReturnInfo(entry);
+    return r ? `gesehen · wieder ${r.date ? dayLabel(r.date) : r.text}` : 'gesehen · kommt nicht wieder';
+  }
   return '';
 }
 
@@ -14235,9 +14266,9 @@ function triageSignals() {
     // "Schlimmer" = was ein "gesehen" wieder aufhebt: gelb wird rot, wenn
     // es doppelt so lange liegt wie die Schwelle; ein Blocker steigt jede
     // weitere Woche; WIP mit jedem zusaetzlichen Auftrag (level aus needsYou).
-    const doubled = { ALT: 2 * TRIAGE_RULES.ageDays, STL: 2 * TRIAGE_RULES.stillDays, MR: 2 * GITLAB_STALE_DAYS, CI: 3 }[e.code];
+    const doubled = TRIAGE_DOUBLED()[e.code];
     if (e.tone === 'warn' && doubled && e.age != null && e.age >= doubled) e.tone = 'danger';
-    if (e.code === 'BLK' && e.since) e.level = Math.floor(Math.max(0, workdaysBetween(e.since, today) - 1) / 5);
+    if (e.code === 'BLK' && e.since) e.level = blockedLevelOn(e.since, today);
     e.handled = triageHandledReason(e);
     e.right = e.age == null ? '' : e.age === 0 ? 'heute' : e.age === 1 ? '1 Tag' : `${e.age} Tage`;
     if (e.hrefTitle === 'In Jira öffnen') e.hrefTitle = 'Jira';
@@ -14303,11 +14334,11 @@ function triageKeysFor(entry) {
     const inner = triageInnerTarget(entry);
     if (inner) keys.push(['⏎', inner]);
     if (entry.href) keys.push([inner ? '⇧⏎' : '⏎', entry.hrefTitle || 'Link']);
-    keys.push(['e', 'gesehen'], ['s', 'morgen']);
+    keys.push(['e', 'gesehen'], ['s', 'morgen'], ['S', 'später…']);
     if (entry.todoText && !entry.taken) keys.push(['t', 'als Todo'], ['d', 'weitergeben']);
     if (entry.resolve) keys.push(['b', 'Blocker gelöst']);
   } else if (entry.kind === 'todo') {
-    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['d', 'weitergeben']);
+    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['S', 'später…'], ['d', 'weitergeben']);
   } else {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['u', 'urgiert'], ['d', 'an jemand anderen']);
   }
@@ -14517,18 +14548,11 @@ function triageAction(action) {
       return done(triageWorseHint(entry));
 
     case 'snooze':
-    case 'snoozeWeek': {
-      const until = action === 'snoozeWeek' ? nextMondayISO() : addWorkdaysISO(todayStr(), 1);
+      return triageSnoozeTo(addWorkdaysISO(todayStr(), 1));
+
+    case 'snoozePick':
       if (entry.kind === 'waiting') return toast('Wartet auf jemanden: u für urgiert');
-      if (item) {
-        triageRememberItem('verschoben', item, ['date', 'month']);
-        item.date = until; item.month = until.slice(0, 7);
-        return done(`Auf ${dayLabel(until)} verschoben`);
-      }
-      triageRememberSetting('zurückgestellt', 'snoozed', entry.sourceRef);
-      triageSetting().snoozed = { ...triageSetting().snoozed, [entry.sourceRef]: until };
-      return done(`Zurückgestellt bis ${dayLabel(until)}`);
-    }
+      return openTriageSnoozePicker(entry);
 
     case 'urge': {
       if (entry.kind !== 'waiting') return;
@@ -14572,6 +14596,74 @@ function triageAction(action) {
   }
 }
 
+// Zurueckstellen auf ein Datum: Todo wird verschoben, Signal ausgeblendet.
+function triageSnoozeTo(until) {
+  const entry = triageSelected();
+  if (!entry || !until) return;
+  if (entry.kind === 'waiting') return toast('Wartet auf jemanden: u für urgiert');
+  const advance = triageAdvanceFrom(entry.sourceRef);
+  const item = entry.item;
+  if (item) {
+    triageRememberItem('verschoben', item, ['date', 'month']);
+    item.date = until; item.month = until.slice(0, 7);
+  } else {
+    triageRememberSetting('zurückgestellt', 'snoozed', entry.sourceRef);
+    triageSetting().snoozed = { ...triageSetting().snoozed, [entry.sourceRef]: until };
+  }
+  saveData(data); advance();
+  toast(`${item ? 'Verschoben auf' : 'Zurückgestellt bis'} ${dayLabel(until)} · z macht es rückgängig`, 2400);
+  render();
+}
+
+function triageSnoozeOptions() {
+  const today = todayStr();
+  const plus = n => toISO(addDays(parseISO(today), n));
+  return [
+    ['morgen', addWorkdaysISO(today, 1)],
+    ['Montag', nextMondayISO()],
+    ['in 5 Tagen', plus(5)],
+    ['in 7 Tagen', plus(7)],
+    ['in 14 Tagen', plus(14)],
+    ['in 30 Tagen', plus(30)],
+  ];
+}
+
+function openTriageSnoozePicker(entry) {
+  const opts = triageSnoozeOptions();
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Zurückstellen bis …</span>
+      <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <div class="modal-body snooze-pick" id="snoozePick" tabindex="-1" onkeydown="onSnoozePickKey(event)">
+      <div class="snooze-subject">${esc(entry.title || entry.item?.text || '')}</div>
+      ${opts.map(([label, iso], i) => `
+        <button type="button" class="snooze-opt" onclick="pickTriageSnooze('${iso}')">
+          <kbd>${i + 1}</kbd><span class="snooze-label">${esc(label)}</span><span class="snooze-date">${esc(formatWeekdayShort(iso))} ${esc(formatDateShort(iso))}</span>
+        </button>`).join('')}
+      <label class="snooze-opt snooze-custom"><kbd>d</kbd><span class="snooze-label">Datum</span>
+        <input type="date" class="form-input" id="snoozeDate" min="${toISO(addDays(parseISO(todayStr()), 1))}"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();pickTriageSnooze(this.value)}"></label>
+      <div class="one-on-one-point-hint">${entry.item ? 'Das Todo bekommt das neue Datum.' : 'Das Signal ist bis dahin ausgeblendet und kommt dann wieder, auch wenn sich nichts ändert.'}</div>
+    </div>`;
+  openOverlay();
+  setTimeout(() => document.getElementById('snoozePick')?.focus(), 30);
+}
+
+function onSnoozePickKey(e) {
+  if (e.target.id === 'snoozeDate') return;
+  const opts = triageSnoozeOptions();
+  const n = Number(e.key);
+  if (n >= 1 && n <= opts.length) { e.preventDefault(); pickTriageSnooze(opts[n - 1][1]); return; }
+  if (e.key === 'd') { e.preventDefault(); document.getElementById('snoozeDate')?.focus(); }
+}
+
+function pickTriageSnooze(iso) {
+  if (!iso) return;
+  closeOverlay();
+  triageSnoozeTo(iso);
+}
+
 function triageUndoLast() {
   if (!triageUndo) return toast('Nichts rückgängig zu machen');
   const { label, restore, ref } = triageUndo;
@@ -14598,7 +14690,8 @@ function openTriageHelp() {
   ];
   const act = [
     ['e', 'erledigt (Todo) · gesehen (Signal)'],
-    ['s / S', 'auf morgen / nächsten Montag'],
+    ['s', 'auf morgen'],
+    ['S', 'zurückstellen bis … (Montag, 5, 7, 14, 30 Tage, Datum)'],
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
     ['u', 'urgiert: Vermerk im Todo, neue Frist'],
     ['t', 'Signal als eigenes Todo übernehmen'],
@@ -14645,7 +14738,7 @@ document.addEventListener('keydown', e => {
     g: () => triageMove(-Infinity), G: () => triageMove(Infinity),
     Enter: () => triageAction(e.shiftKey ? 'external' : 'open'),
     e: () => triageAction('done'),
-    s: () => triageAction('snooze'), S: () => triageAction('snoozeWeek'),
+    s: () => triageAction('snooze'), S: () => triageAction('snoozePick'),
     d: () => triageAction('handoff'),
     u: () => triageAction('urge'),
     t: () => triageAction('todo'),
