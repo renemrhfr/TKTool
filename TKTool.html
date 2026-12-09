@@ -7989,7 +7989,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.130';
+const APP_VERSION = '1.0.131';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -14023,8 +14023,9 @@ function needsYouEntries() {
   return entries;
 }
 
-function addNeedsYouTodo(sourceRef) {
-  const entry = needsYouEntries().find(e => e.sourceRef === sourceRef);
+// entry kommt aus der Triage mit (ALT/STL/CI/UNA gibt es nur dort);
+// ohne entry wird er in needsYouEntries gesucht.
+function addNeedsYouTodo(sourceRef, entry = needsYouEntries().find(e => e.sourceRef === sourceRef)) {
   if (!entry || needsYouOpenTodo(sourceRef)) return;
   const today = todayStr();
   data.items.push({
@@ -14511,7 +14512,7 @@ function triageAction(action) {
     case 'todo':
       if (entry.kind !== 'signal' || !entry.todoText || entry.taken) return;
       advance();
-      addNeedsYouTodo(entry.sourceRef);
+      addNeedsYouTodo(entry.sourceRef, entry);
       return;
 
     case 'resolve':

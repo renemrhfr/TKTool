@@ -373,8 +373,9 @@ function needsYouEntries() {
   return entries;
 }
 
-function addNeedsYouTodo(sourceRef) {
-  const entry = needsYouEntries().find(e => e.sourceRef === sourceRef);
+// entry kommt aus der Triage mit (ALT/STL/CI/UNA gibt es nur dort);
+// ohne entry wird er in needsYouEntries gesucht.
+function addNeedsYouTodo(sourceRef, entry = needsYouEntries().find(e => e.sourceRef === sourceRef)) {
   if (!entry || needsYouOpenTodo(sourceRef)) return;
   const today = todayStr();
   data.items.push({

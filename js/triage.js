@@ -470,7 +470,7 @@ function triageAction(action) {
     case 'todo':
       if (entry.kind !== 'signal' || !entry.todoText || entry.taken) return;
       advance();
-      addNeedsYouTodo(entry.sourceRef);
+      addNeedsYouTodo(entry.sourceRef, entry);
       return;
 
     case 'resolve':
