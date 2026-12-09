@@ -696,9 +696,9 @@ function openTriageHelp() {
     ['⏎', 'öffnen: Todo bzw. Auftrag mit Notizen und Verlauf'],
     ['⇧⏎', 'Jira bzw. GitLab im Browser'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
-    ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
+    ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
-    ['q', 'Quick-Links öffnen'],
+    ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
     ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
@@ -712,17 +712,19 @@ function openTriageHelp() {
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
     ['u', 'urgiert: Vermerk im Todo, neue Frist'],
     ['t', 'Signal als eigenes Todo übernehmen'],
-    ['p', '1:1-Punkt zur Person'],
+    ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
-    ['a', 'gesehene / zurückgestellte zeigen'],
+    ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
   const add = [
-    ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
+    ['␣', 'Leertaste startet jedes Erfassen, dann die Art:'],
+    ...QA_MODES.map(m => [`␣ ${m.key}`, m.label]),
+    ['␣ ␣', 'Todo (kurz)'],
     ['@lena', 'Person'], ['!fr  !12.12.  !+3', 'Datum'], ['!!fr', 'harte Frist'], ['w … !mi', 'Warte auf: Frist zum Nachhaken'],
     ['⇧⏎', 'speichern und Details (Notizen) erfassen'],
-    ['Tab', 'Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
+    ['Tab', 'im Feld: Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
   ];
   const tbl = rows => `<table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>`;
   document.getElementById('modal').innerHTML = `
@@ -731,6 +733,7 @@ function openTriageHelp() {
       <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
     </div>
     <div class="modal-body">
+      <div class="one-on-one-point-hint" style="margin-bottom:12px">Jede Taste hat genau eine Bedeutung: Buchstaben wirken auf das Gewählte, Neues beginnt immer mit der <kbd>␣</kbd> Leertaste.</div>
       <div class="ov-help-cols">
         <div><div class="form-label">Bewegen</div>${tbl(nav)}<div class="form-label" style="margin-top:12px">Abarbeiten</div>${tbl(act)}</div>
         <div><div class="form-label">Erfassen</div>${tbl(add)}
@@ -752,9 +755,9 @@ document.addEventListener('keydown', e => {
   if (inSheet) {
     if (!TRIAGE_SHEET_KEYS.includes(e.key)) return;
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
-  // n, w, h, c: Schnellerfassung. p haengt am gewaehlten Eintrag (Person).
-  const mode = QA_MODES.find(m => m.key === e.key && m.id !== 'point');
-  if (mode) { e.preventDefault(); openQuickAdd(mode.id); return; }
+  // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
+  // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
+  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key); return; }
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
@@ -765,7 +768,7 @@ document.addEventListener('keydown', e => {
     d: () => triageAction('handoff'),
     u: () => triageAction('urge'),
     t: () => triageAction('todo'),
-    p: () => (triageSelected() ? triageAction('point') : openQuickAdd('point')),
+    p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
     z: () => triageAction('undo'),
     a: () => toggleTriageHandled(),

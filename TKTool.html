@@ -6051,6 +6051,14 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .qa-idle-add { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--border); }
 .qa-key { border: 0; background: none; padding: 2px; cursor: pointer; }
 .qa-idle-label { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+.qa-idle-then { font-size: 12px; color: var(--text-muted); margin: 0 4px 0 2px; }
+.qa.is-leader .qa-idle-add { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* Leertaste = erfassen: Auswahl der Art (js/quickadd.js) */
+.leader-hint { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 2000; display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; max-width: min(92vw, 760px); padding: 10px 16px; border-radius: 10px; background: var(--surface, #fff); color: var(--text); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.18); font-size: 13px; }
+.leader-hint[hidden] { display: none; }
+.leader-hint-title { font-weight: 700; }
+.leader-hint-item { display: inline-flex; align-items: center; gap: 5px; }
+.leader-hint-esc { margin-left: auto; color: var(--text-muted); }
 #quickAdd .qa-line { position: relative; }
 #modal.modal-sheet .is-kbd-sel { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .queue-group h3 { font-size: 13px; margin: 14px 0 4px; display: flex; gap: 6px; align-items: baseline; }
@@ -7985,7 +7993,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.143';
+const APP_VERSION = '1.0.144';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -12693,8 +12701,8 @@ function renderStandupRound(m) {
   }).join('');
   return `
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
-      <div class="mf-hints"><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
+      <div class="mf-section-head"><span class="mf-section-title">Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
+      <div class="mf-hints"><span><kbd>⏎</kbd> Runde starten</span><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -12818,13 +12826,13 @@ function renderMeetingDetailBody(m) {
   `;
   const prep = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>␣ p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
   const notes = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>␣ m</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
       <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
         oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>
@@ -14614,9 +14622,9 @@ function openTriageHelp() {
     ['⏎', 'öffnen: Todo bzw. Auftrag mit Notizen und Verlauf'],
     ['⇧⏎', 'Jira bzw. GitLab im Browser'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
-    ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
+    ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
-    ['q', 'Quick-Links öffnen'],
+    ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
     ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
@@ -14630,17 +14638,19 @@ function openTriageHelp() {
     ['d', 'weitergeben: wird „Warte auf …“ mit Frist'],
     ['u', 'urgiert: Vermerk im Todo, neue Frist'],
     ['t', 'Signal als eigenes Todo übernehmen'],
-    ['p', '1:1-Punkt zur Person'],
+    ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
     ['z', 'letzte Aktion rückgängig'],
-    ['a', 'gesehene / zurückgestellte zeigen'],
+    ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
   ];
   const add = [
-    ...QA_MODES.filter(m => m.id !== 'point').map(m => [m.key, m.label]),
+    ['␣', 'Leertaste startet jedes Erfassen, dann die Art:'],
+    ...QA_MODES.map(m => [`␣ ${m.key}`, m.label]),
+    ['␣ ␣', 'Todo (kurz)'],
     ['@lena', 'Person'], ['!fr  !12.12.  !+3', 'Datum'], ['!!fr', 'harte Frist'], ['w … !mi', 'Warte auf: Frist zum Nachhaken'],
     ['⇧⏎', 'speichern und Details (Notizen) erfassen'],
-    ['Tab', 'Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
+    ['Tab', 'im Feld: Art wechseln'], ['Strg+K', 'großes Erfassen wie bisher'],
   ];
   const tbl = rows => `<table class="ov-help">${rows.map(([k, t]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t)}</td></tr>`).join('')}</table>`;
   document.getElementById('modal').innerHTML = `
@@ -14649,6 +14659,7 @@ function openTriageHelp() {
       <button class="modal-close" onclick="closeOverlay()">&#x2715;</button>
     </div>
     <div class="modal-body">
+      <div class="one-on-one-point-hint" style="margin-bottom:12px">Jede Taste hat genau eine Bedeutung: Buchstaben wirken auf das Gewählte, Neues beginnt immer mit der <kbd>␣</kbd> Leertaste.</div>
       <div class="ov-help-cols">
         <div><div class="form-label">Bewegen</div>${tbl(nav)}<div class="form-label" style="margin-top:12px">Abarbeiten</div>${tbl(act)}</div>
         <div><div class="form-label">Erfassen</div>${tbl(add)}
@@ -14670,9 +14681,9 @@ document.addEventListener('keydown', e => {
   if (inSheet) {
     if (!TRIAGE_SHEET_KEYS.includes(e.key)) return;
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
-  // n, w, h, c: Schnellerfassung. p haengt am gewaehlten Eintrag (Person).
-  const mode = QA_MODES.find(m => m.key === e.key && m.id !== 'point');
-  if (mode) { e.preventDefault(); openQuickAdd(mode.id); return; }
+  // Erfassen laeuft ueber die Leertaste (quickadd.js). n/w/h/c ohne
+  // Leertaste zeigen nur den Hinweis, damit keine Taste zwei Bedeutungen hat.
+  if (!inSheet && ['n', 'w', 'h', 'c'].includes(e.key)) { e.preventDefault(); captureLeaderNudge(e.key); return; }
   const map = {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
@@ -14683,7 +14694,7 @@ document.addEventListener('keydown', e => {
     d: () => triageAction('handoff'),
     u: () => triageAction('urge'),
     t: () => triageAction('todo'),
-    p: () => (triageSelected() ? triageAction('point') : openQuickAdd('point')),
+    p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
     z: () => triageAction('undo'),
     a: () => toggleTriageHandled(),
@@ -14854,17 +14865,17 @@ function qaPreviewHtml() {
 }
 
 // Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
-// die Erfassen-Tasten, n/w/h/c/p verwandeln sie in das Eingabefeld.
+// die Erfassen-Arten. Leertaste, dann n/w/h/c/p verwandelt sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
   const onReviews = currentView === 'reviews';
   return `
     <div class="qa ${qaState.focus ? 'is-active' : ''}${qaState.draft ? ' has-draft' : ''}" id="quickAdd">
       <div class="qa-modes" role="tablist">
-        ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
+        ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Leertaste, dann ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add">${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Taste ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add"><kbd class="qa-space" title="Leertaste, dann die Art">␣</kbd><span class="qa-idle-then">dann</span>${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Leertaste, dann ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
@@ -14987,6 +14998,74 @@ function saveQuickAdd({ details = false } = {}) {
   setTimeout(() => document.getElementById('qaInput')?.focus(), 0);
 }
 
+// --- Leertaste = erfassen ----------------------------------------------------
+// Jede Taste hat genau eine Bedeutung: einfache Buchstaben wirken auf das
+// Gewaehlte (p = Auswahl als 1:1-Punkt), Neues beginnt immer mit der
+// Leertaste, danach die Art (wie ein Vim-Leader). Leertaste zweimal = Todo.
+let captureLeader = null;
+function captureLeaderContext() {
+  if (typeof isPresenceOpen === 'function' && isPresenceOpen()) return 'presence';
+  if (isOverlayOpen()) return null;
+  if (currentView === 'reviews') return 'reviews';
+  if (String(currentView).startsWith('meetings:detail') && typeof mfMeeting === 'function' && mfMeeting()) return 'meeting';
+  return null;
+}
+function captureLeaderChoices(ctx) {
+  if (ctx === 'reviews') return QA_MODES.map(m => ({ key: m.key, label: m.label, run: () => openQuickAdd(m.id) }));
+  if (ctx === 'meeting') {
+    const m = mfMeeting();
+    return [
+      ...mfModes(m).map(x => ({ key: x.key, label: x.label, run: () => mfOpenQuick(x.id) })),
+      { key: 'p', label: 'Punkt', run: () => addPrepBullet(m.id) },
+      { key: 'm', label: 'Mitschrift', run: () => mfFocusNotes() },
+    ];
+  }
+  return [];
+}
+function showCaptureLeader(ctx) {
+  const choices = captureLeaderChoices(ctx);
+  captureLeader = ctx;
+  let el = document.getElementById('leaderHint');
+  if (!el) { el = document.createElement('div'); el.id = 'leaderHint'; el.className = 'leader-hint'; document.body.appendChild(el); }
+  el.innerHTML = `<span class="leader-hint-title"><kbd>␣</kbd> erfassen:</span>`
+    + choices.map(c => `<span class="leader-hint-item"><kbd>${esc(c.key)}</kbd>${esc(c.label)}</span>`).join('')
+    + `<span class="leader-hint-esc"><kbd>Esc</kbd></span>`;
+  el.hidden = false;
+  document.getElementById('quickAdd')?.classList.add('is-leader');
+}
+function hideCaptureLeader() {
+  captureLeader = null;
+  const el = document.getElementById('leaderHint');
+  if (el) el.hidden = true;
+  document.getElementById('quickAdd')?.classList.remove('is-leader');
+}
+// Alte Gewohnheit (n/w/h/c/f ohne Leertaste): nur ein Hinweis, keine zweite Bedeutung.
+function captureLeaderNudge(key) {
+  toast(`Erfassen: Leertaste, dann ${key}`);
+}
+window.addEventListener('keydown', e => {
+  if (captureLeader) {
+    if (['Shift', 'CapsLock'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const ctx = captureLeader;
+    hideCaptureLeader();
+    if (e.key === 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const choices = captureLeaderChoices(ctx);
+    const choice = e.key === ' ' ? choices[0] : choices.find(c => c.key === e.key);
+    if (choice) choice.run();
+    return;
+  }
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const ctx = captureLeaderContext();
+  if (!ctx) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (ctx === 'presence') { document.getElementById('presenceInput')?.focus(); return; }
+  showCaptureLeader(ctx);
+}, true);
+document.addEventListener('mousedown', () => { if (captureLeader) hideCaptureLeader(); }, true);
+
 </script>
 <script data-source="./js/presence.js">
 // ============================================================
@@ -15082,7 +15161,7 @@ function renderPresence() {
       <span class="pr-nav">
         <span class="pr-range">${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(-1)" title="Woche zurück">← <kbd>h</kbd></button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche"><kbd>t</kbd> heute</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche (g)"><kbd>g</kbd> heute</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(1)" title="Woche vor"><kbd>l</kbd> →</button>
         <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc / v)">&#x2715;</button>
       </span>
@@ -15097,7 +15176,7 @@ function renderPresence() {
         <div class="pr-field">
           <div class="pr-ghost" id="presenceGhost" aria-hidden="true">${presenceGhostHtml()}</div>
           <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
-            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Taste n)"
+            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Leertaste)"
             oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)"
             onscroll="document.getElementById('presenceGhost').scrollLeft=this.scrollLeft">
         </div>
@@ -15288,15 +15367,15 @@ function onPresenceInputKey(e) {
 
 // --- Tasten ---------------------------------------------------------------
 // v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
-// ←/→ blaettern, t heute, n eintragen, z rueckgaengig, v/Esc schliesst.
+// ←/→ blaettern, g heute (Anfang), Leertaste eintragen (quickadd.js),
+// z rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   if (isPresenceOpen()) {
     const map = {
       h: () => presenceShift(-1), ArrowLeft: () => presenceShift(-1),
       l: () => presenceShift(1), ArrowRight: () => presenceShift(1),
-      t: () => presenceShift(0),
-      n: () => document.getElementById('presenceInput')?.focus(),
+      g: () => presenceShift(0),
       z: () => { triageUndoLast(); rerenderPresence(); },
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
@@ -15401,10 +15480,10 @@ function renderSheetBody(id) {
               <span class="dashboard-link-mark">${renderDashboardLinkMark(l)}</span><span class="sheet-link-title">${esc(l.title)}</span><span class="sheet-link-host">${esc(host)}</span></a>
             <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',-1)" title="Nach oben (Alt+↑ oder K)">&#9650;</button>
             <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',1)" title="Nach unten (Alt+↓ oder J)">&#9660;</button>
-            <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten">&#9998;</button></div>`;
+            <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten (⏎)">&#9998;</button></div>`;
         }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
-      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>e</kbd> bearbeiten</span></div>`;
+      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
@@ -15593,7 +15672,14 @@ document.addEventListener('keydown', e => {
     const shift = e.key === 'J' || (e.altKey && e.key === 'ArrowDown') ? 1 : e.key === 'K' || (e.altKey && e.key === 'ArrowUp') ? -1 : 0;
     const link = (data.dashboardLinks || []).filter(l => l.title && l.url)[sheetRowIndex];
     if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
-    if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
+    // Wie ueberall: ⏎ in TKTool (bearbeiten), ⇧⏎ nach draussen (Link oeffnen).
+    if (e.key === 'Enter' && link) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) sheetRows()[sheetRowIndex]?.click();
+      else { overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); }
+      return;
+    }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
@@ -15630,17 +15716,18 @@ document.addEventListener('keydown', e => {
 // Gespraech gebraucht wird. Alles Seltene (Art, Export, Loeschen)
 // steht klein rechts im Kopf, der Titel wird direkt angeklickt.
 //
-//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht (du)
+// Erfassen wie ueberall mit der Leertaste, dann (quickadd.js):
+//   n  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
 //   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
 //   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
 //   p  Punkt          neuer Vorbereitungspunkt
-//   n  Mitschrift
-//   a  Woran die Person arbeitet (1:1, auf/zu)
-//   s  Runde starten  (Standup: erstes Feld)
+//   m  Mitschrift
+// Ohne Leertaste: j/k Person, ⏎ ins Feld (startet die Runde),
+//   a  Ausgeblendetes zeigen (1:1: Woran die Person arbeitet)
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
-  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
+  { id: 'followup', key: 'n', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was liefert die Person? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
@@ -15743,7 +15830,7 @@ function renderMeetingPrivate(m, person) {
       <div class="mf-section-head"><span class="mf-section-title">Push</span>
         <button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">ändern</button></div>
       <div class="mf-push-text">${person.pushDirection ? esc(person.pushDirection) : '<span class="mf-muted">Keine Push-Richtung gesetzt.</span>'}</div>
-      <div class="mf-section-head mf-subhead"><span class="mf-section-title">Wins / Concerns</span><span class="mf-section-note"><kbd>h</kbd> <kbd>c</kbd> erfassen</span></div>
+      <div class="mf-section-head mf-subhead"><span class="mf-section-title">Wins / Concerns</span><span class="mf-section-note"><kbd>␣ h</kbd> <kbd>␣ c</kbd> erfassen</span></div>
       ${signals.length
         ? signals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('')
         : '<div class="mf-muted">Nichts in letzter Zeit.</div>'}
@@ -15945,18 +16032,17 @@ function mfAutoGrow(el) {
 
 function openMeetingFocusHelp() {
   const rows = [
-    ['s', 'Standup: Runde starten (erstes Feld)'],
-    ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['⏎', 'Standup: Runde starten bzw. ins Feld der Person · im Feld: speichern, nächstes Feld'],
     ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
-    ['f', 'Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
-    ['w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
-    ['h / c', '1:1: Highlight / Concern für die Person'],
+    ['␣ n', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
+    ['␣ w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
+    ['␣ h / ␣ c', '1:1: Highlight / Concern für die Person'],
+    ['␣ p', 'neuer Vorbereitungspunkt'],
+    ['␣ m', 'in die Mitschrift schreiben'],
     ['Tab', 'in der Zeile: Art wechseln'],
-    ['p', 'neuer Vorbereitungspunkt'],
-    ['n', 'Mitschrift'],
-    ['a', '1:1: Woran die Person arbeitet'],
+    ['a', '1:1: Ausgeblendetes zeigen (Woran die Person arbeitet)'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
     ['z', 'letzte Erfassung rückgängig'],
   ];
@@ -15971,21 +16057,23 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  const modes = mfModes(m);
-  const mode = modes.find(x => x.key === e.key);
+  // Erfassen (Leertaste, dann n/w/h/c/p/m) steckt in quickadd.js. Die alten
+  // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
+  if (['n', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === 's') toast('Runde starten: ⏎ oder j');
+    else captureLeaderNudge({ f: 'n', s: 'n' }[e.key] || e.key);
+    return;
+  }
   const map = {
     Escape: () => navigate('meetings'),
-    s: () => isStandupMeeting(m) && mfStartRound(),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
-    Enter: () => isStandupMeeting(m) && mfPersonIdx >= 0 && mfEnterPerson(),
-    p: () => addPrepBullet(m.id),
-    n: () => mfFocusNotes(),
+    Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
     z: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),
   };
-  if (mode) { e.preventDefault(); mfOpenQuick(mode.id); return; }
   if (!map[e.key]) return;
   e.preventDefault();
   map[e.key]();

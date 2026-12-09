@@ -142,17 +142,17 @@ function qaPreviewHtml() {
 }
 
 // Eine Befehlszeile wie in Vim: in Ruhe die Blaetter (v o m r i q ?) und
-// die Erfassen-Tasten, n/w/h/c/p verwandeln sie in das Eingabefeld.
+// die Erfassen-Arten. Leertaste, dann n/w/h/c/p verwandelt sie in das Eingabefeld.
 function renderQuickAdd() {
   const mode = qaMode();
   const onReviews = currentView === 'reviews';
   return `
     <div class="qa ${qaState.focus ? 'is-active' : ''}${qaState.draft ? ' has-draft' : ''}" id="quickAdd">
       <div class="qa-modes" role="tablist">
-        ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Taste ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
+        ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Leertaste, dann ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add">${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Taste ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add"><kbd class="qa-space" title="Leertaste, dann die Art">␣</kbd><span class="qa-idle-then">dann</span>${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Leertaste, dann ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
@@ -274,3 +274,71 @@ function saveQuickAdd({ details = false } = {}) {
   // Gleich weiter erfassen koennen.
   setTimeout(() => document.getElementById('qaInput')?.focus(), 0);
 }
+
+// --- Leertaste = erfassen ----------------------------------------------------
+// Jede Taste hat genau eine Bedeutung: einfache Buchstaben wirken auf das
+// Gewaehlte (p = Auswahl als 1:1-Punkt), Neues beginnt immer mit der
+// Leertaste, danach die Art (wie ein Vim-Leader). Leertaste zweimal = Todo.
+let captureLeader = null;
+function captureLeaderContext() {
+  if (typeof isPresenceOpen === 'function' && isPresenceOpen()) return 'presence';
+  if (isOverlayOpen()) return null;
+  if (currentView === 'reviews') return 'reviews';
+  if (String(currentView).startsWith('meetings:detail') && typeof mfMeeting === 'function' && mfMeeting()) return 'meeting';
+  return null;
+}
+function captureLeaderChoices(ctx) {
+  if (ctx === 'reviews') return QA_MODES.map(m => ({ key: m.key, label: m.label, run: () => openQuickAdd(m.id) }));
+  if (ctx === 'meeting') {
+    const m = mfMeeting();
+    return [
+      ...mfModes(m).map(x => ({ key: x.key, label: x.label, run: () => mfOpenQuick(x.id) })),
+      { key: 'p', label: 'Punkt', run: () => addPrepBullet(m.id) },
+      { key: 'm', label: 'Mitschrift', run: () => mfFocusNotes() },
+    ];
+  }
+  return [];
+}
+function showCaptureLeader(ctx) {
+  const choices = captureLeaderChoices(ctx);
+  captureLeader = ctx;
+  let el = document.getElementById('leaderHint');
+  if (!el) { el = document.createElement('div'); el.id = 'leaderHint'; el.className = 'leader-hint'; document.body.appendChild(el); }
+  el.innerHTML = `<span class="leader-hint-title"><kbd>␣</kbd> erfassen:</span>`
+    + choices.map(c => `<span class="leader-hint-item"><kbd>${esc(c.key)}</kbd>${esc(c.label)}</span>`).join('')
+    + `<span class="leader-hint-esc"><kbd>Esc</kbd></span>`;
+  el.hidden = false;
+  document.getElementById('quickAdd')?.classList.add('is-leader');
+}
+function hideCaptureLeader() {
+  captureLeader = null;
+  const el = document.getElementById('leaderHint');
+  if (el) el.hidden = true;
+  document.getElementById('quickAdd')?.classList.remove('is-leader');
+}
+// Alte Gewohnheit (n/w/h/c/f ohne Leertaste): nur ein Hinweis, keine zweite Bedeutung.
+function captureLeaderNudge(key) {
+  toast(`Erfassen: Leertaste, dann ${key}`);
+}
+window.addEventListener('keydown', e => {
+  if (captureLeader) {
+    if (['Shift', 'CapsLock'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const ctx = captureLeader;
+    hideCaptureLeader();
+    if (e.key === 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const choices = captureLeaderChoices(ctx);
+    const choice = e.key === ' ' ? choices[0] : choices.find(c => c.key === e.key);
+    if (choice) choice.run();
+    return;
+  }
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+  const ctx = captureLeaderContext();
+  if (!ctx) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (ctx === 'presence') { document.getElementById('presenceInput')?.focus(); return; }
+  showCaptureLeader(ctx);
+}, true);
+document.addEventListener('mousedown', () => { if (captureLeader) hideCaptureLeader(); }, true);

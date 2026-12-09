@@ -94,10 +94,10 @@ function renderSheetBody(id) {
               <span class="dashboard-link-mark">${renderDashboardLinkMark(l)}</span><span class="sheet-link-title">${esc(l.title)}</span><span class="sheet-link-host">${esc(host)}</span></a>
             <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',-1)" title="Nach oben (Alt+↑ oder K)">&#9650;</button>
             <button class="sheet-link-move" type="button" onclick="moveDashboardLink('${l.id}',1)" title="Nach unten (Alt+↓ oder J)">&#9660;</button>
-            <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten">&#9998;</button></div>`;
+            <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten (⏎)">&#9998;</button></div>`;
         }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
-      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>e</kbd> bearbeiten</span></div>`;
+      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
@@ -286,7 +286,14 @@ document.addEventListener('keydown', e => {
     const shift = e.key === 'J' || (e.altKey && e.key === 'ArrowDown') ? 1 : e.key === 'K' || (e.altKey && e.key === 'ArrowUp') ? -1 : 0;
     const link = (data.dashboardLinks || []).filter(l => l.title && l.url)[sheetRowIndex];
     if (shift && link) { e.preventDefault(); moveDashboardLink(link.id, shift); return; }
-    if (e.key === 'e' && link) { e.preventDefault(); overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); return; }
+    // Wie ueberall: ⏎ in TKTool (bearbeiten), ⇧⏎ nach draussen (Link oeffnen).
+    if (e.key === 'Enter' && link) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) sheetRows()[sheetRowIndex]?.click();
+      else { overlayReturn = () => openSheet('links'); openDashboardLinkForm(link.id); }
+      return;
+    }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {

@@ -6,17 +6,18 @@
 // Gespraech gebraucht wird. Alles Seltene (Art, Export, Loeschen)
 // steht klein rechts im Kopf, der Titel wird direkt angeklickt.
 //
-//   f  Follow-up      Zeile "Text @person !!frist" wie in der Uebersicht (du)
+// Erfassen wie ueberall mit der Leertaste, dann (quickadd.js):
+//   n  Todo/Follow-up Zeile "Text @person !!frist" wie in der Uebersicht (du)
 //   w  Warte auf      die Person liefert, Frist zum Nachhaken (+2 Werktage)
 //   h  Highlight      c  Concern     (nur 1:1, Person ist vorbelegt)
 //   p  Punkt          neuer Vorbereitungspunkt
-//   n  Mitschrift
-//   a  Woran die Person arbeitet (1:1, auf/zu)
-//   s  Runde starten  (Standup: erstes Feld)
+//   m  Mitschrift
+// Ohne Leertaste: j/k Person, ⏎ ins Feld (startet die Runde),
+//   a  Ausgeblendetes zeigen (1:1: Woran die Person arbeitet)
 //   Esc zurueck zur Liste · ? Hilfe
 
 const MF_MODES = [
-  { id: 'followup', key: 'f', label: 'Follow-up', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
+  { id: 'followup', key: 'n', label: 'Todo (Follow-up)', placeholder: 'Follow-up: Was erledigst du? @Person  !Datum  !!harte Frist' },
   { id: 'waiting', key: 'w', label: 'Warte auf', placeholder: 'Was liefert die Person? @Person  !Frist (sonst +2 Werktage)' },
   { id: 'highlight', key: 'h', label: 'Highlight', placeholder: 'Was lief gut?' },
   { id: 'concern', key: 'c', label: 'Concern', placeholder: 'Was ist dir aufgefallen?' },
@@ -119,7 +120,7 @@ function renderMeetingPrivate(m, person) {
       <div class="mf-section-head"><span class="mf-section-title">Push</span>
         <button type="button" class="mf-more-btn" onclick="openPersonById('${person.id}')">ändern</button></div>
       <div class="mf-push-text">${person.pushDirection ? esc(person.pushDirection) : '<span class="mf-muted">Keine Push-Richtung gesetzt.</span>'}</div>
-      <div class="mf-section-head mf-subhead"><span class="mf-section-title">Wins / Concerns</span><span class="mf-section-note"><kbd>h</kbd> <kbd>c</kbd> erfassen</span></div>
+      <div class="mf-section-head mf-subhead"><span class="mf-section-title">Wins / Concerns</span><span class="mf-section-note"><kbd>␣ h</kbd> <kbd>␣ c</kbd> erfassen</span></div>
       ${signals.length
         ? signals.map(i => mfTakeawayRow(i, i.type === 'concern' ? 'CON' : 'WIN', i.type === 'concern' ? 'warn' : 'ok')).join('')
         : '<div class="mf-muted">Nichts in letzter Zeit.</div>'}
@@ -321,18 +322,17 @@ function mfAutoGrow(el) {
 
 function openMeetingFocusHelp() {
   const rows = [
-    ['s', 'Standup: Runde starten (erstes Feld)'],
-    ['⏎', 'Standup: Stand speichern, nächstes Feld'],
+    ['⏎', 'Standup: Runde starten bzw. ins Feld der Person · im Feld: speichern, nächstes Feld'],
     ['j / k', 'Standup: nächste / vorige Person'],
     ['↑ ↓', 'Standup: Feld wechseln'],
     ['!!', 'Standup: am Anfang des Stands = blockiert'],
-    ['f', 'Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
-    ['w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
-    ['h / c', '1:1: Highlight / Concern für die Person'],
+    ['␣ n', 'Todo / Follow-up: du erledigst (@Person, !Datum, !!harte Frist)'],
+    ['␣ w', 'Warte auf: die Person liefert, Frist zum Nachhaken'],
+    ['␣ h / ␣ c', '1:1: Highlight / Concern für die Person'],
+    ['␣ p', 'neuer Vorbereitungspunkt'],
+    ['␣ m', 'in die Mitschrift schreiben'],
     ['Tab', 'in der Zeile: Art wechseln'],
-    ['p', 'neuer Vorbereitungspunkt'],
-    ['n', 'Mitschrift'],
-    ['a', '1:1: Woran die Person arbeitet'],
+    ['a', '1:1: Ausgeblendetes zeigen (Woran die Person arbeitet)'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],
     ['z', 'letzte Erfassung rückgängig'],
   ];
@@ -347,21 +347,23 @@ document.addEventListener('keydown', e => {
   if (isOverlayOpen() || isTypingTarget(e.target)) return;
   const m = mfMeeting();
   if (!m) return;
-  const modes = mfModes(m);
-  const mode = modes.find(x => x.key === e.key);
+  // Erfassen (Leertaste, dann n/w/h/c/p/m) steckt in quickadd.js. Die alten
+  // Einzeltasten zeigen nur den Hinweis: keine Taste mit zwei Bedeutungen.
+  if (['n', 'w', 'h', 'c', 'f', 'p', 's'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === 's') toast('Runde starten: ⏎ oder j');
+    else captureLeaderNudge({ f: 'n', s: 'n' }[e.key] || e.key);
+    return;
+  }
   const map = {
     Escape: () => navigate('meetings'),
-    s: () => isStandupMeeting(m) && mfStartRound(),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
-    Enter: () => isStandupMeeting(m) && mfPersonIdx >= 0 && mfEnterPerson(),
-    p: () => addPrepBullet(m.id),
-    n: () => mfFocusNotes(),
+    Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
     a: () => m.type === 'oneOnOne' && toggleMeetingStatusSection(),
     z: () => { triageUndoLast(); },
     '?': () => openMeetingFocusHelp(),
   };
-  if (mode) { e.preventDefault(); mfOpenQuick(mode.id); return; }
   if (!map[e.key]) return;
   e.preventDefault();
   map[e.key]();

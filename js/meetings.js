@@ -592,8 +592,8 @@ function renderStandupRound(m) {
   }).join('');
   return `
     <div class="meeting-detail-section meeting-detail-section-emphasis standup-round mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>s</kbd> Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
-      <div class="mf-hints"><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
+      <div class="mf-section-head"><span class="mf-section-title">Runde</span><span class="mf-section-note">${people.length} Personen${blockedCount ? ` · <span class="mf-danger">${blockedCount} blockiert</span>` : ''} · Jira ${esc(jiraSyncAgeLabel() || 'fehlt')}</span></div>
+      <div class="mf-hints"><span><kbd>⏎</kbd> Runde starten</span><span><kbd>j</kbd><kbd>k</kbd> Person</span><span><kbd>⏎</kbd> Stand eintippen / speichern</span><span><kbd>↑</kbd><kbd>↓</kbd> Feld</span><span><kbd>!!</kbd> = blockiert</span><span><kbd>Esc</kbd> raus</span></div>
       ${rows}
     </div>`;
 }
@@ -717,13 +717,13 @@ function renderMeetingDetailBody(m) {
   `;
   const prep = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>␣ p</kbd> ${m.type === 'oneOnOne' ? 'Vorbereitung' : 'Meine Punkte'}</span><span class="mf-section-note">⏎ neuer Punkt · ⌫ im leeren Punkt löscht · Alt+↑↓ verschiebt</span></div>
       ${renderPrepCarryovers(m)}
       <div id="prepBullets" class="prep-bullets">${renderPrepBullets(m.id)}</div>
     </section>`;
   const notes = `
     <section class="mf-section mf-box">
-      <div class="mf-section-head"><span class="mf-section-title"><kbd>n</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
+      <div class="mf-section-head"><span class="mf-section-title"><kbd>␣ m</kbd> Mitschrift</span><span class="mf-section-note">Esc verlässt das Feld</span></div>
       <textarea class="form-textarea mf-notes" id="mfNotes" placeholder="Notizen…"
         oninput="mfAutoGrow(this)" onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.blur();}"
         onchange="updateMeetingField('${m.id}','notes',this.value)">${esc(m.notes || '')}</textarea>

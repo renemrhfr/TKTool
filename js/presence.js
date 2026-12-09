@@ -91,7 +91,7 @@ function renderPresence() {
       <span class="pr-nav">
         <span class="pr-range">${esc(formatDateShort(from))} – ${esc(formatDateShort(to))}</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(-1)" title="Woche zurück">← <kbd>h</kbd></button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche"><kbd>t</kbd> heute</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(0)" title="Diese Woche (g)"><kbd>g</kbd> heute</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="presenceShift(1)" title="Woche vor"><kbd>l</kbd> →</button>
         <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc / v)">&#x2715;</button>
       </span>
@@ -106,7 +106,7 @@ function renderPresence() {
         <div class="pr-field">
           <div class="pr-ghost" id="presenceGhost" aria-hidden="true">${presenceGhostHtml()}</div>
           <input class="qa-input" id="presenceInput" autocomplete="off" spellcheck="false" value="${esc(presenceDraft)}"
-            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Taste n)"
+            placeholder="Abwesenheit eintragen: @lena ${esc(presenceExampleRange())} Urlaub   (Leertaste)"
             oninput="presenceDraft=this.value;updatePresencePreview()" onkeydown="onPresenceInputKey(event)"
             onscroll="document.getElementById('presenceGhost').scrollLeft=this.scrollLeft">
         </div>
@@ -297,15 +297,15 @@ function onPresenceInputKey(e) {
 
 // --- Tasten ---------------------------------------------------------------
 // v oeffnet von ueberall (js/sheets.js). In der Ansicht: h/l bzw.
-// ←/→ blaettern, t heute, n eintragen, z rueckgaengig, v/Esc schliesst.
+// ←/→ blaettern, g heute (Anfang), Leertaste eintragen (quickadd.js),
+// z rueckgaengig, v/Esc schliesst.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   if (isPresenceOpen()) {
     const map = {
       h: () => presenceShift(-1), ArrowLeft: () => presenceShift(-1),
       l: () => presenceShift(1), ArrowRight: () => presenceShift(1),
-      t: () => presenceShift(0),
-      n: () => document.getElementById('presenceInput')?.focus(),
+      g: () => presenceShift(0),
       z: () => { triageUndoLast(); rerenderPresence(); },
     };
     if (map[e.key]) { e.preventDefault(); e.stopImmediatePropagation(); map[e.key](); }
