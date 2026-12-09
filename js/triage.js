@@ -258,7 +258,9 @@ function overviewEntries() {
 function triageKeysFor(entry) {
   const keys = [];
   if (entry.kind === 'signal') {
-    if (entry.href) keys.push(['⏎', entry.hrefTitle || 'öffnen']);
+    const inner = triageInnerTarget(entry);
+    if (inner) keys.push(['⏎', inner]);
+    if (entry.href) keys.push([inner ? '⇧⏎' : '⏎', entry.hrefTitle || 'Link']);
     keys.push(['e', 'gesehen'], ['s', 'morgen']);
     if (entry.todoText && !entry.taken) keys.push(['t', 'als Todo'], ['d', 'weitergeben']);
     if (entry.resolve) keys.push(['b', 'Blocker gelöst']);
@@ -415,6 +417,25 @@ function openExternal(href) {
   link.remove();
 }
 
+// Was Enter bei einem Signal in der App oeffnet (null = nur der Link).
+function triageInnerTarget(entry) {
+  if (entry.taken) return 'Todo';
+  const pid = entry.person && entry.person.type !== 'kontakt' ? entry.person.id : null;
+  if (!pid) return null;
+  if (entry.key && findWorkItem(pid, entry.key)) return 'Details';
+  if (entry.code === 'WIP') return 'Tickets';
+  return null;
+}
+
+// Link eines Todos: erste URL in den Notizen, sonst ein Jira-Key im Text.
+function triageItemLink(item) {
+  if (!item) return null;
+  const url = String(item.notes || '').match(/https?:\/\/\S+/);
+  if (url) return url[0];
+  const key = String(item.text || '').match(/\b[A-Z][A-Z0-9]+-\d+\b/);
+  return key ? jiraUrl(key[0]) : null;
+}
+
 function triageAction(action) {
   if (action === 'undo') return triageUndoLast();
   const entry = triageSelected();
@@ -424,10 +445,24 @@ function triageAction(action) {
   const item = entry.item;
 
   switch (action) {
-    case 'open':
+    // Enter oeffnet den Eintrag selbst (Notizen, Status), Shift+Enter den
+    // Link nach draussen.
+    case 'open': {
       if (item) return openEditItem(item.id);
+      const inner = triageInnerTarget(entry);
+      const pid = entry.person && entry.person.id;
+      if (inner === 'Todo') return openEditItem(entry.taken.id);
+      if (inner === 'Details') return openWorkItemModal(pid, entry.key);
+      if (inner === 'Tickets') { if (openOverviewPersonId !== pid) toggleOverviewPerson(pid); return; }
       if (entry.href) return openExternal(entry.href);
+      return toast('Nichts zum Öffnen');
+    }
+
+    case 'external': {
+      const href = entry.href || triageItemLink(item);
+      if (href) return openExternal(href);
       return toast('Kein Link für diesen Eintrag');
+    }
 
     case 'done':
       if (item) {
@@ -511,7 +546,8 @@ function openTriageHelp() {
   const nav = [
     ['j / k   ↓ / ↑', 'nächster / vorheriger Eintrag'],
     ['g / G', 'erster / letzter Eintrag'],
-    ['⏎', 'öffnen: Jira, GitLab oder das Todo'],
+    ['⏎', 'öffnen: Todo bzw. Auftrag mit Notizen und Verlauf'],
+    ['⇧⏎', 'Jira bzw. GitLab im Browser'],
     ['1 – 9', 'Person im Team auf-/zuklappen (Tickets)'],
     ['v', 'Anwesenheit: wer ist wann da, Urlaub eintragen'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
@@ -565,7 +601,7 @@ document.addEventListener('keydown', e => {
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
     g: () => triageMove(-Infinity), G: () => triageMove(Infinity),
-    Enter: () => triageAction('open'),
+    Enter: () => triageAction(e.shiftKey ? 'external' : 'open'),
     e: () => triageAction('done'),
     s: () => triageAction('snooze'), S: () => triageAction('snoozeWeek'),
     d: () => triageAction('handoff'),
