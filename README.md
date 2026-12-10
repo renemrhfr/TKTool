@@ -208,8 +208,7 @@ settings. They are tabs of one sheet; `Tab` switches between them.
 
 There is no navigation bar. The Übersicht is where you start, and everything
 except the Teamboard opens as one sheet over it with a shared tab row:
-`v o m r i q c ,` for the quick sheets, `T` for the team (a list like the
-contacts: type to find, `Enter` opens the person, `Esc` goes back), `N`
+`v o m r i q ,` for the quick sheets, `c` for people (your team first, `←`/`→` switches to contacts; type to find, `Enter` opens the person, `Esc` goes back), `N`
 notes, `F` daily shutdown and `W` weekly review. The task archive (months,
 export) hangs off the todo sheet `o`. `Tab` walks through all of them, `Esc` closes. Only `B`
 (Teamboard) is a full page, because it needs the width. Meetings are a

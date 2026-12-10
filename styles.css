@@ -5689,3 +5689,10 @@ body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: n
 .contact-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .contact-note.is-away { color: var(--warning); }
 .contact-row-head .contact-note + .contact-note::before { content: '· '; }
+.people-switch { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; }
+.people-switch-btn { border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 12px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.people-switch-btn:hover { background: var(--surface-hover); }
+.people-switch-btn.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
+.people-switch-hint { margin-left: auto; font-size: 12px; }
+body[data-theme="glass"] .people-switch-btn { border-radius: 999px; }
+body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(38, 50, 86, 0.1); }

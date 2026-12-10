@@ -13,8 +13,8 @@ const SHEETS = {
   r: { id: 'mrs', label: 'MRs' },
   i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
-  T: { id: 'team', label: 'Team' },
-  c: { id: 'contacts', label: 'Kontakte' },
+  // c zeigt zuerst das Team; im Blatt schaltet ←/→ auf die Kontakte um.
+  c: { id: 'team', label: 'Kontakte' },
   ',': { id: 'settings', label: 'Einstellungen' },
 };
 let openSheetId = null;
@@ -220,8 +220,13 @@ function renderContactsSheet() {
   const team = peopleKind() === 'team';
   return `
     <div class="card sheet-contacts">
+      <div class="people-switch" role="tablist" aria-label="Personen">
+        <button type="button" class="people-switch-btn ${team ? 'is-on' : ''}" onclick="openSheet('team')">Team</button>
+        <button type="button" class="people-switch-btn ${team ? '' : 'is-on'}" onclick="openSheet('contacts')">Kontakte</button>
+        <span class="people-switch-hint mf-muted"><kbd>←</kbd><kbd>→</kbd> wechseln</span>
+      </div>
       <div class="contact-search"><input id="contactInput" class="contact-input" autocomplete="off" spellcheck="false"
-        placeholder="${team ? 'Teammitglied suchen oder neu anlegen …' : 'Kontakt suchen oder neu anlegen …'}" value="${esc(sheetFilter)}"
+        placeholder="${team ? 'Team: suchen oder neu anlegen …' : 'Kontakt suchen oder neu anlegen …'}" value="${esc(sheetFilter)}"
         oninput="onContactInput(this.value)" onkeydown="onContactKey(event)"></div>
       <div class="contact-rows" id="contactRows">${renderContactRows()}</div>
     </div>
@@ -510,7 +515,7 @@ function sheetTabList() {
     return { key, page: p.view, label: p.label, when: p.when };
   };
   const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
-  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('T'), sheet('c'),
+  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
     page('N'), page('F'), page('W'), sheet(',')];
 }
 
@@ -524,13 +529,14 @@ function renderSheetTabs(id) {
   return `<span class="sheet-tabs">${sheetTabList().filter(t => !t.when || t.when() || t.page === id).map(t => {
     const tid = t.sheet || t.page;
     const go = t.sheet ? `openSheet('${t.sheet}')` : `openPageTab('${t.page}')`;
-    return `<button type="button" class="sheet-tab ${tid === id ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
+    const on = tid === id || (tid === 'team' && id === 'contacts');
+    return `<button type="button" class="sheet-tab ${on ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
   }).join('')}</span>`;
 }
 
 function cycleSheet(delta) {
   const tabs = sheetTabList().filter(t => !t.when || t.when());
-  const cur = activeTabId();
+  const cur = activeTabId() === 'contacts' ? 'team' : activeTabId();
   const i = Math.max(0, tabs.findIndex(t => (t.sheet || t.page) === cur));
   const next = tabs[(i + delta + tabs.length) % tabs.length];
   if (next.sheet) openSheet(next.sheet); else openPageTab(next.page);
@@ -630,6 +636,11 @@ document.addEventListener('keydown', e => {
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
   if (isSheetOpen() && e.key === '/' && (openSheetId === 'contacts' || openSheetId === 'team')) { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
   if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence' && openSheetId !== 'settings') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
+  if (isSheetOpen() && (openSheetId === 'team' || openSheetId === 'contacts')) {
+    const side = { ArrowLeft: 'team', h: 'team', ArrowRight: 'contacts', l: 'contacts' }[e.key];
+    if (side) { e.preventDefault(); if (side !== openSheetId) { openSheet(side); document.getElementById('contactInput')?.blur(); } return; }
+    if (e.key === 'c') { e.preventDefault(); closeOverlay(); return; }
+  }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move < 0 && (openSheetId === 'contacts' || openSheetId === 'team') && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }

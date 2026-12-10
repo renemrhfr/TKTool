@@ -5773,6 +5773,13 @@ body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: n
 .contact-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .contact-note.is-away { color: var(--warning); }
 .contact-row-head .contact-note + .contact-note::before { content: '· '; }
+.people-switch { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; }
+.people-switch-btn { border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 12px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.people-switch-btn:hover { background: var(--surface-hover); }
+.people-switch-btn.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
+.people-switch-hint { margin-left: auto; font-size: 12px; }
+body[data-theme="glass"] .people-switch-btn { border-radius: 999px; }
+body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(38, 50, 86, 0.1); }
 
 </style>
 <style data-source="./themes/hyrule.css">
@@ -6315,7 +6322,7 @@ body[data-theme="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.154';
+const APP_VERSION = '1.0.155';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -8598,8 +8605,7 @@ function renderPageMenu(view) {
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
   const item = (key, label, onclick, on, extra = '') => `<button type="button" class="page-menu-item ${on ? 'is-on' : ''}" onclick="${onclick}" title="${esc(label)} (${esc(key)})"><kbd>${esc(key)}</kbd><span>${esc(label)}</span>${extra}</button>`;
   return `<nav class="page-menu" aria-label="Seiten">
-    ${item('T', 'Team', "openSheet('team')", false)}
-    ${item('c', 'Kontakte', "openSheet('contacts')", false)}
+    ${item('c', 'Kontakte', "openSheet('team')", false)}
     ${shown.map(p => item(p.key, p.label, `navigate('${p.view}')`, p.view === base, dot(p))).join('')}
     ${item(',', 'Einstellungen', "openSheet('settings')", false, window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : '')}
   </nav>`;
@@ -12855,8 +12861,7 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
-    ['T', 'Team: tippen sucht, ⏎ öffnet die Person, Esc zurück'],
-    ['c', 'Kontakte: tippen sucht, ⏎ legt neu an'],
+    ['c', 'Team & Kontakte: tippen sucht, ⏎ legt an bzw. öffnet, ←/→ wechselt'],
     [',', 'Einstellungen: Theme, Backup, Import, Updates'],
     ['Tab', 'im Blatt: nächster Reiter'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
@@ -13628,8 +13633,8 @@ const SHEETS = {
   r: { id: 'mrs', label: 'MRs' },
   i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
-  T: { id: 'team', label: 'Team' },
-  c: { id: 'contacts', label: 'Kontakte' },
+  // c zeigt zuerst das Team; im Blatt schaltet ←/→ auf die Kontakte um.
+  c: { id: 'team', label: 'Kontakte' },
   ',': { id: 'settings', label: 'Einstellungen' },
 };
 let openSheetId = null;
@@ -13835,8 +13840,13 @@ function renderContactsSheet() {
   const team = peopleKind() === 'team';
   return `
     <div class="card sheet-contacts">
+      <div class="people-switch" role="tablist" aria-label="Personen">
+        <button type="button" class="people-switch-btn ${team ? 'is-on' : ''}" onclick="openSheet('team')">Team</button>
+        <button type="button" class="people-switch-btn ${team ? '' : 'is-on'}" onclick="openSheet('contacts')">Kontakte</button>
+        <span class="people-switch-hint mf-muted"><kbd>←</kbd><kbd>→</kbd> wechseln</span>
+      </div>
       <div class="contact-search"><input id="contactInput" class="contact-input" autocomplete="off" spellcheck="false"
-        placeholder="${team ? 'Teammitglied suchen oder neu anlegen …' : 'Kontakt suchen oder neu anlegen …'}" value="${esc(sheetFilter)}"
+        placeholder="${team ? 'Team: suchen oder neu anlegen …' : 'Kontakt suchen oder neu anlegen …'}" value="${esc(sheetFilter)}"
         oninput="onContactInput(this.value)" onkeydown="onContactKey(event)"></div>
       <div class="contact-rows" id="contactRows">${renderContactRows()}</div>
     </div>
@@ -14125,7 +14135,7 @@ function sheetTabList() {
     return { key, page: p.view, label: p.label, when: p.when };
   };
   const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
-  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('T'), sheet('c'),
+  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
     page('N'), page('F'), page('W'), sheet(',')];
 }
 
@@ -14139,13 +14149,14 @@ function renderSheetTabs(id) {
   return `<span class="sheet-tabs">${sheetTabList().filter(t => !t.when || t.when() || t.page === id).map(t => {
     const tid = t.sheet || t.page;
     const go = t.sheet ? `openSheet('${t.sheet}')` : `openPageTab('${t.page}')`;
-    return `<button type="button" class="sheet-tab ${tid === id ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
+    const on = tid === id || (tid === 'team' && id === 'contacts');
+    return `<button type="button" class="sheet-tab ${on ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
   }).join('')}</span>`;
 }
 
 function cycleSheet(delta) {
   const tabs = sheetTabList().filter(t => !t.when || t.when());
-  const cur = activeTabId();
+  const cur = activeTabId() === 'contacts' ? 'team' : activeTabId();
   const i = Math.max(0, tabs.findIndex(t => (t.sheet || t.page) === cur));
   const next = tabs[(i + delta + tabs.length) % tabs.length];
   if (next.sheet) openSheet(next.sheet); else openPageTab(next.page);
@@ -14245,6 +14256,11 @@ document.addEventListener('keydown', e => {
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
   if (isSheetOpen() && e.key === '/' && (openSheetId === 'contacts' || openSheetId === 'team')) { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
   if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence' && openSheetId !== 'settings') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
+  if (isSheetOpen() && (openSheetId === 'team' || openSheetId === 'contacts')) {
+    const side = { ArrowLeft: 'team', h: 'team', ArrowRight: 'contacts', l: 'contacts' }[e.key];
+    if (side) { e.preventDefault(); if (side !== openSheetId) { openSheet(side); document.getElementById('contactInput')?.blur(); } return; }
+    if (e.key === 'c') { e.preventDefault(); closeOverlay(); return; }
+  }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move < 0 && (openSheetId === 'contacts' || openSheetId === 'team') && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }
