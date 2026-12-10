@@ -155,6 +155,10 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) #modal.modal-sheet .is
 }
 body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row:not(.is-sel):hover,
 body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
+/* Glas hell: auf den fast weissen Blaettern/Karten waere Weiss unsichtbar,
+   daher ein leichter dunkler Schleier als Hover. */
+body[data-theme="glass"] .ov-row:not(.is-sel):hover,
+body[data-theme="glass"] :is(.mt-row, .contact-row, .sheet-link-row, .review-meeting-row, .review-due-item-main):not(.is-kbd-sel):hover { background: rgba(38, 50, 86, 0.06); }
 body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
 
 /* Signale: kraeftige Punkte statt LED-Glow */

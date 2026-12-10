@@ -58,10 +58,15 @@ function navigate(view, state = {}) {
       }
     : state;
   resetScrollOnNextRender = true;
+  if (isPageSheetView(previousView) && !isPageSheetView(view)) ghostPageSheet();
   render();
-  const wasSheet = isPageSheetView(previousView) || pageSheetFromOverlay;
+  const fromOverlay = pageSheetFromOverlay;
+  const wasSheet = isPageSheetView(previousView) || fromOverlay;
   pageSheetFromOverlay = false;
-  if (isPageSheetView(view)) { if (!wasSheet) animatePageSheet(); }
+  if (isPageSheetView(view)) {
+    if (!wasSheet) animatePageSheet();
+    else if (!fromOverlay && previousView.split(':')[0] !== view.split(':')[0]) animateTabIn(document.querySelector('#app .ps-body'), sheetTabIndex(view) < sheetTabIndex(previousView) ? -1 : 1);
+  }
   else if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
 }
 
@@ -94,8 +99,10 @@ function isPageSheetOpen() {
 
 // Von einem Blatt-Reiter auf eine fruehere Seite: ohne neues Hochfahren.
 function openPageTab(view, state = {}) {
-  if (isOverlayOpen()) { pageSheetFromOverlay = true; overlayReturn = null; closeOverlay(); }
+  const fromIdx = isOverlayOpen() ? sheetTabIndex(activeTabId()) : -1;
+  if (isOverlayOpen()) { pageSheetFromOverlay = true; overlayReturn = null; overlayCloseInstant = true; closeOverlay(); }
   navigate(view, state);
+  if (fromIdx >= 0) animateTabIn(document.querySelector('#app .ps-body'), sheetTabIndex(view) < fromIdx ? -1 : 1);
 }
 
 function goHome() {
