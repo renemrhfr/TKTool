@@ -13,6 +13,7 @@ const SHEETS = {
   r: { id: 'mrs', label: 'MRs' },
   i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
+  T: { id: 'team', label: 'Team' },
   c: { id: 'contacts', label: 'Kontakte' },
   ',': { id: 'settings', label: 'Einstellungen' },
 };
@@ -31,11 +32,11 @@ function sheetFilterMatch(text) {
 function resetSheetFilter() { sheetFilter = ''; sheetFilterOpen = false; }
 function applySheetFilter() {
   const body = document.querySelector('#modal.modal-sheet .sheet-body');
-  if (!body || openSheetId === 'todos' || openSheetId === 'contacts' || openSheetId === 'settings') return;
+  if (!body || ['todos', 'contacts', 'team', 'settings'].includes(openSheetId)) return;
   body.querySelectorAll(SHEET_FILTER_UNITS).forEach(el => { el.hidden = !!sheetFilter && !sheetFilterMatch(el.textContent); });
 }
 function renderSheetFilter() {
-  if (['presence', 'contacts', 'settings'].includes(openSheetId) || (!sheetFilterOpen && !sheetFilter)) return '';
+  if (['presence', 'contacts', 'team', 'settings'].includes(openSheetId) || (!sheetFilterOpen && !sheetFilter)) return '';
   return `<span class="sheet-filter"><kbd>/</kbd><input id="sheetFilterInput" class="sheet-filter-input" autocomplete="off" spellcheck="false" placeholder="filtern …"
     value="${esc(sheetFilter)}" oninput="onSheetFilterInput(this.value)" onkeydown="onSheetFilterKey(event)"></span>`;
 }
@@ -131,7 +132,7 @@ function renderSheetBody(id) {
           </div>`).join('')}
       </div>
       <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
-        <button class="ov-link" type="button" onclick="openPageTab('overview')"><kbd>O</kbd> Archiv →</button></div>`;
+        <button class="ov-link" type="button" onclick="openPageTab('overview')">Archiv, Monate, Export →</button></div>`;
   }
   if (id === 'meetings') return renderMeetingSheet();
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
@@ -153,7 +154,7 @@ function renderSheetBody(id) {
       </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
-  if (id === 'contacts') return renderContactsSheet();
+  if (id === 'contacts' || id === 'team') return renderContactsSheet();
   if (id === 'settings') return `<div class="theme-menu settings-sheet" id="themeMenu" role="menu" aria-label="Einstellungen">${settingsMenuHtml()}</div>
     <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>⏎</kbd> auswählen</span></div>`;
   return '';
@@ -166,8 +167,14 @@ function renderSheetBody(id) {
 // ------------------------------------------------------------
 const CONTACT_STATUS = { todo: 'TODO', waiting: 'WRT', backlog: 'BKL' };
 
+// Team (T) und Kontakte (c) sind dieselbe Liste, nur andere Personen.
+function peopleKind() {
+  return openSheetId === 'team' ? 'team' : 'kontakt';
+}
+
 function contactList() {
-  return data.persons.filter(p => p.type === 'kontakt').slice().sort(comparePersonsByName)
+  const kind = peopleKind();
+  return data.persons.filter(p => (kind === 'kontakt') === (p.type === 'kontakt')).slice().sort(comparePersonsByName)
     .filter(p => !sheetFilter || sheetFilterMatch(p.name));
 }
 
@@ -176,33 +183,49 @@ function contactExactMatch(name) {
   return !!n && data.persons.some(p => qaNormalize(p.name) === n);
 }
 
+function renderTeamRowNote(p, today) {
+  const away = personAbsenceOnDate(p.id, today);
+  const next = away ? null : personNextAbsence(p.id, 10);
+  const one = personNextOneOnOne(p.id);
+  return [
+    away ? `<span class="contact-note is-away">${esc(away.label || 'abwesend')} heute</span>` : '',
+    next ? `<span class="contact-note">${esc(absenceShort(next.label))} ab ${esc(dayLabel(next.start))}</span>` : '',
+    one ? `<span class="contact-note">1:1 ${esc(meetingRelativeDate(one.date))}</span>` : '',
+  ].join('');
+}
+
 function renderContactRows() {
   const today = todayStr();
+  const kind = peopleKind();
   const list = contactList();
   const name = sheetFilter.trim();
   const add = name && !contactExactMatch(name)
-    ? `<div class="contact-add-hint"><kbd>⏎</kbd> „${esc(name)}“ als Kontakt anlegen${list.length ? ' · <kbd>↓</kbd> in die Liste' : ''}</div>`
+    ? `<div class="contact-add-hint"><kbd>⏎</kbd> „${esc(name)}“ als ${kind === 'team' ? 'Teammitglied' : 'Kontakt'} anlegen${list.length ? ' · <kbd>↓</kbd> in die Liste' : ''}</div>`
     : '';
   const rows = list.map(p => {
     const open = data.items.filter(i => i.personId === p.id && !i.deleted && i.status !== 'done' && !isGrowthEntry(i)).sort(compareByDueDate);
-    return `<button type="button" class="contact-row" data-person-id="${p.id}" onclick="editContact('${p.id}')" title="Bearbeiten (⏎)">
+    const go = kind === 'team' ? `openTeamPerson('${p.id}')` : `editContact('${p.id}')`;
+    return `<button type="button" class="contact-row" data-person-id="${p.id}" onclick="${go}" title="${kind === 'team' ? 'Öffnen' : 'Bearbeiten'} (⏎)">
       <span class="contact-row-head">${personAvatar(p, 'sm')}<span class="contact-row-name">${esc(p.name)}</span>
+        ${kind === 'team' ? renderTeamRowNote(p, today) : ''}
         <span class="contact-row-count">${open.length ? `${open.length} offen` : ''}</span></span>
       ${open.map(i => `<span class="contact-item"><b class="contact-item-status">${CONTACT_STATUS[i.status] || ''}</b><span class="contact-item-text">${esc(i.text || i.title || '')}</span>${i.date ? `<span class="contact-item-date">${esc(i.date > today ? dayLabel(i.date) : formatDateShort(i.date))}</span>` : ''}</span>`).join('')}
     </button>`;
   }).join('');
-  return add + (rows || (name ? '' : '<div class="ov-empty">Noch keine Kontakte. Namen tippen, ⏎ legt an.</div>'));
+  const empty = kind === 'team' ? 'Noch kein Team. Namen tippen, ⏎ legt an.' : 'Noch keine Kontakte. Namen tippen, ⏎ legt an.';
+  return add + (rows || (name ? '' : `<div class="ov-empty">${empty}</div>`));
 }
 
 function renderContactsSheet() {
+  const team = peopleKind() === 'team';
   return `
     <div class="card sheet-contacts">
       <div class="contact-search"><input id="contactInput" class="contact-input" autocomplete="off" spellcheck="false"
-        placeholder="Kontakt suchen oder neu anlegen …" value="${esc(sheetFilter)}"
+        placeholder="${team ? 'Teammitglied suchen oder neu anlegen …' : 'Kontakt suchen oder neu anlegen …'}" value="${esc(sheetFilter)}"
         oninput="onContactInput(this.value)" onkeydown="onContactKey(event)"></div>
       <div class="contact-rows" id="contactRows">${renderContactRows()}</div>
     </div>
-    <div class="sheet-foot"><span class="mf-muted">tippen sucht · <kbd>⏎</kbd> anlegen · <kbd>↓</kbd> Liste · <kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>/</kbd> zurück ins Feld</span></div>`;
+    <div class="sheet-foot"><span class="mf-muted">tippen sucht · <kbd>⏎</kbd> anlegen · <kbd>↓</kbd> Liste · <kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> ${team ? 'öffnen' : 'bearbeiten'} · <kbd>/</kbd> zurück ins Feld</span></div>`;
 }
 
 function onContactInput(value) {
@@ -247,17 +270,29 @@ function onContactKey(e) {
 }
 
 function createContact(name) {
-  const person = { id: uid(), name, type: 'kontakt', pushDirection: '' };
+  const kind = peopleKind();
+  const person = { id: uid(), name, type: kind, pushDirection: '' };
   data.persons.push(person);
   saveData(data);
   resetSheetFilter();
-  openSheet('contacts');
+  openSheet(kind === 'team' ? 'team' : 'contacts');
   const i = contactList().findIndex(p => p.id === person.id);
   document.getElementById('contactInput')?.blur();
   sheetRowIndex = i;
   markSheetRow();
   flashSelection();
-  toast(`Kontakt „${name}“ angelegt`);
+  toast(`${kind === 'team' ? 'Teammitglied' : 'Kontakt'} „${name}“ angelegt`);
+}
+
+function openTeamPerson(id) {
+  openPageTab('team:detail', { personId: id });
+}
+
+function backToPeopleList(kind, id) {
+  openSheet(kind === 'team' ? 'team' : 'contacts');
+  document.getElementById('contactInput')?.blur();
+  sheetRowIndex = contactList().findIndex(p => p.id === id);
+  if (sheetRowIndex >= 0) markSheetRow();
 }
 
 function openContact(id) {
@@ -459,7 +494,7 @@ function prepareSheetRowClick(row, target) {
 }
 
 document.addEventListener('click', e => {
-  if (!isSheetOpen() || ['todos', 'contacts', 'settings'].includes(openSheetId)) return;
+  if (!isSheetOpen() || ['todos', 'contacts', 'team', 'settings'].includes(openSheetId)) return;
   const row = e.target.closest && e.target.closest(SHEET_ROW_SEL);
   if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
 }, true);
@@ -475,13 +510,13 @@ function sheetTabList() {
     return { key, page: p.view, label: p.label, when: p.when };
   };
   const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
-  return [sheet('v'), sheet('o'), page('O'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
-    page('T'), page('N'), page('F'), page('W'), sheet(',')];
+  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('T'), sheet('c'),
+    page('N'), page('F'), page('W'), sheet(',')];
 }
 
 function activeTabId() {
   if (isSheetOpen() && openSheetId) return openSheetId;
-  if (isPageSheetView(currentView)) { const b = currentView.split(':')[0]; return b === 'meetings' ? 'meetings' : b; }
+  if (isPageSheetView(currentView)) { const b = currentView.split(':')[0]; return { meetings: 'meetings', overview: 'todos' }[b] || b; }
   return openSheetId;
 }
 
@@ -537,7 +572,7 @@ function openSheet(id) {
   modal.classList.add('modal-sheet');
   applySheetFilter();
   if (sheetRowIndex >= 0) markSheetRow();
-  else if (id === 'contacts') focusContactInput();
+  else if (id === 'contacts' || id === 'team') focusContactInput();
 }
 
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
@@ -593,11 +628,11 @@ document.addEventListener('keydown', e => {
     }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
-  if (isSheetOpen() && e.key === '/' && openSheetId === 'contacts') { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
+  if (isSheetOpen() && e.key === '/' && (openSheetId === 'contacts' || openSheetId === 'team')) { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
   if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence' && openSheetId !== 'settings') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
-    if (move < 0 && openSheetId === 'contacts' && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }
+    if (move < 0 && (openSheetId === 'contacts' || openSheetId === 'team') && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
     if (col) { e.preventDefault(); jumpSheetColumn(col); return; }

@@ -699,6 +699,7 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
+    ['T', 'Team: tippen sucht, ⏎ öffnet die Person, Esc zurück'],
     ['c', 'Kontakte: tippen sucht, ⏎ legt neu an'],
     [',', 'Einstellungen: Theme, Backup, Import, Updates'],
     ['Tab', 'im Blatt: nächster Reiter'],

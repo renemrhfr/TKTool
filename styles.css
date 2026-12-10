@@ -5683,3 +5683,9 @@ body[data-theme] .main > .ps-scrim { max-width: none; margin: 0; }
 body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: none; margin: 0 auto; }
 .sheet-tabs { gap: 2px; }
 .sheet-tab { padding: 3px 7px 3px 3px; }
+/* Team (T): Liste wie Kontakte; eine Person ohne linke Liste */
+.ps-body .team-layout { grid-template-columns: minmax(0, 1fr); }
+.ps-body .team-sidebar { display: none; }
+.contact-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.contact-note.is-away { color: var(--warning); }
+.contact-row-head .contact-note + .contact-note::before { content: '· '; }

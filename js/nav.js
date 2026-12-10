@@ -36,9 +36,14 @@ function sudoLockedPlaceholder(label = 'Interner Bereich') {
 function navigate(view, state = {}) {
   // Die Meeting-Liste ist ein Reiter im Blatt (m), keine eigene Seite mehr.
   if (view === 'meetings') {
-    if (isPageSheetView(currentView)) navigate(baseView);
     openSheet('meetings');
     return;
+  }
+  // Team ist eine Liste im Blatt (T) wie die Kontakte; eine Person geht als
+  // eigenes Blatt auf.
+  if (view === 'team' || (view === 'team:detail' && !state.personId)) {
+    if (state.personId) view = 'team:detail';
+    else { openSheet('team'); return; }
   }
   const previousView = currentView;
   const preserveMeetingState = previousView.startsWith('meetings') && view.startsWith('meetings');
@@ -69,8 +74,6 @@ function navigate(view, state = {}) {
 // Kleinbuchstaben = schnelle Blaetter, Grossbuchstaben = fruehere Seiten.
 // ============================================================
 const PAGES = [
-  { key: 'O', view: 'overview', label: 'Archiv', title: 'Aufgaben-Archiv' },
-  { key: 'T', view: 'team', label: 'Team' },
   { key: 'N', view: 'notizen', label: 'Notizen' },
   // Abschluesse stehen nur zur passenden Zeit in der Zeile, die Taste gilt immer.
   { key: 'F', view: 'abschluss', label: 'Feierabend', title: 'Tagesabschluss', when: () => isShutdownTime() },
@@ -90,9 +93,9 @@ function isPageSheetOpen() {
 }
 
 // Von einem Blatt-Reiter auf eine fruehere Seite: ohne neues Hochfahren.
-function openPageTab(view) {
+function openPageTab(view, state = {}) {
   if (isOverlayOpen()) { pageSheetFromOverlay = true; overlayReturn = null; closeOverlay(); }
-  navigate(view);
+  navigate(view, state);
 }
 
 function goHome() {
@@ -122,8 +125,9 @@ function renderPageMenu(view) {
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
   const item = (key, label, onclick, on, extra = '') => `<button type="button" class="page-menu-item ${on ? 'is-on' : ''}" onclick="${onclick}" title="${esc(label)} (${esc(key)})"><kbd>${esc(key)}</kbd><span>${esc(label)}</span>${extra}</button>`;
   return `<nav class="page-menu" aria-label="Seiten">
-    ${shown.map(p => item(p.key, p.label, `navigate('${p.view}')`, p.view === base, dot(p))).join('')}
+    ${item('T', 'Team', "openSheet('team')", false)}
     ${item('c', 'Kontakte', "openSheet('contacts')", false)}
+    ${shown.map(p => item(p.key, p.label, `navigate('${p.view}')`, p.view === base, dot(p))).join('')}
     ${item(',', 'Einstellungen', "openSheet('settings')", false, window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : '')}
   </nav>`;
 }
@@ -139,7 +143,11 @@ document.addEventListener('keydown', e => {
     // Ein offenes Meeting geht erst zur Meeting-Liste (js/meetingfocus.js).
     if (isOverlayOpen() || currentView === 'reviews' || currentView.startsWith('meetings:detail')) return;
     e.preventDefault();
-    goHome();
+    // Eine Person oder das Archiv: zurueck in die Liste, aus der man kam.
+    // stopImmediatePropagation: sonst schliesst js/ui.js das Blatt gleich wieder.
+    if (currentView === 'team:detail') { e.stopImmediatePropagation(); backToPeopleList('team', viewState.personId); }
+    else if (currentView === 'overview') { e.stopImmediatePropagation(); openSheet('todos'); }
+    else goHome();
     return;
   }
   if (e.key === 'Tab' && isPageSheetOpen() && !isOverlayOpen()) {
@@ -301,8 +309,8 @@ function render() {
   const base = currentView.split(':')[0];
   app.dataset.view = base;
   if (isPageSheetView(currentView)) {
-    const tab = base === 'meetings' ? 'meetings' : base;
-    const head = currentView.startsWith('meetings:detail') ? '' : renderPageHead(base);
+    const tab = { meetings: 'meetings', overview: 'todos' }[base] || base;
+    const head = currentView.startsWith('meetings:detail') || base === 'team' ? '' : renderPageHead(base);
     app.innerHTML = `
       <div class="ps-bg" inert aria-hidden="true">${renderSheetBackdrop(baseView)}</div>
       <div class="ps-scrim" onclick="goHome()"></div>
