@@ -1,0 +1,123 @@
+/* ------------------------------------------------------------
+   Glas Nacht: dunkle Variante von Glas (Form und Regeln aus glass.css),
+   fuer abends. Eigene Palette, keine fremden Assets.
+   ------------------------------------------------------------ */
+body[data-theme="glass-night"] {
+  --bg: #10131a;
+  --bg-elev: rgba(255, 255, 255, 0.07);
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface-hover: rgba(255, 255, 255, 0.13);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #eef1f6;
+  --text-secondary: #b4bcc9;
+  --text-muted: #7f8898;
+  --accent: #5b9dff;
+  --accent-hover: #7cb1ff;
+  --accent-light: #25334a;
+  --today-bg: #25334a;
+  --today-text: #84b6ff;
+  --today-line: #5b9dff;
+  --danger: #ff6b6b;
+  --danger-light: #3f2b32;
+  --success: #3ecf75;
+  --success-light: #213b33;
+  --warning: #f2b43c;
+  --warning-light: #3d372a;
+  --purple: #b18cff;
+  --purple-light: #33304a;
+  --blue: #5b9dff;
+  --weekend-bg: #252a32;
+  --weekend-bg-strong: #2d323b;
+  --weekend-border: #434954;
+  --weekend-text: #b4bcc9;
+  --weekend-support-bg: #3d372a;
+  --weekend-support-bg-strong: #4f432c;
+  --weekend-support-border: #7c6230;
+  --board-todo-bg: #25334a;
+  --board-backlog-bg: #232730;
+  --board-waiting-bg: #3d372a;
+  --board-done-bg: #213b33;
+  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
+  --badge-todo-text: #84b6ff;
+  --badge-todo-bg: #25334a;
+  --badge-todo-border: #385888;
+  --badge-waiting-text: #f5c76d;
+  --badge-waiting-bg: #3d372a;
+  --badge-waiting-border: #7c6230;
+  --badge-done-text: #6edb98;
+  --badge-done-bg: #213b33;
+  --badge-done-border: #2b6e4a;
+  --badge-win-text: #c4a9ff;
+  --badge-win-bg: #33304a;
+  --badge-win-border: #5e5088;
+  --badge-highlight-text: #6edb98;
+  --badge-highlight-bg: #213b33;
+  --badge-highlight-border: #2b6e4a;
+  --badge-concern-text: #f5c76d;
+  --badge-concern-bg: #3d372a;
+  --badge-concern-border: #7c6230;
+  --badge-note-text: #c4a9ff;
+  --badge-note-bg: #33304a;
+  --badge-note-border: #5e5088;
+  --badge-focus-text: #84b6ff;
+  --badge-focus-bg: #25334a;
+  --badge-focus-border: #385888;
+  --badge-backlog-text: #b4bcc9;
+  --badge-backlog-bg: #252a32;
+  --badge-backlog-border: #3e444f;
+  --stat-todo-bg: #25334a;
+  --stat-backlog-bg: #232730;
+  --stat-waiting-bg: #3d372a;
+  --stat-done-bg: #213b33;
+  --stat-wins-text: #c4a9ff;
+  --stat-wins-bg: #33304a;
+  --timeline-projekt: #5b9dff;
+  --timeline-ticket: #3ecf75;
+  --timeline-incident: #ff6b6b;
+  --timeline-abwesenheit: #7f8898;
+  --on-accent: #fff;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-blur: blur(28px) saturate(160%);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="glass-night"] {
+  color-scheme: dark;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 700px at 8% -10%, rgba(70, 110, 220, 0.35), transparent 60%),
+    radial-gradient(900px 650px at 100% 0%, rgba(140, 80, 210, 0.28), transparent 60%),
+    radial-gradient(1000px 800px at 85% 110%, rgba(200, 110, 80, 0.22), transparent 60%),
+    radial-gradient(900px 700px at 0% 100%, rgba(40, 150, 140, 0.22), transparent 60%);
+}
+body[data-theme="glass-night"] ::selection { color: #fff; background: #3b7be0; }
+body[data-theme="glass-night"] .modal { background: rgba(28, 32, 42, 0.78); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-popover); }
+body[data-theme="glass-night"] .modal .card { background: rgba(255, 255, 255, 0.05); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 14px rgba(0, 0, 0, 0.25); }
+body[data-theme="glass-night"] :is(.overlay, .ps-scrim) { background: rgba(8, 10, 16, 0.5); }
+body[data-theme="glass-night"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  color: #e6eaf2;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+body[data-theme="glass-night"] .ov-row.is-sel,
+body[data-theme="glass-night"] #modal.modal-sheet .is-kbd-sel {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(91, 157, 255, 0.5);
+}
+body[data-theme="glass-night"] .ov-row:not(.is-sel):hover,
+body[data-theme="glass-night"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.07); }
+body[data-theme="glass-night"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 2px rgba(91, 157, 255, 0.5), var(--shadow-card); }
+body[data-theme="glass-night"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+body[data-theme="glass-night"] .toast { background: rgba(30, 34, 44, 0.85); }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-theme="glass-night"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #1b1f27; }
+}

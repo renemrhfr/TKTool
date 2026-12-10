@@ -1,0 +1,135 @@
+/* ------------------------------------------------------------
+   Switch 2: inspiriert von einer modernen Konsolen-Oberflaeche. Dunkles
+   Grau, grosse Rundungen, Tasten als runde Knoepfe, Auswahl als leuchtender
+   Cyan-Rahmen, Signale in Rot und Cyan. Eigene Palette, keine Marken-Assets.
+   ------------------------------------------------------------ */
+body[data-theme="switch2"] {
+  --bg: #131417;
+  --bg-elev: #1b1c20;
+  --surface: #212226;
+  --surface-hover: #2c2e33;
+  --border: #34363c;
+  --text: #f4f5f7;
+  --text-secondary: #b9bcc4;
+  --text-muted: #80848e;
+  --accent: #00bfe0;
+  --accent-hover: #3fd6ee;
+  --accent-light: #1c3b44;
+  --today-bg: #1c3b44;
+  --today-text: #40cfe8;
+  --today-line: #00bfe0;
+  --danger: #ff4554;
+  --danger-light: #45282d;
+  --success: #3ccf6e;
+  --success-light: #253e32;
+  --warning: #ffbf3a;
+  --warning-light: #453b29;
+  --purple: #a98bff;
+  --purple-light: #373349;
+  --blue: #2fa8ff;
+  --weekend-bg: #2a2c30;
+  --weekend-bg-strong: #323439;
+  --weekend-border: #474950;
+  --weekend-text: #b9bcc4;
+  --weekend-support-bg: #453b29;
+  --weekend-support-bg-strong: #56482b;
+  --weekend-support-border: #85692f;
+  --board-todo-bg: #233749;
+  --board-backlog-bg: #292a2e;
+  --board-waiting-bg: #453b29;
+  --board-done-bg: #253e32;
+  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
+  --badge-todo-text: #63beff;
+  --badge-todo-bg: #233749;
+  --badge-todo-border: #275e88;
+  --badge-waiting-text: #ffcf6b;
+  --badge-waiting-bg: #453b29;
+  --badge-waiting-border: #85692f;
+  --badge-done-text: #6ddb92;
+  --badge-done-bg: #253e32;
+  --badge-done-border: #2d7046;
+  --badge-win-text: #bea8ff;
+  --badge-win-bg: #373349;
+  --badge-win-border: #5e5188;
+  --badge-highlight-text: #6ddb92;
+  --badge-highlight-bg: #253e32;
+  --badge-highlight-border: #2d7046;
+  --badge-concern-text: #ffcf6b;
+  --badge-concern-bg: #453b29;
+  --badge-concern-border: #85692f;
+  --badge-note-text: #bea8ff;
+  --badge-note-bg: #373349;
+  --badge-note-border: #5e5188;
+  --badge-focus-text: #63beff;
+  --badge-focus-bg: #233749;
+  --badge-focus-border: #275e88;
+  --badge-backlog-text: #b9bcc4;
+  --badge-backlog-bg: #2a2c30;
+  --badge-backlog-border: #42444a;
+  --stat-todo-bg: #233749;
+  --stat-backlog-bg: #292a2e;
+  --stat-waiting-bg: #453b29;
+  --stat-done-bg: #253e32;
+  --stat-wins-text: #bea8ff;
+  --stat-wins-bg: #373349;
+  --timeline-projekt: #2fa8ff;
+  --timeline-ticket: #3ccf6e;
+  --timeline-incident: #ff4554;
+  --timeline-abwesenheit: #80848e;
+  --on-accent: #05161b;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+}
+
+body[data-theme="switch2"] { color-scheme: dark; background: radial-gradient(1200px 600px at 50% -10%, #1d1f25, var(--bg) 70%) fixed; }
+body[data-theme="switch2"] ::selection { background: #00bfe0; color: #05161b; }
+body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: var(--surface); border-color: var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+body[data-theme="switch2"] .modal { background: #1b1c20; }
+body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(5, 6, 8, 0.6); }
+body[data-theme="switch2"] :is(.btn, .ov-chip, .sheet-tab, .ov-menu-item, .page-menu-item, .badge) { border-radius: 999px; }
+body[data-theme="switch2"] .btn-primary { background: #ff4554; border-color: #ff4554; color: #fff; }
+body[data-theme="switch2"] .btn-primary:hover { background: #ff6470; border-color: #ff6470; }
+body[data-theme="switch2"] .btn-secondary { background: #2a2c31; border-color: #3a3c43; color: var(--text); }
+/* Tasten: runde Konsolen-Knoepfe */
+body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  line-height: 1;
+  border-radius: 999px;
+  color: #f4f5f7;
+  background: #2f3137;
+  border: 1px solid #45474f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 0 #0b0c0e;
+  font-weight: 700;
+}
+/* Auswahl: leuchtender Cyan-Rahmen, der sanft pulsiert */
+@keyframes switch2-glow { 0%, 100% { box-shadow: 0 0 0 2px #00bfe0, 0 0 14px rgba(0, 191, 224, 0.45); } 50% { box-shadow: 0 0 0 2px #3fe6ff, 0 0 22px rgba(63, 230, 255, 0.6); } }
+body[data-theme="switch2"] .ov-row.is-sel,
+body[data-theme="switch2"] #modal.modal-sheet .is-kbd-sel {
+  background: #262830;
+  border-left-color: transparent;
+  outline: none;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #00bfe0, 0 0 14px rgba(0, 191, 224, 0.45);
+  animation: switch2-glow 1.6s ease-in-out infinite;
+}
+body[data-theme="switch2"] .ov-row:not(.is-sel):hover,
+body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #25272c; }
+body[data-theme="switch2"] .ov-chip { background: #25272c; border-color: #393b42; }
+body[data-theme="switch2"] .ov-chip.is-open { background: #262830; box-shadow: 0 0 0 2px #00bfe0; border-color: transparent; }
+body[data-theme="switch2"] .sheet-tab.is-on { background: #2c2e34; border-color: #00bfe0; color: #fff; }
+body[data-theme="switch2"] .qa.is-active { border-color: #00bfe0; box-shadow: 0 0 0 3px rgba(0, 191, 224, 0.2); }
+body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) { background: #17181b; border-color: #393b42; color: var(--text); }
+body[data-theme="switch2"] .ov-led.is-danger, body[data-theme="switch2"] .ov-row.is-danger .ov-glyph { color: #ff4554; }
+body[data-theme="switch2"] .ov-led.is-ok { color: #3ccf6e; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="switch2"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
+}

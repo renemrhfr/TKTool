@@ -1,0 +1,111 @@
+/* ------------------------------------------------------------
+   Claude: inspiriert von warmem Papier und einem ruhigen Rost-Ton.
+   Eigene Palette, kein Logo, keine fremden Schriften: Ueberschriften in
+   einer System-Serif, Text in der normalen Sans.
+   ------------------------------------------------------------ */
+body[data-theme="claude"] {
+  --bg: #f3eee5;
+  --bg-elev: #faf7f1;
+  --surface: #fbf8f3;
+  --surface-hover: #efe7da;
+  --border: #e1d8c9;
+  --text: #2b2824;
+  --text-secondary: #5d564c;
+  --text-muted: #8e867a;
+  --accent: #c2603e;
+  --accent-hover: #a74f30;
+  --accent-light: #f4e6dd;
+  --today-bg: #f4e6dd;
+  --today-text: #92482e;
+  --today-line: #c2603e;
+  --danger: #c03f39;
+  --danger-light: #f4e2dd;
+  --success: #5a8747;
+  --success-light: #e8eade;
+  --warning: #b17c25;
+  --warning-light: #f2e9da;
+  --purple: #86689f;
+  --purple-light: #ede7e9;
+  --blue: #3c6d9b;
+  --weekend-bg: #f0ede7;
+  --weekend-bg-strong: #e7e3dd;
+  --weekend-border: #cfcac3;
+  --weekend-text: #5d564c;
+  --weekend-support-bg: #f2e9da;
+  --weekend-support-bg-strong: #e9dac2;
+  --weekend-support-border: #e1cdab;
+  --board-todo-bg: #e4e7e8;
+  --board-backlog-bg: #f2efe9;
+  --board-waiting-bg: #f2e9da;
+  --board-done-bg: #e8eade;
+  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
+  --badge-todo-text: #2d5274;
+  --badge-todo-bg: #e4e7e8;
+  --badge-todo-border: #b8c7d4;
+  --badge-waiting-text: #855d1c;
+  --badge-waiting-bg: #f2e9da;
+  --badge-waiting-border: #e1cdab;
+  --badge-done-text: #446535;
+  --badge-done-bg: #e8eade;
+  --badge-done-border: #c3d0b7;
+  --badge-win-text: #644e77;
+  --badge-win-bg: #ede7e9;
+  --badge-win-border: #d2c6d6;
+  --badge-highlight-text: #446535;
+  --badge-highlight-bg: #e8eade;
+  --badge-highlight-border: #c3d0b7;
+  --badge-concern-text: #855d1c;
+  --badge-concern-bg: #f2e9da;
+  --badge-concern-border: #e1cdab;
+  --badge-note-text: #644e77;
+  --badge-note-bg: #ede7e9;
+  --badge-note-border: #d2c6d6;
+  --badge-focus-text: #2d5274;
+  --badge-focus-bg: #e4e7e8;
+  --badge-focus-border: #b8c7d4;
+  --badge-backlog-text: #5d564c;
+  --badge-backlog-bg: #f0ede7;
+  --badge-backlog-border: #d5d0c9;
+  --stat-todo-bg: #e4e7e8;
+  --stat-backlog-bg: #f2efe9;
+  --stat-waiting-bg: #f2e9da;
+  --stat-done-bg: #e8eade;
+  --stat-wins-text: #644e77;
+  --stat-wins-bg: #ede7e9;
+  --timeline-projekt: #3c6d9b;
+  --timeline-ticket: #5a8747;
+  --timeline-incident: #c03f39;
+  --timeline-abwesenheit: #8e867a;
+  --on-accent: #fff;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+body[data-theme="claude"] { --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; background: var(--bg); }
+body[data-theme="claude"] ::selection { background: #f0cdbd; color: #2b2824; }
+body[data-theme="claude"] :is(.card, .modal) { background: var(--surface); border-color: var(--border); box-shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.05); }
+body[data-theme="claude"] :is(h1, h2, h3, .page-head-title, .modal-title, .card-title, .ov-section-title, .mf-title) { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0; }
+body[data-theme="claude"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+body[data-theme="claude"] .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+body[data-theme="claude"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  color: #4a4238;
+  background: #f1eadf;
+  border: 1px solid #d9cebc;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 #d9cebc;
+  font-weight: 600;
+}
+body[data-theme="claude"] .ov-row.is-sel,
+body[data-theme="claude"] #modal.modal-sheet .is-kbd-sel {
+  background: #f6e3d9;
+  border-left-color: var(--accent);
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+body[data-theme="claude"] .ov-row:not(.is-sel):hover,
+body[data-theme="claude"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4ede2; }
+body[data-theme="claude"] .ov-chip.is-open { background: #f6e3d9; border-color: var(--accent); }
+body[data-theme="claude"] .qa.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 96, 62, 0.15); }
+body[data-theme="claude"] .sheet-tab.is-on { background: #f6e3d9; border-color: #e6c3b3; color: #7a3a22; }
