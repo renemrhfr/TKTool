@@ -7519,7 +7519,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.150';
+const APP_VERSION = '1.0.151';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -9800,7 +9800,7 @@ function renderPageMenu(view) {
   return `<nav class="page-menu" aria-label="Seiten">
     ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
     <button type="button" class="page-menu-item" onclick="openSheet('contacts')" title="Kontakte (c)"><kbd>c</kbd><span>Kontakte</span></button>
-    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Setup</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
+    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Einstellungen</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
   </nav>`;
 }
 
@@ -20330,8 +20330,9 @@ function settingsMenuHtml() {
       </button>
       <button class="theme-action" type="button" role="menuitem" onclick="importBackup()">Import</button>
       <button class="theme-action" type="button" role="menuitem" onclick="openCleanupDialog()">Aufräumen</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openJiraImport(); openOverlay()">Jira-Import</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport(); openOverlay()">GitLab-Import</button>
       <button class="theme-action" type="button" role="menuitem" onclick="configureJiraBase()">Jira-URL</button>
-      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport()">GitLab</button>
       ${renderDeviceList()}
     </div>
     <div class="theme-menu-section" aria-label="App">

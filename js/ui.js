@@ -69,8 +69,9 @@ function settingsMenuHtml() {
       </button>
       <button class="theme-action" type="button" role="menuitem" onclick="importBackup()">Import</button>
       <button class="theme-action" type="button" role="menuitem" onclick="openCleanupDialog()">Aufräumen</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openJiraImport(); openOverlay()">Jira-Import</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport(); openOverlay()">GitLab-Import</button>
       <button class="theme-action" type="button" role="menuitem" onclick="configureJiraBase()">Jira-URL</button>
-      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport()">GitLab</button>
       ${renderDeviceList()}
     </div>
     <div class="theme-menu-section" aria-label="App">
