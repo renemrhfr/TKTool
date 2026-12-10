@@ -8,10 +8,10 @@
 
 const SHEETS = {
   v: { id: 'presence', label: 'Anwesenheit' },
-  o: { id: 'todos', label: 'Alle Todos' },
-  m: { id: 'meetings', label: 'Meetings & Events' },
-  r: { id: 'mrs', label: 'Merge Requests' },
-  i: { id: 'impact', label: 'Impact & Focus' },
+  o: { id: 'todos', label: 'Todos' },
+  m: { id: 'meetings', label: 'Meetings' },
+  r: { id: 'mrs', label: 'MRs' },
+  i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
   c: { id: 'contacts', label: 'Kontakte' },
   ',': { id: 'settings', label: 'Einstellungen' },
@@ -131,17 +131,9 @@ function renderSheetBody(id) {
           </div>`).join('')}
       </div>
       <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
-        <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
+        <button class="ov-link" type="button" onclick="openPageTab('overview')"><kbd>O</kbd> Archiv →</button></div>`;
   }
-  if (id === 'meetings') {
-    const { meetings, markers } = sheetUpcoming();
-    return `
-      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Nächste Meetings</span>
-        <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
-        ${renderReviewMeetingList(sheetFilter ? meetings : meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
-      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(sheetFilter ? markers : markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
-  }
+  if (id === 'meetings') return renderMeetingSheet();
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'links') {
     const links = (data.dashboardLinks || []).filter(l => l.title && l.url);
@@ -291,10 +283,81 @@ function flashSelection() {
   el.classList.add('is-flash');
 }
 
+// ------------------------------------------------------------
+// MEETINGS — eine Tastaturliste statt eigener Seite: heute, kommend, ohne
+// Datum, zuletzt; rechts die Events. / sucht in allen Meetings (Titel,
+// Personen, Mitschrift), ⏎ oeffnet das Meeting.
+// ------------------------------------------------------------
+const MEETING_SHEET_RECENT_DAYS = 30;
+
+function meetingSearchText(m) {
+  return [meetingDisplayTitle(m), m.title, meetingFormatLabel(m), ...meetingParticipantIds(m).map(personName), m.notes, m.prep]
+    .filter(x => typeof x === 'string').join(' ');
+}
+
+function meetingSheetGroups() {
+  const today = todayStr();
+  const from = dateShift(today, -MEETING_SHEET_RECENT_DAYS);
+  const all = data.meetings.filter(m => !sheetFilter || sheetFilterMatch(meetingSearchText(m)));
+  const asc = (a, b) => (a.date || '').localeCompare(b.date || '');
+  return [
+    { id: 'today', label: 'Heute', list: all.filter(m => m.date === today).sort(asc) },
+    { id: 'next', label: 'Kommend', list: all.filter(m => m.date > today).sort(asc) },
+    { id: 'undated', label: 'Ohne Datum', list: all.filter(m => !m.date) },
+    { id: 'past', label: sheetFilter ? 'Vergangen' : `Letzte ${MEETING_SHEET_RECENT_DAYS} Tage`,
+      list: all.filter(m => m.date && m.date < today && (sheetFilter || m.date >= from)).sort((a, b) => asc(b, a)) },
+  ];
+}
+
+function renderMeetingSheetRow(m) {
+  const fmt = meetingFormatLabel(m);
+  const people = meetingParticipantIds(m);
+  const follow = meetingItems(m.id).filter(i => i.status !== 'done').length;
+  const prep = parsePrepBullets(m.prep).filter(b => !b.done && b.text.trim()).length;
+  const meta = [
+    m.type === 'oneOnOne' ? '' : people.length ? `${people.length} Personen` : '',
+    prep ? `${prep} Punkt${prep === 1 ? '' : 'e'} vorbereitet` : '',
+    follow ? `${follow} offen` : '',
+  ].filter(Boolean).join(' · ');
+  const when = m.date ? meetingRelativeDate(m.date) : '';
+  const date = m.date ? `${formatWeekdayShort(m.date)} ${formatDateShort(m.date)}` : '';
+  return `<div class="mt-row" role="button" tabindex="-1" onclick="openMeetingDetail('${m.id}')">
+      <span class="mt-date">${esc(date || '––')}</span>
+      <span class="mt-fmt mt-fmt-${esc(fmt)}">${esc(fmt === 'standup' ? 'STU' : fmt.toUpperCase())}</span>
+      <span class="mt-main"><span class="mt-title">${meetingDisplayTitle(m)}</span>${meta ? `<span class="mt-meta">${esc(meta)}</span>` : ''}</span>
+      <span class="mt-side">${m.date ? esc(when !== date ? when : '') : `<button class="btn btn-secondary btn-sm" type="button" onclick="event.stopPropagation();openScheduleMeetingDate('${m.id}')">Einplanen</button>`}</span>
+    </div>`;
+}
+
+function renderMeetingSheet() {
+  const groups = meetingSheetGroups();
+  const { markers } = sheetUpcoming();
+  const shown = groups.filter(g => g.list.length || g.id === 'today');
+  return `
+    <div class="mt-cols">
+      <div class="card mt-list review-schedule-card">
+        <div class="card-header"><span class="card-title">Meetings</span>
+          <span class="mt-new">
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openTodayStandup()">+ Standup</button>
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openMeetingForm('oneOnOne')">+ 1:1</button>
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openMeetingForm('meeting')">+ Meeting</button>
+          </span></div>
+        ${shown.map(g => `
+          <div class="mt-group">
+            <div class="ov-group-head"><span class="ov-group-title">${esc(g.label)}${g.list.length ? ` <span class="ov-count">${g.list.length}</span>` : ''}</span></div>
+            ${g.list.length ? g.list.map(renderMeetingSheetRow).join('') : '<div class="ov-empty">Heute keine Meetings.</div>'}
+          </div>`).join('')}
+        ${sheetFilter ? '' : '<div class="mt-hint mf-muted">Ältere Meetings: <kbd>/</kbd> sucht in allen</div>'}
+      </div>
+      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
+        ${renderReviewMarkerList(sheetFilter ? markers : markers.slice(0, 10), 'Keine kommenden Events')}</div>
+    </div>${SHEET_ROW_FOOT}`;
+}
+
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
+const SHEET_ROW_SEL = '.review-meeting-row, .mt-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
 const SHEET_COL_SEL = '.review-due-section, .review-schedule-card, .theme-menu-section';
 const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
@@ -403,14 +466,49 @@ document.addEventListener('click', e => {
 
 // Ein Modal, viele Reiter: die Taste springt auf ihren Reiter, Tab und
 // Shift+Tab wechseln, dieselbe Taste oder Esc schliesst.
+// Eine Reiterzeile fuer alles: schnelle Blaetter (Kleinbuchstaben) und die
+// frueheren Seiten (Grossbuchstaben, js/nav.js). Das Teamboard bleibt
+// Vollbild und steht deshalb nicht hier.
+function sheetTabList() {
+  const page = key => {
+    const p = PAGES.find(x => x.key === key);
+    return { key, page: p.view, label: p.label, when: p.when };
+  };
+  const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
+  return [sheet('v'), sheet('o'), page('O'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
+    page('T'), page('N'), page('F'), page('W'), sheet(',')];
+}
+
+function activeTabId() {
+  if (isSheetOpen() && openSheetId) return openSheetId;
+  if (isPageSheetView(currentView)) { const b = currentView.split(':')[0]; return b === 'meetings' ? 'meetings' : b; }
+  return openSheetId;
+}
+
 function renderSheetTabs(id) {
-  return `<span class="sheet-tabs">${Object.entries(SHEETS).map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>`;
+  return `<span class="sheet-tabs">${sheetTabList().filter(t => !t.when || t.when() || t.page === id).map(t => {
+    const tid = t.sheet || t.page;
+    const go = t.sheet ? `openSheet('${t.sheet}')` : `openPageTab('${t.page}')`;
+    return `<button type="button" class="sheet-tab ${tid === id ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
+  }).join('')}</span>`;
 }
 
 function cycleSheet(delta) {
-  const ids = Object.values(SHEETS).map(s => s.id);
-  const i = ids.indexOf(openSheetId);
-  openSheet(ids[(i + delta + ids.length) % ids.length]);
+  const tabs = sheetTabList().filter(t => !t.when || t.when());
+  const cur = activeTabId();
+  const i = Math.max(0, tabs.findIndex(t => (t.sheet || t.page) === cur));
+  const next = tabs[(i + delta + tabs.length) % tabs.length];
+  if (next.sheet) openSheet(next.sheet); else openPageTab(next.page);
+}
+
+// Aus einem Seitenblatt (Team, Notizen …) in ein schnelles Blatt: die
+// Seite verschwindet ohne Animation, das Blatt steht an derselben Stelle.
+function leavePageSheet() {
+  if (!isPageSheetView(currentView)) return;
+  currentView = baseView;
+  viewState = {};
+  resetScrollOnNextRender = true;
+  render();
 }
 
 function renderSheet(id) {
@@ -428,6 +526,7 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
+  leavePageSheet();
   if (openSheetId !== id) { sheetRowIndex = -1; resetSheetFilter(); }
   openSheetId = id;
   const modal = document.getElementById('modal');
@@ -520,3 +619,11 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   openSheet(sheet.id);
 }, true);
+
+// Esc im offenen Meeting: zurueck in die Liste, das Meeting bleibt gewaehlt.
+function backToMeetingList(meetingId) {
+  openSheet('meetings');
+  const rows = sheetRows();
+  const i = rows.findIndex(r => (r.getAttribute('onclick') || '').includes(`'${meetingId}'`));
+  if (i >= 0) { sheetRowIndex = i; markSheetRow(); }
+}

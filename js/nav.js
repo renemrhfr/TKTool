@@ -34,9 +34,16 @@ function sudoLockedPlaceholder(label = 'Interner Bereich') {
 }
 
 function navigate(view, state = {}) {
+  // Die Meeting-Liste ist ein Reiter im Blatt (m), keine eigene Seite mehr.
+  if (view === 'meetings') {
+    if (isPageSheetView(currentView)) navigate(baseView);
+    openSheet('meetings');
+    return;
+  }
   const previousView = currentView;
   const preserveMeetingState = previousView.startsWith('meetings') && view.startsWith('meetings');
   currentView = view;
+  if (!isPageSheetView(view)) baseView = view;
   viewState = preserveMeetingState
     ? {
         meetingQuery: viewState.meetingQuery,
@@ -47,28 +54,50 @@ function navigate(view, state = {}) {
     : state;
   resetScrollOnNextRender = true;
   render();
-  if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
+  const wasSheet = isPageSheetView(previousView) || pageSheetFromOverlay;
+  pageSheetFromOverlay = false;
+  if (isPageSheetView(view)) { if (!wasSheet) animatePageSheet(); }
+  else if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
 }
 
 // ============================================================
-// SEITEN — keine Seitenleiste mehr: die Uebersicht ist der Startbildschirm,
-// jede andere Seite liegt eine Grossbuchstaben-Taste entfernt (Shift =
-// "ganze Seite"; die Kleinbuchstaben oeffnen Reiter im Blatt, js/sheets.js).
-// Esc fuehrt von jeder Seite zurueck auf die Uebersicht.
+// SEITEN — keine Seitenleiste: die Uebersicht ist der Startbildschirm.
+// Alles ausser dem Teamboard geht als Blatt mit einer gemeinsamen
+// Reiterzeile auf (js/sheets.js). Die frueheren Seiten (Archiv, Team,
+// Notizen, Abschluesse, ein offenes Meeting) werden dafuer in ein Blatt ueber
+// der Uebersicht gerendert ("Seitenblatt"); Esc fuehrt zurueck.
+// Kleinbuchstaben = schnelle Blaetter, Grossbuchstaben = fruehere Seiten.
 // ============================================================
 const PAGES = [
-  { key: 'O', view: 'overview', label: 'Aufgaben' },
-  { key: 'B', view: 'planung', label: 'Teamboard' },
-  { key: 'M', view: 'meetings', label: 'Meetings' },
+  { key: 'O', view: 'overview', label: 'Archiv', title: 'Aufgaben-Archiv' },
   { key: 'T', view: 'team', label: 'Team' },
   { key: 'N', view: 'notizen', label: 'Notizen' },
   // Abschluesse stehen nur zur passenden Zeit in der Zeile, die Taste gilt immer.
-  { key: 'F', view: 'abschluss', label: 'Tagesabschluss', short: 'Feierabend', when: () => isShutdownTime() },
-  { key: 'W', view: 'woche', label: 'Wochenabschluss', short: 'Woche', when: () => isWeekReviewDay() },
+  { key: 'F', view: 'abschluss', label: 'Feierabend', title: 'Tagesabschluss', when: () => isShutdownTime() },
+  { key: 'W', view: 'woche', label: 'Woche', title: 'Wochenabschluss', when: () => isWeekReviewDay() },
+  { key: 'B', view: 'planung', label: 'Teamboard', full: true },
 ];
+const PAGE_SHEET_VIEWS = ['overview', 'team', 'notizen', 'abschluss', 'woche', 'meetings'];
+let baseView = 'reviews';
+let pageSheetFromOverlay = false;
+
+function isPageSheetView(view) {
+  return PAGE_SHEET_VIEWS.includes(String(view).split(':')[0]);
+}
+
+function isPageSheetOpen() {
+  return isPageSheetView(currentView);
+}
+
+// Von einem Blatt-Reiter auf eine fruehere Seite: ohne neues Hochfahren.
+function openPageTab(view) {
+  if (isOverlayOpen()) { pageSheetFromOverlay = true; overlayReturn = null; closeOverlay(); }
+  navigate(view);
+}
 
 function goHome() {
-  if (currentView !== 'reviews') navigate('reviews');
+  if (isPageSheetView(currentView)) navigate(baseView);
+  else if (currentView !== 'reviews') navigate('reviews');
 }
 
 // Kurz und funktional: die neue Seite faehrt von unten herein, die
@@ -80,14 +109,22 @@ function animatePageEnter(home) {
   app.classList.add(home ? 'is-entering-home' : 'is-entering');
 }
 
+function animatePageSheet() {
+  document.querySelector('#app .ps-card')?.classList.add('is-rising');
+  document.querySelector('#app .ps-scrim')?.classList.add('is-rising');
+}
+
+// Zeile oben auf Uebersicht und Teamboard: dieselben Namen und Tasten wie
+// die Reiter im Blatt.
 function renderPageMenu(view) {
   const base = view.split(':')[0];
   const shown = PAGES.filter(p => !p.when || p.when() || p.view === base);
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
+  const item = (key, label, onclick, on, extra = '') => `<button type="button" class="page-menu-item ${on ? 'is-on' : ''}" onclick="${onclick}" title="${esc(label)} (${esc(key)})"><kbd>${esc(key)}</kbd><span>${esc(label)}</span>${extra}</button>`;
   return `<nav class="page-menu" aria-label="Seiten">
-    ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
-    <button type="button" class="page-menu-item" onclick="openSheet('contacts')" title="Kontakte (c)"><kbd>c</kbd><span>Kontakte</span></button>
-    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Einstellungen</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
+    ${shown.map(p => item(p.key, p.label, `navigate('${p.view}')`, p.view === base, dot(p))).join('')}
+    ${item('c', 'Kontakte', "openSheet('contacts')", false)}
+    ${item(',', 'Einstellungen', "openSheet('settings')", false, window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : '')}
   </nav>`;
 }
 
@@ -99,17 +136,25 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape') {
-    // Meeting-Fokus geht erst zur Meeting-Liste (js/meetingfocus.js).
+    // Ein offenes Meeting geht erst zur Meeting-Liste (js/meetingfocus.js).
     if (isOverlayOpen() || currentView === 'reviews' || currentView.startsWith('meetings:detail')) return;
     e.preventDefault();
     goHome();
+    return;
+  }
+  if (e.key === 'Tab' && isPageSheetOpen() && !isOverlayOpen()) {
+    e.preventDefault();
+    cycleSheet(e.shiftKey ? -1 : 1);
     return;
   }
   const page = PAGES.find(p => p.key === e.key);
   if (!page) return;
   if (isOverlayOpen()) {
     if (!isSheetOpen()) return;
-    closeOverlay();
+    e.preventDefault();
+    if (page.full) { overlayReturn = null; closeOverlay(); navigate(page.view); }
+    else openPageTab(page.view);
+    return;
   }
   e.preventDefault();
   if (currentView.split(':')[0] === page.view) goHome();
@@ -160,7 +205,7 @@ function restoreScrollState(snapshot) {
 const PAGE_TITLES = {
   reviews: 'Übersicht',
   planung: 'Teamboard',
-  overview: 'Aufgaben',
+  overview: 'Aufgaben-Archiv',
   meetings: 'Meetings',
   team: 'Team',
   notizen: 'Notizen',
@@ -213,37 +258,61 @@ function renderPageHead(view) {
       : view === 'abschluss'
         ? `<div class="page-head-side">${renderShutdownStepper()}</div>`
         : `<div class="page-head-actions">${renderPageHeadActions(view)}</div>`;
+  // Im Seitenblatt stehen die Reiter oben im Blatt, hier nur Titel + Aktionen.
+  const inSheet = isPageSheetView(view);
   return `
-    <div class="page-head page-head-${view}">
+    <div class="page-head page-head-${view}${inSheet ? ' is-in-sheet' : ''}">
       ${isDashboard ? '' : `<div class="page-head-titlebox">
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
-        <h1 class="page-head-title"><button type="button" class="page-back" onclick="goHome()" title="Zurück zur Übersicht (Esc)"><kbd>Esc</kbd></button>${esc(title)}</h1>
+        <h1 class="page-head-title">${esc(title)}</h1>
       </div>`}
-      ${renderPageMenu(view)}
+      ${inSheet ? '' : renderPageMenu(view)}
       ${side}
     </div>
   `;
+}
+
+function renderViewHtml(view, init = false) {
+  const later = fn => { if (init) setTimeout(fn, 0); };
+  switch (view) {
+    case 'overview': return renderOverview();
+    case 'team': case 'team:detail': return renderTeam();
+    case 'meetings:detail': later(initPrepBulletsAutoResize); return renderMeetings();
+    case 'reviews': return renderReviews();
+    case 'planung': return renderTeamboard();
+    case 'notizen': later(initNotesView); return renderNotes();
+    case 'woche': return renderWeeklyReview();
+    case 'abschluss': later(initShutdownView); return renderShutdown();
+    default: return renderReviews();
+  }
+}
+
+// Der Hintergrund eines Seitenblatts ist nur Kulisse: ohne ids (sonst
+// doppelt) und inert, also weder klick- noch fokussierbar.
+function renderSheetBackdrop(view) {
+  const html = renderPageHead(view.split(':')[0]) + renderViewHtml(view);
+  return html.replace(/\s(id|for)="[^"]*"/g, '');
 }
 
 function render() {
   const app = document.getElementById('app');
   const scrollState = resetScrollOnNextRender ? null : captureScrollState();
   resetScrollOnNextRender = false;
-  app.dataset.view = currentView.split(':')[0];
-  switch (currentView) {
-    case 'overview': app.innerHTML = renderOverview(); break;
-    case 'team': app.innerHTML = renderTeam(); break;
-    case 'team:detail': app.innerHTML = renderTeam(); break;
-    case 'meetings': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
-    case 'meetings:detail': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
-    case 'reviews': app.innerHTML = renderReviews(); break;
-    case 'planung': app.innerHTML = renderTeamboard(); break;
-    case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
-    case 'woche': app.innerHTML = renderWeeklyReview(); break;
-    case 'abschluss': app.innerHTML = renderShutdown(); setTimeout(initShutdownView, 0); break;
-    default: app.innerHTML = renderReviews();
+  const base = currentView.split(':')[0];
+  app.dataset.view = base;
+  if (isPageSheetView(currentView)) {
+    const tab = base === 'meetings' ? 'meetings' : base;
+    const head = currentView.startsWith('meetings:detail') ? '' : renderPageHead(base);
+    app.innerHTML = `
+      <div class="ps-bg" inert aria-hidden="true">${renderSheetBackdrop(baseView)}</div>
+      <div class="ps-scrim" onclick="goHome()"></div>
+      <div class="modal modal-sheet ps-card" role="dialog" aria-label="${esc(PAGE_TITLES[base] || '')}">
+        <div class="modal-header">${renderSheetTabs(tab)}<button class="modal-close" onclick="goHome()" title="Schließen (Esc)">&#x2715;</button></div>
+        <div class="modal-body sheet-body ps-body">${head}${renderViewHtml(currentView, true)}</div>
+      </div>`;
+  } else {
+    app.innerHTML = renderPageHead(base) + renderViewHtml(currentView, true);
   }
-  app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
   if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);

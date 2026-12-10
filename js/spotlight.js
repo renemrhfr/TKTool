@@ -19,8 +19,8 @@ function spotResults(raw) {
 
   // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
   const places = [
-    ...PAGES.map(pg => ({ code: pg.key, title: pg.label, meta: `Seite · Shift+${pg.key}`, open: () => navigate(pg.view) })),
-    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Blatt · Taste ${k}`, open: () => openSheet(sh.id) })),
+    ...PAGES.map(pg => ({ code: pg.key, title: pg.title || pg.label, meta: `Taste ${pg.key}`, open: () => navigate(pg.view) })),
+    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Taste ${k}`, open: () => openSheet(sh.id) })),
   ];
   add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
 

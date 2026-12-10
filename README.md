@@ -206,14 +206,16 @@ settings. They are tabs of one sheet; `Tab` switches between them.
 
 ### No sidebar: the Übersicht is the home screen
 
-There is no navigation bar. The Übersicht is where you start and where `Esc`
-brings you back from anywhere. Every other page is a capital letter away:
-`O` Aufgaben, `B` Teamboard, `M` Meetings, `T` Team, `N` Notizen, `F`
-Tagesabschluss, `W` Wochenabschluss. Lowercase opens a sheet over the
-current page, Shift opens a whole page. The keys are listed in a slim row at
-the top of every page, so the mouse still works, and `/` finds pages and
-sheets by name too. Transitions are short (under 150 ms) and only show where
-you are going; with `prefers-reduced-motion` they are off.
+There is no navigation bar. The Übersicht is where you start, and everything
+except the Teamboard opens as one sheet over it with a shared tab row:
+lowercase keys for the quick sheets (`v o m r i q c ,`), capitals for what used
+to be pages (`O` task archive, `T` team, `N` notes, `F` daily shutdown, `W`
+weekly review). `Tab` walks through all of them, `Esc` closes. Only `B`
+(Teamboard) is a full page, because it needs the width. Meetings are a
+keyboard list (`m`): today, upcoming, undated, the last 30 days; `/` searches
+all of them, `Enter` opens one, `Esc` goes back to the list. `/` outside a
+sheet finds pages and sheets by name too. Transitions are short (under
+150 ms) and off with `prefers-reduced-motion`.
 
 ### Meetings in focus
 
@@ -264,7 +266,7 @@ that's two weeks old is a sign it should have been raised sooner.
 
 ### Weekly review
 
-Friday to Sunday, the page row shows a "Wochenabschluss" (`W`): Jira Aufträge the
+Friday to Sunday, the tab row shows a "Wochenabschluss" (`W`): Jira Aufträge the
 team resolved this week, todos done, wins, meetings held; what's overdue or
 has been waiting for more than a week; and per person, the gaps that don't
 announce themselves — no 1:1 in two weeks, no journal entry in 30 days,
@@ -275,7 +277,7 @@ for the team's Aufträge resolved in the last 7 days). Exports as Markdown.
 
 ### Daily shutdown
 
-From noon on, the page row shows a "Tagesabschluss" (`F`): a five-minute ritual to
+From noon on, the tab row shows a "Tagesabschluss" (`F`): a five-minute ritual to
 stop carrying work home. First a brain dump, one line per thought, with a
 soft timer and a few prompts. Then every thought gets a place in structures
 that already exist: a todo for the next workday (the default), a point for

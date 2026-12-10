@@ -42,7 +42,7 @@ function renderMeetingFocusHead(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
   return `
     <div class="mf-head">
-      <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
+      <button type="button" class="mf-back" onclick="backToMeetingList('${esc(m.id)}')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
       <div class="mf-title">
         ${person
           ? `<button type="button" class="mf-person-link" onclick="openPersonById('${person.id}')" title="Zu ${esc(person.name)}">${personAvatar(person, 'sm')}<span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span></button>`
@@ -349,7 +349,7 @@ document.addEventListener('keydown', e => {
   if (!m) return;
   // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js.
   const map = {
-    Escape: () => navigate('meetings'),
+    Escape: () => backToMeetingList(m.id),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
     Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
@@ -359,5 +359,7 @@ document.addEventListener('keydown', e => {
   };
   if (!map[e.key]) return;
   e.preventDefault();
+  // Sonst schliesst das allgemeine Esc (js/ui.js) die Liste gleich wieder.
+  if (e.key === 'Escape') e.stopImmediatePropagation();
   map[e.key]();
 });

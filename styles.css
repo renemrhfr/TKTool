@@ -5203,7 +5203,7 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-menu-note { color: var(--text-muted); font-size: 12px; }
 
 /* Blaetter m/r/i: gleiche Form wie Anwesenheit (v), mittig */
-.modal.modal-sheet { max-width: min(1180px, 96vw); width: 100%; max-height: 86vh; overflow-y: auto; }
+.modal.modal-sheet { max-width: min(1240px, 96vw); width: 100%; max-height: 86vh; overflow-y: auto; }
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .sheet-tab { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .sheet-tab.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
@@ -5651,3 +5651,35 @@ body[data-theme] .theme-menu.settings-sheet .theme-menu-section { align-content:
 .page-head:not(.page-head-reviews) .page-menu-item { font-size: 12px; padding: 2px 6px 2px 3px; color: var(--text-muted); }
 .page-head:not(.page-head-reviews) .page-menu-item.is-on { color: var(--text); }
 .page-head-reviews .page-menu { margin-left: -4px; }
+
+/* Seitenblatt: fruehere Seiten (Archiv, Team, Notizen, Abschluesse, offenes
+   Meeting) im selben Blatt wie v/o/m…, ueber der Uebersicht (js/nav.js). */
+.ps-bg { height: calc(100vh - var(--main-padding-y, 28px)); overflow: hidden; }
+.ps-scrim { position: fixed; inset: 0; z-index: 190; background: color-mix(in srgb, var(--bg) 55%, rgba(0, 0, 0, 0.55)); backdrop-filter: blur(3px); }
+.modal.ps-card { position: fixed; inset: 8vh 0 auto 0; margin: 0 auto; z-index: 200; width: min(1180px, 96vw); max-width: none; max-height: 86vh; overflow-y: auto; }
+.ps-body > .page-head.is-in-sheet { margin: 2px 0 14px; }
+.ps-body > .page-head.is-in-sheet .page-head-title { font-size: 18px; }
+.ps-card.is-rising { animation: sheet-up 120ms cubic-bezier(.2,.8,.2,1); }
+.ps-scrim.is-rising { animation: page-enter-home 110ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .ps-card.is-rising, .ps-scrim.is-rising { animation: none; } }
+
+/* Meetings-Reiter (m): Tastaturliste */
+.mt-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .mt-cols { grid-template-columns: 1fr; } }
+.mt-list .card-header { display: flex; align-items: center; justify-content: space-between; }
+.mt-new { display: inline-flex; gap: 12px; }
+.mt-group + .mt-group { margin-top: 8px; }
+.mt-row { display: grid; grid-template-columns: 82px 52px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.mt-row:hover { background: var(--surface-hover); }
+.mt-date { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt-fmt { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .02em; }
+.mt-fmt-1\:1 { color: var(--accent); }
+.mt-main { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.mt-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-meta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-side { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+.mt-hint { padding: 8px 10px 2px; font-size: 12.5px; }
+body[data-theme] .main > .ps-scrim { max-width: none; margin: 0; }
+body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: none; margin: 0 auto; }
+.sheet-tabs { gap: 2px; }
+.sheet-tab { padding: 3px 7px 3px 3px; }

@@ -5287,7 +5287,7 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-menu-note { color: var(--text-muted); font-size: 12px; }
 
 /* Blaetter m/r/i: gleiche Form wie Anwesenheit (v), mittig */
-.modal.modal-sheet { max-width: min(1180px, 96vw); width: 100%; max-height: 86vh; overflow-y: auto; }
+.modal.modal-sheet { max-width: min(1240px, 96vw); width: 100%; max-height: 86vh; overflow-y: auto; }
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .sheet-tab { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 4px 8px 4px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .sheet-tab.is-on { border-color: var(--border); background: var(--surface-hover); color: var(--text); font-weight: 600; }
@@ -5735,6 +5735,38 @@ body[data-theme] .theme-menu.settings-sheet .theme-menu-section { align-content:
 .page-head:not(.page-head-reviews) .page-menu-item { font-size: 12px; padding: 2px 6px 2px 3px; color: var(--text-muted); }
 .page-head:not(.page-head-reviews) .page-menu-item.is-on { color: var(--text); }
 .page-head-reviews .page-menu { margin-left: -4px; }
+
+/* Seitenblatt: fruehere Seiten (Archiv, Team, Notizen, Abschluesse, offenes
+   Meeting) im selben Blatt wie v/o/m…, ueber der Uebersicht (js/nav.js). */
+.ps-bg { height: calc(100vh - var(--main-padding-y, 28px)); overflow: hidden; }
+.ps-scrim { position: fixed; inset: 0; z-index: 190; background: color-mix(in srgb, var(--bg) 55%, rgba(0, 0, 0, 0.55)); backdrop-filter: blur(3px); }
+.modal.ps-card { position: fixed; inset: 8vh 0 auto 0; margin: 0 auto; z-index: 200; width: min(1180px, 96vw); max-width: none; max-height: 86vh; overflow-y: auto; }
+.ps-body > .page-head.is-in-sheet { margin: 2px 0 14px; }
+.ps-body > .page-head.is-in-sheet .page-head-title { font-size: 18px; }
+.ps-card.is-rising { animation: sheet-up 120ms cubic-bezier(.2,.8,.2,1); }
+.ps-scrim.is-rising { animation: page-enter-home 110ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .ps-card.is-rising, .ps-scrim.is-rising { animation: none; } }
+
+/* Meetings-Reiter (m): Tastaturliste */
+.mt-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .mt-cols { grid-template-columns: 1fr; } }
+.mt-list .card-header { display: flex; align-items: center; justify-content: space-between; }
+.mt-new { display: inline-flex; gap: 12px; }
+.mt-group + .mt-group { margin-top: 8px; }
+.mt-row { display: grid; grid-template-columns: 82px 52px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.mt-row:hover { background: var(--surface-hover); }
+.mt-date { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt-fmt { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .02em; }
+.mt-fmt-1\:1 { color: var(--accent); }
+.mt-main { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.mt-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-meta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-side { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+.mt-hint { padding: 8px 10px 2px; font-size: 12.5px; }
+body[data-theme] .main > .ps-scrim { max-width: none; margin: 0; }
+body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: none; margin: 0 auto; }
+.sheet-tabs { gap: 2px; }
+.sheet-tab { padding: 3px 7px 3px 3px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -7519,7 +7551,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.151';
+const APP_VERSION = '1.0.152';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -9747,9 +9779,16 @@ function sudoLockedPlaceholder(label = 'Interner Bereich') {
 }
 
 function navigate(view, state = {}) {
+  // Die Meeting-Liste ist ein Reiter im Blatt (m), keine eigene Seite mehr.
+  if (view === 'meetings') {
+    if (isPageSheetView(currentView)) navigate(baseView);
+    openSheet('meetings');
+    return;
+  }
   const previousView = currentView;
   const preserveMeetingState = previousView.startsWith('meetings') && view.startsWith('meetings');
   currentView = view;
+  if (!isPageSheetView(view)) baseView = view;
   viewState = preserveMeetingState
     ? {
         meetingQuery: viewState.meetingQuery,
@@ -9760,28 +9799,50 @@ function navigate(view, state = {}) {
     : state;
   resetScrollOnNextRender = true;
   render();
-  if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
+  const wasSheet = isPageSheetView(previousView) || pageSheetFromOverlay;
+  pageSheetFromOverlay = false;
+  if (isPageSheetView(view)) { if (!wasSheet) animatePageSheet(); }
+  else if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
 }
 
 // ============================================================
-// SEITEN — keine Seitenleiste mehr: die Uebersicht ist der Startbildschirm,
-// jede andere Seite liegt eine Grossbuchstaben-Taste entfernt (Shift =
-// "ganze Seite"; die Kleinbuchstaben oeffnen Reiter im Blatt, js/sheets.js).
-// Esc fuehrt von jeder Seite zurueck auf die Uebersicht.
+// SEITEN — keine Seitenleiste: die Uebersicht ist der Startbildschirm.
+// Alles ausser dem Teamboard geht als Blatt mit einer gemeinsamen
+// Reiterzeile auf (js/sheets.js). Die frueheren Seiten (Archiv, Team,
+// Notizen, Abschluesse, ein offenes Meeting) werden dafuer in ein Blatt ueber
+// der Uebersicht gerendert ("Seitenblatt"); Esc fuehrt zurueck.
+// Kleinbuchstaben = schnelle Blaetter, Grossbuchstaben = fruehere Seiten.
 // ============================================================
 const PAGES = [
-  { key: 'O', view: 'overview', label: 'Aufgaben' },
-  { key: 'B', view: 'planung', label: 'Teamboard' },
-  { key: 'M', view: 'meetings', label: 'Meetings' },
+  { key: 'O', view: 'overview', label: 'Archiv', title: 'Aufgaben-Archiv' },
   { key: 'T', view: 'team', label: 'Team' },
   { key: 'N', view: 'notizen', label: 'Notizen' },
   // Abschluesse stehen nur zur passenden Zeit in der Zeile, die Taste gilt immer.
-  { key: 'F', view: 'abschluss', label: 'Tagesabschluss', short: 'Feierabend', when: () => isShutdownTime() },
-  { key: 'W', view: 'woche', label: 'Wochenabschluss', short: 'Woche', when: () => isWeekReviewDay() },
+  { key: 'F', view: 'abschluss', label: 'Feierabend', title: 'Tagesabschluss', when: () => isShutdownTime() },
+  { key: 'W', view: 'woche', label: 'Woche', title: 'Wochenabschluss', when: () => isWeekReviewDay() },
+  { key: 'B', view: 'planung', label: 'Teamboard', full: true },
 ];
+const PAGE_SHEET_VIEWS = ['overview', 'team', 'notizen', 'abschluss', 'woche', 'meetings'];
+let baseView = 'reviews';
+let pageSheetFromOverlay = false;
+
+function isPageSheetView(view) {
+  return PAGE_SHEET_VIEWS.includes(String(view).split(':')[0]);
+}
+
+function isPageSheetOpen() {
+  return isPageSheetView(currentView);
+}
+
+// Von einem Blatt-Reiter auf eine fruehere Seite: ohne neues Hochfahren.
+function openPageTab(view) {
+  if (isOverlayOpen()) { pageSheetFromOverlay = true; overlayReturn = null; closeOverlay(); }
+  navigate(view);
+}
 
 function goHome() {
-  if (currentView !== 'reviews') navigate('reviews');
+  if (isPageSheetView(currentView)) navigate(baseView);
+  else if (currentView !== 'reviews') navigate('reviews');
 }
 
 // Kurz und funktional: die neue Seite faehrt von unten herein, die
@@ -9793,14 +9854,22 @@ function animatePageEnter(home) {
   app.classList.add(home ? 'is-entering-home' : 'is-entering');
 }
 
+function animatePageSheet() {
+  document.querySelector('#app .ps-card')?.classList.add('is-rising');
+  document.querySelector('#app .ps-scrim')?.classList.add('is-rising');
+}
+
+// Zeile oben auf Uebersicht und Teamboard: dieselben Namen und Tasten wie
+// die Reiter im Blatt.
 function renderPageMenu(view) {
   const base = view.split(':')[0];
   const shown = PAGES.filter(p => !p.when || p.when() || p.view === base);
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
+  const item = (key, label, onclick, on, extra = '') => `<button type="button" class="page-menu-item ${on ? 'is-on' : ''}" onclick="${onclick}" title="${esc(label)} (${esc(key)})"><kbd>${esc(key)}</kbd><span>${esc(label)}</span>${extra}</button>`;
   return `<nav class="page-menu" aria-label="Seiten">
-    ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
-    <button type="button" class="page-menu-item" onclick="openSheet('contacts')" title="Kontakte (c)"><kbd>c</kbd><span>Kontakte</span></button>
-    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Einstellungen</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
+    ${shown.map(p => item(p.key, p.label, `navigate('${p.view}')`, p.view === base, dot(p))).join('')}
+    ${item('c', 'Kontakte', "openSheet('contacts')", false)}
+    ${item(',', 'Einstellungen', "openSheet('settings')", false, window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : '')}
   </nav>`;
 }
 
@@ -9812,17 +9881,25 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape') {
-    // Meeting-Fokus geht erst zur Meeting-Liste (js/meetingfocus.js).
+    // Ein offenes Meeting geht erst zur Meeting-Liste (js/meetingfocus.js).
     if (isOverlayOpen() || currentView === 'reviews' || currentView.startsWith('meetings:detail')) return;
     e.preventDefault();
     goHome();
+    return;
+  }
+  if (e.key === 'Tab' && isPageSheetOpen() && !isOverlayOpen()) {
+    e.preventDefault();
+    cycleSheet(e.shiftKey ? -1 : 1);
     return;
   }
   const page = PAGES.find(p => p.key === e.key);
   if (!page) return;
   if (isOverlayOpen()) {
     if (!isSheetOpen()) return;
-    closeOverlay();
+    e.preventDefault();
+    if (page.full) { overlayReturn = null; closeOverlay(); navigate(page.view); }
+    else openPageTab(page.view);
+    return;
   }
   e.preventDefault();
   if (currentView.split(':')[0] === page.view) goHome();
@@ -9873,7 +9950,7 @@ function restoreScrollState(snapshot) {
 const PAGE_TITLES = {
   reviews: 'Übersicht',
   planung: 'Teamboard',
-  overview: 'Aufgaben',
+  overview: 'Aufgaben-Archiv',
   meetings: 'Meetings',
   team: 'Team',
   notizen: 'Notizen',
@@ -9926,37 +10003,61 @@ function renderPageHead(view) {
       : view === 'abschluss'
         ? `<div class="page-head-side">${renderShutdownStepper()}</div>`
         : `<div class="page-head-actions">${renderPageHeadActions(view)}</div>`;
+  // Im Seitenblatt stehen die Reiter oben im Blatt, hier nur Titel + Aktionen.
+  const inSheet = isPageSheetView(view);
   return `
-    <div class="page-head page-head-${view}">
+    <div class="page-head page-head-${view}${inSheet ? ' is-in-sheet' : ''}">
       ${isDashboard ? '' : `<div class="page-head-titlebox">
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
-        <h1 class="page-head-title"><button type="button" class="page-back" onclick="goHome()" title="Zurück zur Übersicht (Esc)"><kbd>Esc</kbd></button>${esc(title)}</h1>
+        <h1 class="page-head-title">${esc(title)}</h1>
       </div>`}
-      ${renderPageMenu(view)}
+      ${inSheet ? '' : renderPageMenu(view)}
       ${side}
     </div>
   `;
+}
+
+function renderViewHtml(view, init = false) {
+  const later = fn => { if (init) setTimeout(fn, 0); };
+  switch (view) {
+    case 'overview': return renderOverview();
+    case 'team': case 'team:detail': return renderTeam();
+    case 'meetings:detail': later(initPrepBulletsAutoResize); return renderMeetings();
+    case 'reviews': return renderReviews();
+    case 'planung': return renderTeamboard();
+    case 'notizen': later(initNotesView); return renderNotes();
+    case 'woche': return renderWeeklyReview();
+    case 'abschluss': later(initShutdownView); return renderShutdown();
+    default: return renderReviews();
+  }
+}
+
+// Der Hintergrund eines Seitenblatts ist nur Kulisse: ohne ids (sonst
+// doppelt) und inert, also weder klick- noch fokussierbar.
+function renderSheetBackdrop(view) {
+  const html = renderPageHead(view.split(':')[0]) + renderViewHtml(view);
+  return html.replace(/\s(id|for)="[^"]*"/g, '');
 }
 
 function render() {
   const app = document.getElementById('app');
   const scrollState = resetScrollOnNextRender ? null : captureScrollState();
   resetScrollOnNextRender = false;
-  app.dataset.view = currentView.split(':')[0];
-  switch (currentView) {
-    case 'overview': app.innerHTML = renderOverview(); break;
-    case 'team': app.innerHTML = renderTeam(); break;
-    case 'team:detail': app.innerHTML = renderTeam(); break;
-    case 'meetings': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
-    case 'meetings:detail': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
-    case 'reviews': app.innerHTML = renderReviews(); break;
-    case 'planung': app.innerHTML = renderTeamboard(); break;
-    case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
-    case 'woche': app.innerHTML = renderWeeklyReview(); break;
-    case 'abschluss': app.innerHTML = renderShutdown(); setTimeout(initShutdownView, 0); break;
-    default: app.innerHTML = renderReviews();
+  const base = currentView.split(':')[0];
+  app.dataset.view = base;
+  if (isPageSheetView(currentView)) {
+    const tab = base === 'meetings' ? 'meetings' : base;
+    const head = currentView.startsWith('meetings:detail') ? '' : renderPageHead(base);
+    app.innerHTML = `
+      <div class="ps-bg" inert aria-hidden="true">${renderSheetBackdrop(baseView)}</div>
+      <div class="ps-scrim" onclick="goHome()"></div>
+      <div class="modal modal-sheet ps-card" role="dialog" aria-label="${esc(PAGE_TITLES[base] || '')}">
+        <div class="modal-header">${renderSheetTabs(tab)}<button class="modal-close" onclick="goHome()" title="Schließen (Esc)">&#x2715;</button></div>
+        <div class="modal-body sheet-body ps-body">${head}${renderViewHtml(currentView, true)}</div>
+      </div>`;
+  } else {
+    app.innerHTML = renderPageHead(base) + renderViewHtml(currentView, true);
   }
-  app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
   if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);
@@ -14020,9 +14121,10 @@ function openTriageHelp() {
     ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
     ['c', 'Kontakte: tippen sucht, ⏎ legt neu an'],
     [',', 'Einstellungen: Theme, Backup, Import, Updates'],
-    ['Tab', 'im Blatt: nächster Reiter (v o m r i q c ,)'],
+    ['Tab', 'im Blatt: nächster Reiter'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
-    ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
+    ['m', 'Meetings: Liste, ⏎ öffnet, / sucht in allen'],
+    ['r / i', 'Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen · im Blatt: diesen Reiter filtern'],
     ['?', 'diese Hilfe'],
   ];
@@ -14057,7 +14159,7 @@ function openTriageHelp() {
       <div class="one-on-one-point-hint" style="margin-bottom:12px">Jede Taste hat genau eine Bedeutung: Buchstaben wirken auf das Gewählte, Neues beginnt immer mit der <kbd>␣</kbd> Leertaste.</div>
       <div class="ov-help-cols">
         <div><div class="form-label">Bewegen</div>${tbl(nav)}<div class="form-label" style="margin-top:12px">Abarbeiten</div>${tbl(act)}</div>
-        <div><div class="form-label">Seiten (Shift + Taste)</div>${tbl([...PAGES.map(pg => [pg.key, pg.label]), ['Esc', 'zurück zur Übersicht']])}
+        <div><div class="form-label">Weitere Reiter (Großbuchstaben)</div>${tbl([...PAGES.map(pg => [pg.key, (pg.title || pg.label) + (pg.full ? ' (ganze Seite)' : '')]), ['Esc', 'zurück zur Übersicht']])}
           <div class="form-label" style="margin-top:12px">Erfassen</div>${tbl(add)}
           <div class="form-label" style="margin-top:12px">Zeichen</div>
           <div class="ov-help-sigs"><span><b class="ov-glyph is-danger">‼</b> heute kümmern</span><span><b class="ov-glyph is-warn">!</b> im Blick</span>
@@ -14784,10 +14886,10 @@ document.addEventListener('keydown', e => {
 
 const SHEETS = {
   v: { id: 'presence', label: 'Anwesenheit' },
-  o: { id: 'todos', label: 'Alle Todos' },
-  m: { id: 'meetings', label: 'Meetings & Events' },
-  r: { id: 'mrs', label: 'Merge Requests' },
-  i: { id: 'impact', label: 'Impact & Focus' },
+  o: { id: 'todos', label: 'Todos' },
+  m: { id: 'meetings', label: 'Meetings' },
+  r: { id: 'mrs', label: 'MRs' },
+  i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
   c: { id: 'contacts', label: 'Kontakte' },
   ',': { id: 'settings', label: 'Einstellungen' },
@@ -14907,17 +15009,9 @@ function renderSheetBody(id) {
           </div>`).join('')}
       </div>
       <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
-        <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
+        <button class="ov-link" type="button" onclick="openPageTab('overview')"><kbd>O</kbd> Archiv →</button></div>`;
   }
-  if (id === 'meetings') {
-    const { meetings, markers } = sheetUpcoming();
-    return `
-      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Nächste Meetings</span>
-        <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
-        ${renderReviewMeetingList(sheetFilter ? meetings : meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
-      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(sheetFilter ? markers : markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
-  }
+  if (id === 'meetings') return renderMeetingSheet();
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'links') {
     const links = (data.dashboardLinks || []).filter(l => l.title && l.url);
@@ -15067,10 +15161,81 @@ function flashSelection() {
   el.classList.add('is-flash');
 }
 
+// ------------------------------------------------------------
+// MEETINGS — eine Tastaturliste statt eigener Seite: heute, kommend, ohne
+// Datum, zuletzt; rechts die Events. / sucht in allen Meetings (Titel,
+// Personen, Mitschrift), ⏎ oeffnet das Meeting.
+// ------------------------------------------------------------
+const MEETING_SHEET_RECENT_DAYS = 30;
+
+function meetingSearchText(m) {
+  return [meetingDisplayTitle(m), m.title, meetingFormatLabel(m), ...meetingParticipantIds(m).map(personName), m.notes, m.prep]
+    .filter(x => typeof x === 'string').join(' ');
+}
+
+function meetingSheetGroups() {
+  const today = todayStr();
+  const from = dateShift(today, -MEETING_SHEET_RECENT_DAYS);
+  const all = data.meetings.filter(m => !sheetFilter || sheetFilterMatch(meetingSearchText(m)));
+  const asc = (a, b) => (a.date || '').localeCompare(b.date || '');
+  return [
+    { id: 'today', label: 'Heute', list: all.filter(m => m.date === today).sort(asc) },
+    { id: 'next', label: 'Kommend', list: all.filter(m => m.date > today).sort(asc) },
+    { id: 'undated', label: 'Ohne Datum', list: all.filter(m => !m.date) },
+    { id: 'past', label: sheetFilter ? 'Vergangen' : `Letzte ${MEETING_SHEET_RECENT_DAYS} Tage`,
+      list: all.filter(m => m.date && m.date < today && (sheetFilter || m.date >= from)).sort((a, b) => asc(b, a)) },
+  ];
+}
+
+function renderMeetingSheetRow(m) {
+  const fmt = meetingFormatLabel(m);
+  const people = meetingParticipantIds(m);
+  const follow = meetingItems(m.id).filter(i => i.status !== 'done').length;
+  const prep = parsePrepBullets(m.prep).filter(b => !b.done && b.text.trim()).length;
+  const meta = [
+    m.type === 'oneOnOne' ? '' : people.length ? `${people.length} Personen` : '',
+    prep ? `${prep} Punkt${prep === 1 ? '' : 'e'} vorbereitet` : '',
+    follow ? `${follow} offen` : '',
+  ].filter(Boolean).join(' · ');
+  const when = m.date ? meetingRelativeDate(m.date) : '';
+  const date = m.date ? `${formatWeekdayShort(m.date)} ${formatDateShort(m.date)}` : '';
+  return `<div class="mt-row" role="button" tabindex="-1" onclick="openMeetingDetail('${m.id}')">
+      <span class="mt-date">${esc(date || '––')}</span>
+      <span class="mt-fmt mt-fmt-${esc(fmt)}">${esc(fmt === 'standup' ? 'STU' : fmt.toUpperCase())}</span>
+      <span class="mt-main"><span class="mt-title">${meetingDisplayTitle(m)}</span>${meta ? `<span class="mt-meta">${esc(meta)}</span>` : ''}</span>
+      <span class="mt-side">${m.date ? esc(when !== date ? when : '') : `<button class="btn btn-secondary btn-sm" type="button" onclick="event.stopPropagation();openScheduleMeetingDate('${m.id}')">Einplanen</button>`}</span>
+    </div>`;
+}
+
+function renderMeetingSheet() {
+  const groups = meetingSheetGroups();
+  const { markers } = sheetUpcoming();
+  const shown = groups.filter(g => g.list.length || g.id === 'today');
+  return `
+    <div class="mt-cols">
+      <div class="card mt-list review-schedule-card">
+        <div class="card-header"><span class="card-title">Meetings</span>
+          <span class="mt-new">
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openTodayStandup()">+ Standup</button>
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openMeetingForm('oneOnOne')">+ 1:1</button>
+            <button class="ov-link" type="button" onclick="overlayReturn=()=>openSheet('meetings');openMeetingForm('meeting')">+ Meeting</button>
+          </span></div>
+        ${shown.map(g => `
+          <div class="mt-group">
+            <div class="ov-group-head"><span class="ov-group-title">${esc(g.label)}${g.list.length ? ` <span class="ov-count">${g.list.length}</span>` : ''}</span></div>
+            ${g.list.length ? g.list.map(renderMeetingSheetRow).join('') : '<div class="ov-empty">Heute keine Meetings.</div>'}
+          </div>`).join('')}
+        ${sheetFilter ? '' : '<div class="mt-hint mf-muted">Ältere Meetings: <kbd>/</kbd> sucht in allen</div>'}
+      </div>
+      <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
+        ${renderReviewMarkerList(sheetFilter ? markers : markers.slice(0, 10), 'Keine kommenden Events')}</div>
+    </div>${SHEET_ROW_FOOT}`;
+}
+
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
+const SHEET_ROW_SEL = '.review-meeting-row, .mt-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
 const SHEET_COL_SEL = '.review-due-section, .review-schedule-card, .theme-menu-section';
 const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
@@ -15179,14 +15344,49 @@ document.addEventListener('click', e => {
 
 // Ein Modal, viele Reiter: die Taste springt auf ihren Reiter, Tab und
 // Shift+Tab wechseln, dieselbe Taste oder Esc schliesst.
+// Eine Reiterzeile fuer alles: schnelle Blaetter (Kleinbuchstaben) und die
+// frueheren Seiten (Grossbuchstaben, js/nav.js). Das Teamboard bleibt
+// Vollbild und steht deshalb nicht hier.
+function sheetTabList() {
+  const page = key => {
+    const p = PAGES.find(x => x.key === key);
+    return { key, page: p.view, label: p.label, when: p.when };
+  };
+  const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
+  return [sheet('v'), sheet('o'), page('O'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
+    page('T'), page('N'), page('F'), page('W'), sheet(',')];
+}
+
+function activeTabId() {
+  if (isSheetOpen() && openSheetId) return openSheetId;
+  if (isPageSheetView(currentView)) { const b = currentView.split(':')[0]; return b === 'meetings' ? 'meetings' : b; }
+  return openSheetId;
+}
+
 function renderSheetTabs(id) {
-  return `<span class="sheet-tabs">${Object.entries(SHEETS).map(([k, s]) => `<button type="button" class="sheet-tab ${s.id === id ? 'is-on' : ''}" onclick="openSheet('${s.id}')"><kbd>${k}</kbd>${esc(s.label)}</button>`).join('')}</span>`;
+  return `<span class="sheet-tabs">${sheetTabList().filter(t => !t.when || t.when() || t.page === id).map(t => {
+    const tid = t.sheet || t.page;
+    const go = t.sheet ? `openSheet('${t.sheet}')` : `openPageTab('${t.page}')`;
+    return `<button type="button" class="sheet-tab ${tid === id ? 'is-on' : ''}" onclick="${go}"><kbd>${esc(t.key)}</kbd>${esc(t.label)}</button>`;
+  }).join('')}</span>`;
 }
 
 function cycleSheet(delta) {
-  const ids = Object.values(SHEETS).map(s => s.id);
-  const i = ids.indexOf(openSheetId);
-  openSheet(ids[(i + delta + ids.length) % ids.length]);
+  const tabs = sheetTabList().filter(t => !t.when || t.when());
+  const cur = activeTabId();
+  const i = Math.max(0, tabs.findIndex(t => (t.sheet || t.page) === cur));
+  const next = tabs[(i + delta + tabs.length) % tabs.length];
+  if (next.sheet) openSheet(next.sheet); else openPageTab(next.page);
+}
+
+// Aus einem Seitenblatt (Team, Notizen …) in ein schnelles Blatt: die
+// Seite verschwindet ohne Animation, das Blatt steht an derselben Stelle.
+function leavePageSheet() {
+  if (!isPageSheetView(currentView)) return;
+  currentView = baseView;
+  viewState = {};
+  resetScrollOnNextRender = true;
+  render();
 }
 
 function renderSheet(id) {
@@ -15204,6 +15404,7 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
+  leavePageSheet();
   if (openSheetId !== id) { sheetRowIndex = -1; resetSheetFilter(); }
   openSheetId = id;
   const modal = document.getElementById('modal');
@@ -15297,6 +15498,14 @@ document.addEventListener('keydown', e => {
   openSheet(sheet.id);
 }, true);
 
+// Esc im offenen Meeting: zurueck in die Liste, das Meeting bleibt gewaehlt.
+function backToMeetingList(meetingId) {
+  openSheet('meetings');
+  const rows = sheetRows();
+  const i = rows.findIndex(r => (r.getAttribute('onclick') || '').includes(`'${meetingId}'`));
+  if (i >= 0) { sheetRowIndex = i; markSheetRow(); }
+}
+
 </script>
 <script data-source="./js/meetingfocus.js">
 // ============================================================
@@ -15343,7 +15552,7 @@ function renderMeetingFocusHead(m) {
   const person = m.personId ? data.persons.find(p => p.id === m.personId) : null;
   return `
     <div class="mf-head">
-      <button type="button" class="mf-back" onclick="navigate('meetings')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
+      <button type="button" class="mf-back" onclick="backToMeetingList('${esc(m.id)}')" title="Zur Meeting-Liste (Esc)"><kbd>Esc</kbd> Meetings</button>
       <div class="mf-title">
         ${person
           ? `<button type="button" class="mf-person-link" onclick="openPersonById('${person.id}')" title="Zu ${esc(person.name)}">${personAvatar(person, 'sm')}<span class="mf-title-text">${esc(meetingDisplayTitle(m))}</span></button>`
@@ -15650,7 +15859,7 @@ document.addEventListener('keydown', e => {
   if (!m) return;
   // Erfassen (Leertaste, dann t/w/h/c/p/m) steckt in quickadd.js.
   const map = {
-    Escape: () => navigate('meetings'),
+    Escape: () => backToMeetingList(m.id),
     j: () => isStandupMeeting(m) && mfMovePerson(1),
     k: () => isStandupMeeting(m) && mfMovePerson(-1),
     Enter: () => isStandupMeeting(m) && (mfPersonIdx >= 0 ? mfEnterPerson() : mfStartRound()),
@@ -15660,6 +15869,8 @@ document.addEventListener('keydown', e => {
   };
   if (!map[e.key]) return;
   e.preventDefault();
+  // Sonst schliesst das allgemeine Esc (js/ui.js) die Liste gleich wieder.
+  if (e.key === 'Escape') e.stopImmediatePropagation();
   map[e.key]();
 });
 
@@ -15716,8 +15927,8 @@ function spotResults(raw) {
 
   // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
   const places = [
-    ...PAGES.map(pg => ({ code: pg.key, title: pg.label, meta: `Seite · Shift+${pg.key}`, open: () => navigate(pg.view) })),
-    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Blatt · Taste ${k}`, open: () => openSheet(sh.id) })),
+    ...PAGES.map(pg => ({ code: pg.key, title: pg.title || pg.label, meta: `Taste ${pg.key}`, open: () => navigate(pg.view) })),
+    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Taste ${k}`, open: () => openSheet(sh.id) })),
   ];
   add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
 
