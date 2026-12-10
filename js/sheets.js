@@ -525,6 +525,13 @@ function activeTabId() {
   return openSheetId;
 }
 
+// Position eines Reiters in der Reiterzeile (fuer die Gleitrichtung).
+function sheetTabIndex(id) {
+  const base = String(id || '').split(':')[0];
+  const tid = { contacts: 'team', overview: 'todos' }[base] || base;
+  return sheetTabList().findIndex(t => (t.sheet || t.page) === tid);
+}
+
 function renderSheetTabs(id) {
   return `<span class="sheet-tabs">${sheetTabList().filter(t => !t.when || t.when() || t.page === id).map(t => {
     const tid = t.sheet || t.page;
@@ -567,7 +574,12 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
+  // Kommt man von einem anderen Reiter (Blatt oder Seitenblatt), gleitet nur
+  // der Inhalt in Richtung des Wechsels; sonst faehrt das Blatt hoch.
+  const fromPage = isPageSheetView(currentView);
+  const fromIdx = fromPage ? sheetTabIndex(currentView) : isSheetOpen() || (typeof isPresenceOpen === 'function' && isPresenceOpen()) ? sheetTabIndex(activeTabId()) : -1;
   leavePageSheet();
+  if (fromPage) document.getElementById('overlay').classList.add('is-tab-open');
   if (openSheetId !== id) { sheetRowIndex = -1; resetSheetFilter(); }
   openSheetId = id;
   const modal = document.getElementById('modal');
@@ -576,6 +588,8 @@ function openSheet(id) {
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
+  const toIdx = sheetTabIndex(id);
+  if (fromIdx >= 0 && fromIdx !== toIdx) animateTabIn(modal.querySelector('.sheet-body'), toIdx < fromIdx ? -1 : 1);
   applySheetFilter();
   if (sheetRowIndex >= 0) markSheetRow();
   else if (id === 'contacts' || id === 'team') focusContactInput();

@@ -5583,8 +5583,6 @@ button.ov-links-label { border: 0; background: none; padding: 0; font: inherit; 
 button.spot-more, .spot-foot-btn { border: 0; background: none; font: inherit; color: var(--text-muted); cursor: pointer; padding: 0; }
 button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 .pr-range { font-size: 12.5px; color: var(--text-muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
-.modal.is-swap { animation: modal-swap .24s cubic-bezier(.2,.8,.2,1); }
-@keyframes modal-swap { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 /* Meeting-Titel: eigene Vorschlagsliste (js/capture.js) */
 .title-suggest-wrap { position: relative; }
 .title-suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; display: flex; flex-direction: column; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 24px rgba(0,0,0,.14); }
@@ -5613,17 +5611,60 @@ button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 .page-menu-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .page-menu-dot.is-update { background: var(--warning); }
 
-/* Übergänge: kurz (unter 150 ms) und nur, um zu zeigen, wo man ist. */
-@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes page-enter-home { from { opacity: .4; } to { opacity: 1; } }
-@keyframes sheet-up { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+/* Übergänge im visionOS-Stil: Federkurven, leichte Tiefe (Scale) und
+   Unschärfe beim Hereinkommen, der Hintergrund tritt per Blur/Dimmen
+   zurück. Sichtbar ist alles in ~150 ms (Deckkraft), nur die Bewegung
+   schwingt länger aus. Nichts davon blockiert Eingaben: der Zustand wechselt
+   sofort, Ausblenden läuft über eine inerte Kopie (js/motion.js). */
+:root {
+  --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: var(--ease-out-soft);
+  --ease-spring-soft: var(--ease-out-soft);
+  --motion-in: 420ms;
+  --motion-fade: 150ms;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Gedämpfte Feder, ~5 % Überschwingen bzw. ~0,5 % für Großes. */
+    --ease-spring: linear(0, 0.155, 0.448, 0.719, 0.907, 1.01, 1.05, 1.053, 1.04, 1.024, 1.011, 1.002, 0.998, 0.997, 0.997, 0.998, 0.999, 1, 1, 1, 1);
+    --ease-spring-soft: linear(0, 0.111, 0.325, 0.538, 0.71, 0.834, 0.914, 0.962, 0.988, 1.001, 1.005, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1, 1, 1, 1);
+  }
+}
+@keyframes page-enter { from { transform: translateY(14px) scale(.985); } to { transform: none; } }
+@keyframes page-enter-fade { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+@keyframes page-enter-home { from { opacity: .35; filter: blur(4px); transform: scale(.992); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes sheet-rise { from { transform: translateY(22px) scale(.94); } to { transform: none; } }
+@keyframes sheet-fade { from { opacity: 0; filter: blur(10px); } 60% { filter: blur(1px); } to { opacity: 1; filter: none; } }
+@keyframes sheet-leave { to { opacity: 0; transform: translateY(10px) scale(.96); filter: blur(8px); } }
+@keyframes scrim-in { from { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+@keyframes scrim-leave { to { opacity: 0; } }
+@keyframes tab-in-r { from { opacity: 0; transform: translateX(18px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tab-in-l { from { opacity: 0; transform: translateX(-18px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes sel-flash { from { background: color-mix(in srgb, var(--accent) 32%, transparent); } }
-.main.is-entering { animation: page-enter 130ms cubic-bezier(.2,.8,.2,1); }
-.main.is-entering-home { animation: page-enter-home 110ms ease-out; }
-.overlay.open > .modal { animation: sheet-up 120ms cubic-bezier(.2,.8,.2,1); }
-#modal.modal-sheet .is-kbd-sel.is-flash { animation: sel-flash 140ms ease-out; }
+@keyframes modal-swap { from { opacity: 0; transform: translateX(28px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+.main.is-entering { animation: page-enter var(--motion-in) var(--ease-spring-soft), page-enter-fade var(--motion-fade) ease-out; }
+.main.is-entering-home { animation: page-enter-home 220ms var(--ease-out-soft); }
+.overlay.open { animation: scrim-in 260ms ease-out; }
+.overlay.open > .modal { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 170ms ease-out; transform-origin: 50% 20%; }
+.ps-card.is-rising { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 170ms ease-out; transform-origin: 50% 20%; }
+.ps-scrim.is-rising { animation: scrim-in 260ms ease-out; }
+.overlay.open > .modal.is-swap { animation: modal-swap 320ms var(--ease-spring-soft); }
+/* Reiterwechsel im Blatt (Tab, Buchstabe): nur der Inhalt gleitet. */
+.is-tab-in-r { animation: tab-in-r 260ms var(--ease-spring-soft); }
+.is-tab-in-l { animation: tab-in-l 260ms var(--ease-spring-soft); }
+.overlay.open.is-tab-open, .overlay.open.is-tab-open > .modal { animation: none; }
+/* Ausblenden: inerte Kopie, die echte Oberfläche ist schon weg. */
+.motion-ghost { pointer-events: none !important; }
+.motion-ghost.overlay, .motion-ghost.ps-scrim { animation: scrim-leave 200ms ease-in forwards; }
+.motion-ghost.overlay > .modal, .modal.motion-ghost { animation: sheet-leave 200ms cubic-bezier(.4, 0, 1, 1) forwards; transform-origin: 50% 20%; }
+/* Auswahl: alte Hervorhebung klingt aus, ein Lichtfleck gleitet hinüber. */
+.ov-row, #modal.modal-sheet :is(.review-meeting-row, .mt-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action) { transition: background-color 180ms ease-out, border-color 180ms ease-out, outline-color 180ms ease-out; }
+.sel-glide { position: fixed; left: 0; top: 0; opacity: 0; z-index: 350; pointer-events: none; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 6px 22px color-mix(in srgb, var(--accent) 22%, transparent); will-change: transform, width, height, opacity; }
+#modal.modal-sheet .is-kbd-sel.is-flash { animation: sel-flash 220ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .main.is-entering, .main.is-entering-home, .overlay.open > .modal, .modal.is-swap, #modal.modal-sheet .is-kbd-sel.is-flash { animation: none; }
+  .main.is-entering, .main.is-entering-home, .overlay.open, .overlay.open > .modal, .modal.is-swap, .ps-card.is-rising, .ps-scrim.is-rising, .is-tab-in-r, .is-tab-in-l, #modal.modal-sheet .is-kbd-sel.is-flash { animation: none; }
+  .motion-ghost, .sel-glide { display: none !important; }
 }
 
 /* Kontakte als Reiter (c), js/sheets.js */
@@ -5659,9 +5700,6 @@ body[data-theme] .theme-menu.settings-sheet .theme-menu-section { align-content:
 .modal.ps-card { position: fixed; inset: 8vh 0 auto 0; margin: 0 auto; z-index: 200; width: min(1180px, 96vw); max-width: none; max-height: 86vh; overflow-y: auto; }
 .ps-body > .page-head.is-in-sheet { margin: 2px 0 14px; }
 .ps-body > .page-head.is-in-sheet .page-head-title { font-size: 18px; }
-.ps-card.is-rising { animation: sheet-up 120ms cubic-bezier(.2,.8,.2,1); }
-.ps-scrim.is-rising { animation: page-enter-home 110ms ease-out; }
-@media (prefers-reduced-motion: reduce) { .ps-card.is-rising, .ps-scrim.is-rising { animation: none; } }
 
 /* Meetings-Reiter (m): Tastaturliste */
 .mt-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }

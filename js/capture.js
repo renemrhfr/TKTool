@@ -1708,7 +1708,9 @@ function isOverlayOpen() {
 // Schliessen dorthin zurueck.
 let overlayReturn = null;
 function closeOverlay() {
-  document.getElementById('overlay').classList.remove('open', 'overlay-drawer');
+  if (!overlayReturn && typeof ghostOverlay === 'function') ghostOverlay();
+  else overlayCloseInstant = false;
+  document.getElementById('overlay').classList.remove('open', 'overlay-drawer', 'is-tab-open');
   document.getElementById('modal').className = 'modal';
   const back = overlayReturn;
   overlayReturn = null;
