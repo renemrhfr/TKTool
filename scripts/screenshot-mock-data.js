@@ -99,7 +99,7 @@ function buildMockData(TODAY) {
   const notStarted = new Set(['POL-440', 'POL-445', 'OPS-81']);
   const v264 = { name: '26.04.00.0', releaseDate: wd(10), released: false };
   const v265 = { name: '26.05.00.0', releaseDate: wd(32), released: false };
-  const versionsOf = { 'POL-412': [v264], 'POL-388': [v264], 'POL-430': [v264], 'POL-401': [v265], 'POL-440': [v265], 'POL-460': [v265], 'POL-445': [v265] };
+  const versionsOf = { 'POL-412': [v264], 'POL-388': [v264], 'POL-430': [v264], 'POL-401': [v265], 'POL-440': [v265], 'POL-460': [v265], 'POL-445': [v264] };
   const workSince = { 'POL-412': wd(-6), 'POL-388': wd(-11), 'POL-430': wd(-4), 'POL-401': wd(-12), 'OPS-77': wd(-8), 'POL-460': wd(-3), 'POL-450': wd(-1), 'POL-455': wd(-2), 'POL-377': wd(-9), 'POL-425': wd(-7) };
   const cat = s => (s === 'Offen' ? 'new' : 'indeterminate');
   // Tickets, an denen sich laenger nichts tut (Jira "updated").

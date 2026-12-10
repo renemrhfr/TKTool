@@ -203,7 +203,7 @@ The team is a bar of chips above the list; `1`–`9` opens a person's work in
 full width. Everything that used to sit below is one key away and works on
 every page: `v` who is here when (a three-week grid; enter an absence with
 `@lena 22.12.-2.1. Urlaub`, with live preview), `o` all open todos, `m`
-meetings and events, `r` merge requests, `i` impact and monthly focus, `q`
+meetings and events, `r` merge requests, `z` release radar, `i` impact and monthly focus, `q`
 links, `c` contacts (type to find, `Enter` creates a new one) and `,`
 settings. They are tabs of one sheet; `Tab` switches between them.
 
@@ -214,7 +214,7 @@ on top lists every key (sheets, pages, `,` settings, `?` help, `␣` capture),
 the team chips below it, actions and sync status in a line at the bottom.
 Everything
 except the Teamboard opens as one sheet over it with a shared tab row:
-`v o m r i q ,` for the quick sheets, `c` for people (your team first, `←`/`→` switches to contacts; type to find, `Enter` opens the person, `Esc` goes back), `N`
+`v o m r z i q ,` for the quick sheets, `c` for people (your team first, `←`/`→` switches to contacts; type to find, `Enter` opens the person, `Esc` goes back), `N`
 notes, `F` daily shutdown and `W` weekly review. The task archive (months,
 export) hangs off the todo sheet `o`. `Tab` walks through all of them, `Esc` closes. Only `B`
 (Teamboard) is a full page, because it needs the width. Meetings are a
@@ -242,6 +242,21 @@ existing todos for a topic meeting (also in team meetings); the todo keeps
 its origin, the meeting only references it. With exactly one person in the
 meeting, captured follow-ups default to them. A new meeting of the same
 series (same title) inherits the people and the still-open todos.
+
+### Release radar
+
+`z` shows, per upcoming Fix Version, what still stands between the team and
+the code freeze. The dates come from Jira (`releaseDate`) and from Freeze or
+Release events linked to the version. Every open Auftrag with that version
+gets one line, sorted by risk: `BLK` blocked, `NEU` not started although the
+freeze is close, `CI` red pipeline, `MR` merge request without approval,
+`WEG` someone working on it is away before the freeze, `REL` the date has
+passed and it is still open. MRs and absences only count from ten working
+days before the freeze; six weeks ahead an open MR is normal. The right
+column lists who is away until the release and whether it falls before the
+freeze, plus who has support that month. `Enter` opens the Auftrag,
+`Shift+Enter` Jira. Five working days before the freeze, a `FRZ` line in
+„Braucht dich“ sums it up and `Enter` jumps into the radar.
 
 ### Merge requests
 

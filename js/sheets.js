@@ -11,6 +11,7 @@ const SHEETS = {
   o: { id: 'todos', label: 'Todos' },
   m: { id: 'meetings', label: 'Meetings' },
   r: { id: 'mrs', label: 'MRs' },
+  z: { id: 'release', label: 'Release' },
   i: { id: 'impact', label: 'Impact' },
   q: { id: 'links', label: 'Links' },
   // c zeigt zuerst das Team; im Blatt schaltet ←/→ auf die Kontakte um.
@@ -23,7 +24,7 @@ let openSheetId = null;
 // globale Suche): Suchen in dem, was gerade zu sehen ist. Esc leert.
 let sheetFilter = '';
 let sheetFilterOpen = false;
-const SHEET_FILTER_UNITS = '.review-meeting-row, .review-marker-row, .review-due-item, .sheet-link, .impact-entry, .impact-person-chip, .dashboard-focus-item';
+const SHEET_FILTER_UNITS = '.rr-row, .rr-away, .review-meeting-row, .review-marker-row, .review-due-item, .sheet-link, .impact-entry, .impact-person-chip, .dashboard-focus-item';
 function sheetFilterMatch(text) {
   const words = qaNormalize(sheetFilter).split(/\s+/).filter(Boolean);
   const hay = qaNormalize(text || '');
@@ -135,6 +136,7 @@ function renderSheetBody(id) {
         <button class="ov-link" type="button" onclick="openPageTab('overview')">Archiv, Monate, Export →</button></div>`;
   }
   if (id === 'meetings') return renderMeetingSheet();
+  if (id === 'release') return renderReleaseRadar();
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'links') {
     const links = (data.dashboardLinks || []).filter(l => l.title && l.url);
@@ -397,8 +399,8 @@ function renderMeetingSheet() {
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .mt-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
-const SHEET_COL_SEL = '.review-due-section, .review-schedule-card, .theme-menu-section';
+const SHEET_ROW_SEL = '.review-meeting-row, .mt-row, .rr-row, .rr-away, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
+const SHEET_COL_SEL = '.rr-col, .review-due-section, .review-schedule-card, .theme-menu-section';
 const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
 
@@ -493,7 +495,7 @@ function startCombinedImport() {
 // Vor dem eigentlichen Klick: Blatt schliessen oder Rueckweg merken.
 function prepareSheetRowClick(row, target) {
   const nested = target && target.closest('button, a');
-  const opensDialog = row.classList.contains('review-marker-row') || (nested && nested !== row && row.contains(nested));
+  const opensDialog = row.classList.contains('review-marker-row') || row.dataset.dialog || (nested && nested !== row && row.contains(nested));
   if (opensDialog) { const id = openSheetId; overlayReturn = () => openSheet(id); }
   else closeOverlay();
 }
@@ -515,7 +517,7 @@ function sheetTabList() {
     return { key, page: p.view, label: p.label, when: p.when };
   };
   const sheet = key => ({ key, sheet: SHEETS[key].id, label: SHEETS[key].label });
-  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('i'), sheet('q'), sheet('c'),
+  return [sheet('v'), sheet('o'), sheet('m'), sheet('r'), sheet('z'), sheet('i'), sheet('q'), sheet('c'),
     page('N'), page('F'), page('W'), sheet(',')];
 }
 
@@ -624,6 +626,7 @@ function renderSheetMenu() {
       ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
       ${item('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
+      ${item('z', 'Release', releaseRadarMenuNote(), "openSheet('release')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
       ${item('c', 'Kontakte', '', "openSheet('team')")}
@@ -665,6 +668,10 @@ document.addEventListener('keydown', e => {
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
     if (col) { e.preventDefault(); jumpSheetColumn(col); return; }
     if (e.key === 'g' || e.key === 'G') { e.preventDefault(); edgeSheetColumn(e.key === 'G'); return; }
+    if (e.key === 'Enter' && e.shiftKey && openSheetId === 'release') {
+      const key = rrSelectedKey();
+      if (key && jiraUrl(key)) { e.preventDefault(); e.stopPropagation(); openExternal(jiraUrl(key)); return; }
+    }
     if (e.key === 'Enter' && sheetRowIndex >= 0) {
       const row = sheetRows()[sheetRowIndex];
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }

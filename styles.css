@@ -5540,6 +5540,7 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .qa.is-active .qa-idle, .qa.has-draft .qa-idle { display: none; }
 .qa:not(.is-active):not(.has-draft) .qa-idle ~ .qa-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .qa-idle .ov-menu { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0; flex: 1 1 auto; }
+.qa-idle .ov-menu-item { padding: 4px 4px 4px 2px; gap: 4px; }
 .qa-idle-add { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--border); }
 .qa-key { border: 0; background: none; padding: 2px; cursor: pointer; }
 .qa-idle-label { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
@@ -5792,3 +5793,36 @@ body[data-theme] :is(.dashboard-link-jira, .dashboard-link-gitlab) .dashboard-li
 .mg-pick-row.is-sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 .mg-pick-check { color: var(--success); font-weight: 700; text-align: center; }
 .mg-pick-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Release-Radar (z): pro Fix Version, was vor dem Freeze offen ist */
+.rr-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .rr-cols { grid-template-columns: 1fr; } }
+.rr-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rr-head { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; padding: 2px 4px 8px; }
+.rr-name { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.rr-date { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; }
+.rr-date b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rr-date.is-missing { color: var(--text-muted); }
+.rr-when { color: var(--text-muted); }
+.rr-verdict { padding: 0 4px 10px; font-size: 13.5px; color: var(--text-secondary); }
+.rr-verdict.is-warn { color: var(--warning); }
+.rr-verdict.is-danger { color: var(--danger); }
+.rr-row { display: grid; grid-template-columns: 4.4em 44px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 7px 10px; border-left: 3px solid transparent; border-radius: 7px; cursor: pointer; }
+.rr-row:hover, .rr-away:hover { background: var(--surface-hover); }
+.rr-row.is-danger .ov-glyph { color: var(--danger); }
+.rr-row.is-warn .ov-glyph { color: var(--warning); }
+.rr-avatars { display: inline-flex; }
+.rr-avatars > * + * { margin-left: -8px; }
+.rr-main { min-width: 0; }
+.rr-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.rr-title .ny-key { margin-right: 8px; }
+.rr-who { margin-left: 8px; font-weight: 400; font-size: 12.5px; color: var(--text-muted); }
+.rr-meta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr-row.is-kbd-sel .rr-title, .rr-row.is-kbd-sel .rr-meta { white-space: normal; }
+.rr-mrs { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rr-away { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.rr-away-main { min-width: 0; font-size: 13px; }
+.rr-away-meta { display: block; font-size: 12.5px; color: var(--text-muted); }
+.rr-away.is-warn .rr-away-meta { color: var(--warning); }
+.rr-support { padding: 8px 10px 2px; font-size: 12.5px; }
+.rr-empty p { margin: 6px 10px 4px; font-size: 13px; }

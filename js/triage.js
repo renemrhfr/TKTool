@@ -24,7 +24,7 @@ const TRIAGE_RULES = {
 const TRIAGE_SETTING_ID = 'triage';
 const TRIAGE_GLYPH = { danger: '‼', warn: '!' };
 const TRIAGE_LABEL = {
-  BLK: 'blockiert', WIP: 'zu viel parallel', REL: 'Fix Version', MR: 'Review fehlt', CI: 'Pipeline rot',
+  BLK: 'blockiert', WIP: 'zu viel parallel', REL: 'Fix Version', FRZ: 'Freeze naht', MR: 'Review fehlt', CI: 'Pipeline rot',
   UNA: 'ohne Approval gemerged', ALT: 'lange in Arbeit', STL: 'ohne Bewegung', FRI: 'harte Frist', WRT: 'wartet / Frist abgelaufen',
 };
 
@@ -159,6 +159,7 @@ function gitlabPerson(user) {
 function triageSignals() {
   const today = todayStr();
   const entries = needsYouEntries().map(e => ({ ...e }));
+  if (typeof releaseRadarSignals === 'function') entries.push(...releaseRadarSignals());
   const byRef = new Map(entries.map(e => [e.sourceRef, e]));
 
   // Jira: Auftrag lange in Arbeit, Tickets ohne Bewegung. Ein Eintrag pro
@@ -503,6 +504,7 @@ function openExternal(href) {
 // Was Enter bei einem Signal in der App oeffnet (null = nur der Link).
 function triageInnerTarget(entry) {
   if (entry.taken) return 'Todo';
+  if (entry.radar) return 'Release-Radar';
   const pid = entry.person && entry.person.type !== 'kontakt' ? entry.person.id : null;
   if (!pid) return null;
   if (entry.key && findWorkItem(pid, entry.key)) return 'Details';
@@ -536,6 +538,7 @@ function triageAction(action) {
       const inner = triageInnerTarget(entry);
       const pid = entry.person && entry.person.id;
       if (inner === 'Todo') return openEditItem(entry.taken.id);
+      if (inner === 'Release-Radar') return openSheet('release');
       if (inner === 'Details') return openWorkItemModal(pid, entry.key);
       if (inner === 'Tickets') { if (openOverviewPersonId !== pid) toggleOverviewPerson(pid); return; }
       if (entry.href) return openExternal(entry.href);
@@ -706,6 +709,7 @@ function openTriageHelp() {
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m', 'Meetings: Liste, ⏎ öffnet, / sucht in allen'],
     ['r / i', 'Merge Requests / Impact & Focus'],
+    ['z', 'Release-Radar: was vor dem Freeze noch offen ist, wer fehlt'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen · im Blatt: diesen Reiter filtern'],
     ['?', 'diese Hilfe'],
   ];
