@@ -5706,3 +5706,8 @@ body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 2
 body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ov-status-acts { min-width: 0; }
 .sheet-impact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+
+/* Blaetter nutzen die Hoehe: wenig Abstand oben (Rene: oben wird Platz verschwendet) */
+.overlay:has(> .modal-sheet), body[data-theme] .overlay:has(> .modal-sheet) { padding-top: 2.5vh; }
+.modal.modal-sheet { max-height: 95vh; }
+.modal.ps-card, body[data-theme] .main > .modal.ps-card { inset: 2.5vh 0 auto 0; max-height: 95vh; }

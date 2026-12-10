@@ -5791,6 +5791,11 @@ body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; 
 .ov-status-acts { min-width: 0; }
 .sheet-impact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
 
+/* Blaetter nutzen die Hoehe: wenig Abstand oben (Rene: oben wird Platz verschwendet) */
+.overlay:has(> .modal-sheet), body[data-theme] .overlay:has(> .modal-sheet) { padding-top: 2.5vh; }
+.modal.modal-sheet { max-height: 95vh; }
+.modal.ps-card, body[data-theme] .main > .modal.ps-card { inset: 2.5vh 0 auto 0; max-height: 95vh; }
+
 </style>
 <style data-source="./themes/hyrule.css">
 body[data-theme="hyrule"] {
@@ -6332,7 +6337,7 @@ body[data-theme="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.156';
+const APP_VERSION = '1.0.157';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
