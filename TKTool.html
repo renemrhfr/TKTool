@@ -7519,7 +7519,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.149';
+const APP_VERSION = '1.0.150';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -9799,6 +9799,7 @@ function renderPageMenu(view) {
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
   return `<nav class="page-menu" aria-label="Seiten">
     ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
+    <button type="button" class="page-menu-item" onclick="openSheet('contacts')" title="Kontakte (c)"><kbd>c</kbd><span>Kontakte</span></button>
     <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Setup</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
   </nav>`;
 }
@@ -15248,7 +15249,6 @@ function renderSheetMenu() {
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
-      ${item('c', 'Kontakte', '', "openSheet('contacts')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }

@@ -473,7 +473,6 @@ function renderSheetMenu() {
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
-      ${item('c', 'Kontakte', '', "openSheet('contacts')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }

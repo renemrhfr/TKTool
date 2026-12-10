@@ -86,6 +86,7 @@ function renderPageMenu(view) {
   const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
   return `<nav class="page-menu" aria-label="Seiten">
     ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
+    <button type="button" class="page-menu-item" onclick="openSheet('contacts')" title="Kontakte (c)"><kbd>c</kbd><span>Kontakte</span></button>
     <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Setup</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
   </nav>`;
 }
