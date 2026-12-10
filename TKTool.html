@@ -5983,69 +5983,6 @@ body[data-theme="hyrule"] .card {
   }
 }
 
-/* ------------------------------------------------------------
-   Feinschliff im Stil eines klassischen 3D-Abenteuers (Ocarina-artig):
-   tiefes Waldgruen, Pergament, Gold. Tasten als gelbe Rundknoepfe,
-   Auswahl wie eine Zielerfassung: goldener Rahmen mit Feen-Schimmer.
-   Eigene Farben, keine Original-Grafiken.
-   ------------------------------------------------------------ */
-body[data-theme="hyrule"] {
-  --accent: #2c6b3c;
-  --accent-hover: #215530;
-  --today-line: #c39a22;
-  --hy-gold: #c9a227;
-  --hy-gold-soft: rgba(201, 162, 39, 0.28);
-  --hy-forest: #23502f;
-  --hy-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
-}
-body[data-theme="hyrule"] :is(.card, .modal) {
-  border-color: #cdbf8f;
-  box-shadow: inset 0 0 0 1px rgba(255, 252, 235, 0.8), 0 0 0 1px var(--hy-gold-soft), 0 6px 18px rgba(92, 72, 24, 0.1);
-}
-body[data-theme="hyrule"] :is(.page-head-title, .modal-title, .card-title, .ov-section-title, .mf-title, h2, h3) {
-  font-family: var(--hy-serif);
-  letter-spacing: 0.01em;
-}
-body[data-theme="hyrule"] .btn-primary { background: linear-gradient(180deg, #357a47, var(--hy-forest)); border-color: #1b3f25; color: #fbf6dc; }
-body[data-theme="hyrule"] .btn-primary:hover { background: linear-gradient(180deg, #3d8a51, #285c36); }
-/* Tasten: gelbe Rundknoepfe */
-body[data-theme="hyrule"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  font-size: 10.5px;
-  line-height: 1;
-  border-radius: 999px;
-  color: #3b2d05;
-  background: radial-gradient(circle at 35% 30%, #fff1a6, #f0c93a 55%, #c99a1c);
-  border: 1px solid #a37c12;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(92, 72, 24, 0.35);
-  font-weight: 700;
-}
-/* Auswahl: Zielerfassung */
-@keyframes hyrule-target { 0%, 100% { box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35); } 50% { box-shadow: 0 0 0 2px #e2bc3a, 0 0 18px rgba(140, 210, 255, 0.6); } }
-body[data-theme="hyrule"] .ov-row.is-sel,
-body[data-theme="hyrule"] #modal.modal-sheet .is-kbd-sel {
-  background: #fdf7dc;
-  border-left-color: transparent;
-  outline: none;
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35);
-  animation: hyrule-target 2.2s ease-in-out infinite;
-}
-body[data-theme="hyrule"] .ov-row:not(.is-sel):hover,
-body[data-theme="hyrule"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f3edd2; }
-body[data-theme="hyrule"] .sheet-tab.is-on { background: var(--hy-forest); border-color: #1b3f25; color: #fbf6dc; }
-body[data-theme="hyrule"] .ov-chip.is-open { background: #fdf7dc; border-color: var(--hy-gold); box-shadow: 0 0 0 1px var(--hy-gold); }
-body[data-theme="hyrule"] .qa.is-active { border-color: var(--hy-gold); box-shadow: 0 0 0 3px var(--hy-gold-soft); }
-@media (prefers-reduced-motion: reduce) {
-  body[data-theme="hyrule"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
-}
-
 </style>
 <style data-source="./themes/blackberry.css">
 body[data-theme="blackberry"] {
@@ -6516,7 +6453,7 @@ body[data-theme="glass-night"] .toast { background: rgba(30, 34, 44, 0.85); }
 /* ------------------------------------------------------------
    Switch 2: inspiriert von einer hellen Konsolen-Oberflaeche. Weisse
    Kacheln auf hellem Grau, grosse Rundungen, Tasten als runde Knoepfe,
-   Rot als Aktionsfarbe, Auswahl als pulsierender Cyan-Rahmen.
+   Schwarz als Aktionsfarbe (Rot nur fuer Warnungen), Auswahl als pulsierender Cyan-Rahmen.
    Eigene Palette, keine Marken-Assets.
    ------------------------------------------------------------ */
 body[data-theme="switch2"] {
@@ -6528,12 +6465,12 @@ body[data-theme="switch2"] {
   --text: #1c1d20;
   --text-secondary: #4b4f57;
   --text-muted: #8a8f98;
-  --accent: #e5172f;
-  --accent-hover: #c80f25;
-  --accent-light: #fce3e6;
-  --today-bg: #fce3e6;
-  --today-text: #ac1123;
-  --today-line: #e5172f;
+  --accent: #1f2024;
+  --accent-hover: #3a3c42;
+  --accent-light: #e9eaed;
+  --today-bg: #e3f6fa;
+  --today-text: #007a94;
+  --today-line: #00b4d8;
   --danger: #e5172f;
   --danger-light: #fce3e6;
   --success: #1fa855;
@@ -6600,13 +6537,13 @@ body[data-theme="switch2"] {
 }
 
 body[data-theme="switch2"] { background: var(--bg); }
-body[data-theme="switch2"] ::selection { background: #e5172f; color: #fff; }
+body[data-theme="switch2"] ::selection { background: #00b4d8; color: #fff; }
 body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: #fff; border-color: #e2e5e9; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06); }
 body[data-theme="switch2"] .modal .card { background: #f7f8fa; box-shadow: none; }
 body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(236, 238, 241, 0.7); backdrop-filter: blur(6px); }
 body[data-theme="switch2"] :is(.btn, .ov-chip, .sheet-tab, .ov-menu-item, .page-menu-item, .badge) { border-radius: 999px; }
-body[data-theme="switch2"] .btn-primary { background: #e5172f; border-color: #e5172f; color: #fff; }
-body[data-theme="switch2"] .btn-primary:hover { background: #c80f25; border-color: #c80f25; }
+body[data-theme="switch2"] .btn-primary { background: #1f2024; border-color: #1f2024; color: #fff; }
+body[data-theme="switch2"] .btn-primary:hover { background: #3a3c42; border-color: #3a3c42; }
 body[data-theme="switch2"] .btn-secondary { background: #f1f3f6; border-color: #dcdfe4; color: var(--text); }
 /* Tasten: runde Konsolen-Knoepfe */
 body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
@@ -6621,9 +6558,9 @@ body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .
   line-height: 1;
   border-radius: 999px;
   color: #fff;
-  background: #e5172f;
+  background: #1f2024;
   border: 0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 1px 2px rgba(150, 10, 25, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 1px 2px rgba(0, 0, 0, 0.3);
   font-weight: 700;
 }
 /* Auswahl: pulsierender Cyan-Rahmen */
@@ -6641,8 +6578,8 @@ body[data-theme="switch2"] .ov-row:not(.is-sel):hover,
 body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4f6f8; }
 body[data-theme="switch2"] .ov-chip { background: #fff; border-color: #e0e3e8; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06); }
 body[data-theme="switch2"] .ov-chip.is-open { box-shadow: 0 0 0 2px #00b4d8; border-color: transparent; }
-body[data-theme="switch2"] .sheet-tab.is-on { background: #e5172f; border-color: #e5172f; color: #fff; }
-body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #e5172f; }
+body[data-theme="switch2"] .sheet-tab.is-on { background: #1f2024; border-color: #1f2024; color: #fff; }
+body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #1f2024; }
 body[data-theme="switch2"] .qa.is-active { border-color: #00b4d8; box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.18); }
 body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) { background: #f4f6f8; border-color: #dcdfe4; }
 body[data-theme="switch2"] .ov-led.is-ok { color: #1fa855; opacity: 1; }
@@ -7067,7 +7004,7 @@ body[data-theme="matrix"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .o
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.160';
+const APP_VERSION = '1.0.161';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -7128,7 +7065,7 @@ const THEME_COLORS = {
   blackberry: ['#e9edf1', '#1f74c9'],
   glass: ['#dfe7f7', '#2f7cf6'],
   'glass-night': ['#1b1f27', '#5b9dff'],
-  switch2: ['#eef0f3', '#e5172f'],
+  switch2: ['#eef0f3', '#1f2024'],
   hyrule: ['#f4f0df', '#3f7752'],
   starfox: ['#07111d', '#2a7ba2'],
   matrix: ['#030703', '#38b84a'],

@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------
    Switch 2: inspiriert von einer hellen Konsolen-Oberflaeche. Weisse
    Kacheln auf hellem Grau, grosse Rundungen, Tasten als runde Knoepfe,
-   Rot als Aktionsfarbe, Auswahl als pulsierender Cyan-Rahmen.
+   Schwarz als Aktionsfarbe (Rot nur fuer Warnungen), Auswahl als pulsierender Cyan-Rahmen.
    Eigene Palette, keine Marken-Assets.
    ------------------------------------------------------------ */
 body[data-theme="switch2"] {
@@ -13,12 +13,12 @@ body[data-theme="switch2"] {
   --text: #1c1d20;
   --text-secondary: #4b4f57;
   --text-muted: #8a8f98;
-  --accent: #e5172f;
-  --accent-hover: #c80f25;
-  --accent-light: #fce3e6;
-  --today-bg: #fce3e6;
-  --today-text: #ac1123;
-  --today-line: #e5172f;
+  --accent: #1f2024;
+  --accent-hover: #3a3c42;
+  --accent-light: #e9eaed;
+  --today-bg: #e3f6fa;
+  --today-text: #007a94;
+  --today-line: #00b4d8;
   --danger: #e5172f;
   --danger-light: #fce3e6;
   --success: #1fa855;
@@ -85,13 +85,13 @@ body[data-theme="switch2"] {
 }
 
 body[data-theme="switch2"] { background: var(--bg); }
-body[data-theme="switch2"] ::selection { background: #e5172f; color: #fff; }
+body[data-theme="switch2"] ::selection { background: #00b4d8; color: #fff; }
 body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: #fff; border-color: #e2e5e9; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06); }
 body[data-theme="switch2"] .modal .card { background: #f7f8fa; box-shadow: none; }
 body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(236, 238, 241, 0.7); backdrop-filter: blur(6px); }
 body[data-theme="switch2"] :is(.btn, .ov-chip, .sheet-tab, .ov-menu-item, .page-menu-item, .badge) { border-radius: 999px; }
-body[data-theme="switch2"] .btn-primary { background: #e5172f; border-color: #e5172f; color: #fff; }
-body[data-theme="switch2"] .btn-primary:hover { background: #c80f25; border-color: #c80f25; }
+body[data-theme="switch2"] .btn-primary { background: #1f2024; border-color: #1f2024; color: #fff; }
+body[data-theme="switch2"] .btn-primary:hover { background: #3a3c42; border-color: #3a3c42; }
 body[data-theme="switch2"] .btn-secondary { background: #f1f3f6; border-color: #dcdfe4; color: var(--text); }
 /* Tasten: runde Konsolen-Knoepfe */
 body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
@@ -106,9 +106,9 @@ body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .
   line-height: 1;
   border-radius: 999px;
   color: #fff;
-  background: #e5172f;
+  background: #1f2024;
   border: 0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 1px 2px rgba(150, 10, 25, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 1px 2px rgba(0, 0, 0, 0.3);
   font-weight: 700;
 }
 /* Auswahl: pulsierender Cyan-Rahmen */
@@ -126,8 +126,8 @@ body[data-theme="switch2"] .ov-row:not(.is-sel):hover,
 body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4f6f8; }
 body[data-theme="switch2"] .ov-chip { background: #fff; border-color: #e0e3e8; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06); }
 body[data-theme="switch2"] .ov-chip.is-open { box-shadow: 0 0 0 2px #00b4d8; border-color: transparent; }
-body[data-theme="switch2"] .sheet-tab.is-on { background: #e5172f; border-color: #e5172f; color: #fff; }
-body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #e5172f; }
+body[data-theme="switch2"] .sheet-tab.is-on { background: #1f2024; border-color: #1f2024; color: #fff; }
+body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #1f2024; }
 body[data-theme="switch2"] .qa.is-active { border-color: #00b4d8; box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.18); }
 body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) { background: #f4f6f8; border-color: #dcdfe4; }
 body[data-theme="switch2"] .ov-led.is-ok { color: #1fa855; opacity: 1; }

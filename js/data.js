@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.160';
+const APP_VERSION = '1.0.161';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -62,7 +62,7 @@ const THEME_COLORS = {
   blackberry: ['#e9edf1', '#1f74c9'],
   glass: ['#dfe7f7', '#2f7cf6'],
   'glass-night': ['#1b1f27', '#5b9dff'],
-  switch2: ['#eef0f3', '#e5172f'],
+  switch2: ['#eef0f3', '#1f2024'],
   hyrule: ['#f4f0df', '#3f7752'],
   starfox: ['#07111d', '#2a7ba2'],
   matrix: ['#030703', '#38b84a'],
