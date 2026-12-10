@@ -4,14 +4,14 @@
 function getSavedTheme() {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return THEMES.includes(t) ? t : 'daylight';
+    return THEMES.includes(t) ? t : 'blackberry';
   } catch {
-    return 'daylight';
+    return 'blackberry';
   }
 }
 
 function applyTheme(theme) {
-  const next = THEMES.includes(theme) ? theme : 'light';
+  const next = THEMES.includes(theme) ? theme : 'blackberry';
   document.body.setAttribute('data-theme', next);
   updateThemeMenuSelection(next);
   try {
@@ -51,7 +51,6 @@ function settingsMenuHtml() {
   return `
     <div class="theme-menu-section" aria-label="Darstellung">
       <div class="theme-menu-label">Farbschema</div>
-      <div class="theme-work-options"><span class="theme-action-note">Ruhige Arbeitsfarben: Daylight · Nord</span></div>
       ${themeOptions}
     </div>
     <div class="theme-menu-section" aria-label="Daten">
@@ -155,7 +154,6 @@ function initTheme() {
 // ============================================================
 // THEME EASTER EGGS
 // ============================================================
-let starfoxShotTimer = null;
 let themeEasterEggsReady = false;
 
 function initThemeEasterEggs() {
@@ -173,56 +171,6 @@ function initThemeEasterEggs() {
   `;
   document.body.appendChild(layer);
 
-  const popLayer = document.createElement('div');
-  popLayer.className = 'pop-theme-easter-eggs';
-  popLayer.setAttribute('aria-hidden', 'true');
-  popLayer.innerHTML = `
-    <div class="starfox-space">
-      <span class="starfox-stars starfox-stars-far"></span>
-      <span class="starfox-stars starfox-stars-near"></span>
-    </div>
-    <div class="starfox-target-burst" id="starfoxTargetBurst">
-      <span class="starfox-target-ring"></span>
-    </div>
-  `;
-  document.body.appendChild(popLayer);
-
-  const atmosphereLayer = document.createElement('div');
-  atmosphereLayer.className = 'atmosphere-theme-effects';
-  atmosphereLayer.setAttribute('aria-hidden', 'true');
-  atmosphereLayer.innerHTML = `
-    <div class="kodama-spores">
-      <span class="kodama-spores-layer kodama-spores-far"></span>
-      <span class="kodama-spores-layer kodama-spores-near"></span>
-    </div>
-    <div class="arrakis-atmosphere">
-      <span class="arrakis-heat"></span>
-      <span class="arrakis-sand arrakis-sand-a"></span>
-      <span class="arrakis-sand arrakis-sand-b"></span>
-    </div>
-  `;
-  document.body.appendChild(atmosphereLayer);
-
-  document.addEventListener('click', triggerStarfoxTargetShot, true);
-}
-
-function triggerStarfoxTargetShot(event) {
-  if (document.body.getAttribute('data-theme') !== 'starfox') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const button = event.target.closest('button');
-  const burst = document.getElementById('starfoxTargetBurst');
-  if (!button || button.disabled || !burst) return;
-
-  const rect = button.getBoundingClientRect();
-  const x = Number.isFinite(event.clientX) && event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
-  const y = Number.isFinite(event.clientY) && event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
-  burst.style.left = `${x}px`;
-  burst.style.top = `${y}px`;
-  burst.classList.remove('is-firing');
-  void burst.offsetWidth;
-  burst.classList.add('is-firing');
-  clearTimeout(starfoxShotTimer);
-  starfoxShotTimer = setTimeout(() => burst.classList.remove('is-firing'), 720);
 }
 
 // ============================================================

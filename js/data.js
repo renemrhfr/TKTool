@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.153';
+const APP_VERSION = '1.0.154';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -41,55 +41,19 @@ const DEVICE_ACTIVE_DAYS = 90;
 const DEVICE_TOUCH_HOURS = 6;
 const DEVICES_SETTING_ID = 'devices';
 const THEMES = [
-  'light',
-  'dark',
-  'rose-pine-dawn',
-  'daylight',
-  'bridges',
-  'hyrule',
-  'starfox',
-  'nord',
-  'switch',
-  'matrix',
-  'kodama',
-  'arrakis',
-  'spaceship',
   'blackberry',
-  'blackberry-night',
+  'glass',
+  'hyrule',
 ];
 const THEME_LABELS = {
-  light: 'light',
-  dark: 'dark',
-  'rose-pine-dawn': 'dawn',
-  daylight: 'daylight',
-  bridges: 'bridges',
-  hyrule: 'hyrule',
-  starfox: 'starfox',
-  nord: 'nord',
-  switch: 'switch',
-  matrix: 'matrix',
-  kodama: 'kodama',
-  arrakis: 'arrakis',
-  spaceship: 'spaceship',
   blackberry: 'blackberry',
-  'blackberry-night': 'blackberry night',
+  glass: 'glas',
+  hyrule: 'hyrule',
 };
 const THEME_COLORS = {
-  light: ['#fdf6e3', '#f57d26'],
-  dark: ['#232a2e', '#e69875'],
-  'rose-pine-dawn': ['#faf4ed', '#d7827e'],
-  daylight: ['#f4f8fc', '#2563a6'],
-  bridges: ['#eef2f3', '#b94d1c'],
-  hyrule: ['#f4f0df', '#3f7752'],
-  starfox: ['#07111d', '#2a7ba2'],
-  nord: ['#2e3440', '#88c0d0'],
-  switch: ['#ebebeb', '#e60012'],
-  matrix: ['#030703', '#38b84a'],
-  kodama: ['#092526', '#e3a54b'],
-  arrakis: ['#ead4a6', '#c8662d'],
-  spaceship: ['#0a0f14', '#e8ad4e'],
   blackberry: ['#e9edf1', '#1f74c9'],
-  'blackberry-night': ['#0a0b0d', '#2f8fe8'],
+  glass: ['#dfe7f7', '#2f7cf6'],
+  hyrule: ['#f4f0df', '#3f7752'],
 };
 
 // Surface runtime failures in the app as well as in DevTools. This is

@@ -50,7 +50,7 @@ function demoBoot() {
     ls.set(KEY, JSON.stringify({ today, build: '__DEMO_BUILD__', files: Object.fromEntries(dir.files) }));
   };
   window.resetDemo = () => { ls.del(KEY); location.reload(); };
-  if (!ls.get('tktool-theme')) ls.set('tktool-theme', 'daylight');
+  if (!ls.get('tktool-theme')) ls.set('tktool-theme', 'blackberry');
   if (!ls.get('tktool-jira-base')) ls.set('tktool-jira-base', 'https://jira.example.com');
   if (!ls.get('tktool-gitlab-groups') && !ls.get('tktool-gitlab-group')) {
     ls.set('tktool-gitlab-groups', JSON.stringify(['https://gitlab.example.com/tk', 'https://gitlab.example.com/plattform']));

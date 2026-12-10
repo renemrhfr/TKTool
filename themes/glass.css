@@ -1,0 +1,171 @@
+/* ------------------------------------------------------------
+   Glas: inspiriert von raeumlichen Oberflaechen (visionOS-artig), eigene
+   Palette, keine fremden Assets. Milchglas-Flaechen ueber einem weichen
+   Farbverlauf, grosse Radien, Pillen statt Kanten. Auswahl wird nicht
+   blau gefuellt, sondern hellt auf und hebt sich ab, wie beim Hinschauen.
+   ------------------------------------------------------------ */
+body[data-theme="glass"] {
+  --bg: #e8ecf3;
+  --bg-elev: rgba(255, 255, 255, 0.62);
+  --surface: rgba(255, 255, 255, 0.58);
+  --surface-hover: rgba(255, 255, 255, 0.82);
+  --border: rgba(70, 82, 110, 0.16);
+  --text: #1b1e25;
+  --text-secondary: #474e5c;
+  --text-muted: #7a8292;
+  --accent: #2f7cf6;
+  --accent-hover: #1f68e0;
+  --accent-light: rgba(47, 124, 246, 0.14);
+  --today-bg: rgba(47, 124, 246, 0.12);
+  --today-text: #1f68e0;
+  --today-line: #2f7cf6;
+  --danger: #e5484d;
+  --danger-light: #fde5e3;
+  --success: #26a957;
+  --success-light: #def5e5;
+  --warning: #d48806;
+  --warning-light: #fdf0d6;
+  --purple: #8a5cf6;
+  --purple-light: #ece4fb;
+  --blue: #2f7cf6;
+  --weekend-bg: #e2e7ec;
+  --weekend-bg-strong: #d7dde4;
+  --weekend-border: #c1c9d2;
+  --weekend-text: #5c6672;
+  --weekend-support-bg: #f6ecd2;
+  --weekend-support-bg-strong: #f0e1ba;
+  --weekend-support-border: #d4b465;
+  --board-todo-bg: #e7f0fa;
+  --board-backlog-bg: #eef1f4;
+  --board-waiting-bg: #fbf3e2;
+  --board-done-bg: #e6f5ea;
+  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.02);
+  --badge-todo-text: #165fa8;
+  --badge-todo-bg: #e7f0fa;
+  --badge-todo-border: #b7d2ee;
+  --badge-backlog-text: #46505c;
+  --badge-backlog-bg: #eef1f4;
+  --badge-backlog-border: #c9d0d8;
+  --badge-waiting-text: #93600a;
+  --badge-waiting-bg: #fbf3e2;
+  --badge-waiting-border: #ead29e;
+  --badge-done-text: #187a37;
+  --badge-done-bg: #e6f5ea;
+  --badge-done-border: #b5e0c1;
+  --badge-win-text: #6a3fc4;
+  --badge-win-bg: #f1ebfc;
+  --badge-win-border: #d3c3f3;
+  --badge-highlight-text: #187a37;
+  --badge-highlight-bg: #e6f5ea;
+  --badge-highlight-border: #b5e0c1;
+  --badge-concern-text: #93600a;
+  --badge-concern-bg: #fbf3e2;
+  --badge-concern-border: #ead29e;
+  --badge-note-text: #6a3fc4;
+  --badge-note-bg: #f1ebfc;
+  --badge-note-border: #d3c3f3;
+  --badge-focus-text: #165fa8;
+  --badge-focus-bg: #e7f0fa;
+  --badge-focus-border: #b7d2ee;
+  --stat-todo-bg: #e7f0fa;
+  --stat-backlog-bg: #eef1f4;
+  --stat-waiting-bg: #fbf3e2;
+  --stat-done-bg: #e6f5ea;
+  --stat-wins-text: #6a3fc4;
+  --stat-wins-bg: #f1ebfc;
+  --timeline-projekt: #1f74c9;
+  --timeline-ticket: #1f9d45;
+  --timeline-incident: #d92d20;
+  --timeline-abwesenheit: #8a939d;
+
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --on-accent: #fff;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(28px) saturate(170%);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 30px rgba(38, 50, 86, 0.10);
+  --shadow-float: 0 18px 50px rgba(38, 50, 86, 0.16);
+  --shadow-popover: 0 30px 80px rgba(38, 50, 86, 0.22);
+}
+
+body[data-theme="glass"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 700px at 8% -10%, rgba(140, 180, 255, 0.55), transparent 60%),
+    radial-gradient(900px 650px at 100% 0%, rgba(214, 170, 255, 0.45), transparent 60%),
+    radial-gradient(1000px 800px at 85% 110%, rgba(255, 196, 160, 0.45), transparent 60%),
+    radial-gradient(900px 700px at 0% 100%, rgba(150, 230, 210, 0.40), transparent 60%);
+  background-attachment: fixed;
+}
+
+body[data-theme="glass"] ::selection { color: #fff; background: #2f7cf6; }
+
+/* Flaechen: Milchglas */
+body[data-theme="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip, .page-menu-item.is-on, .sheet-tab.is-on, .dashboard-review-action, .btn-secondary) {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-card);
+}
+body[data-theme="glass"] .modal { background: rgba(255, 255, 255, 0.66); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-popover); }
+body[data-theme="glass"] .modal .card { background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 4px 14px rgba(38, 50, 86, 0.06); }
+body[data-theme="glass"] :is(.overlay, .ps-scrim) {
+  background: rgba(226, 232, 244, 0.38);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Pillen */
+body[data-theme="glass"] :is(.btn, .ov-chip, .page-menu-item, .sheet-tab, .ov-menu-item, .filter-btn, .dashboard-review-action, .badge) { border-radius: 999px; }
+body[data-theme="glass"] .btn-primary {
+  background: linear-gradient(180deg, #4b90ff 0%, #2f7cf6 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 16px rgba(47, 124, 246, 0.32);
+}
+body[data-theme="glass"] .btn-secondary:hover,
+body[data-theme="glass"] :is(.page-menu-item, .sheet-tab, .ov-menu-item):hover { background: var(--glass-strong); border-color: var(--glass-edge); }
+
+/* Tasten: helle Glas-Keycaps */
+body[data-theme="glass"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  color: #3a4150;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(70, 82, 110, 0.14);
+  border-radius: 7px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(38, 50, 86, 0.14);
+  font-weight: 600;
+}
+
+/* Auswahl: aufhellen und abheben statt blau fuellen */
+body[data-theme="glass"] .ov-row { border-radius: 14px; border-left-color: transparent; }
+body[data-theme="glass"] .ov-row.is-sel,
+body[data-theme="glass"] #modal.modal-sheet .is-kbd-sel {
+  background: rgba(255, 255, 255, 0.92);
+  border-left-color: transparent;
+  outline: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95) inset, 0 8px 24px rgba(38, 50, 86, 0.14), 0 0 0 2px rgba(47, 124, 246, 0.35);
+}
+body[data-theme="glass"] .ov-row:not(.is-sel):hover,
+body[data-theme="glass"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
+body[data-theme="glass"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
+
+/* Signale: kraeftige Punkte statt LED-Glow */
+body[data-theme="glass"] .ov-led.is-ok { color: #26a957; opacity: 1; }
+body[data-theme="glass"] .qa.is-active { border-color: rgba(47, 124, 246, 0.6); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.16), var(--shadow-card); }
+body[data-theme="glass"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(70, 82, 110, 0.14);
+  border-radius: 12px;
+}
+body[data-theme="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-theme="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #f7f8fb; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
