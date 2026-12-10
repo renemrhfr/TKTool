@@ -5983,6 +5983,69 @@ body[data-theme="hyrule"] .card {
   }
 }
 
+/* ------------------------------------------------------------
+   Feinschliff im Stil eines klassischen 3D-Abenteuers (Ocarina-artig):
+   tiefes Waldgruen, Pergament, Gold. Tasten als gelbe Rundknoepfe,
+   Auswahl wie eine Zielerfassung: goldener Rahmen mit Feen-Schimmer.
+   Eigene Farben, keine Original-Grafiken.
+   ------------------------------------------------------------ */
+body[data-theme="hyrule"] {
+  --accent: #2c6b3c;
+  --accent-hover: #215530;
+  --today-line: #c39a22;
+  --hy-gold: #c9a227;
+  --hy-gold-soft: rgba(201, 162, 39, 0.28);
+  --hy-forest: #23502f;
+  --hy-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+}
+body[data-theme="hyrule"] :is(.card, .modal) {
+  border-color: #cdbf8f;
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 235, 0.8), 0 0 0 1px var(--hy-gold-soft), 0 6px 18px rgba(92, 72, 24, 0.1);
+}
+body[data-theme="hyrule"] :is(.page-head-title, .modal-title, .card-title, .ov-section-title, .mf-title, h2, h3) {
+  font-family: var(--hy-serif);
+  letter-spacing: 0.01em;
+}
+body[data-theme="hyrule"] .btn-primary { background: linear-gradient(180deg, #357a47, var(--hy-forest)); border-color: #1b3f25; color: #fbf6dc; }
+body[data-theme="hyrule"] .btn-primary:hover { background: linear-gradient(180deg, #3d8a51, #285c36); }
+/* Tasten: gelbe Rundknoepfe */
+body[data-theme="hyrule"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  line-height: 1;
+  border-radius: 999px;
+  color: #3b2d05;
+  background: radial-gradient(circle at 35% 30%, #fff1a6, #f0c93a 55%, #c99a1c);
+  border: 1px solid #a37c12;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(92, 72, 24, 0.35);
+  font-weight: 700;
+}
+/* Auswahl: Zielerfassung */
+@keyframes hyrule-target { 0%, 100% { box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35); } 50% { box-shadow: 0 0 0 2px #e2bc3a, 0 0 18px rgba(140, 210, 255, 0.6); } }
+body[data-theme="hyrule"] .ov-row.is-sel,
+body[data-theme="hyrule"] #modal.modal-sheet .is-kbd-sel {
+  background: #fdf7dc;
+  border-left-color: transparent;
+  outline: none;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35);
+  animation: hyrule-target 2.2s ease-in-out infinite;
+}
+body[data-theme="hyrule"] .ov-row:not(.is-sel):hover,
+body[data-theme="hyrule"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f3edd2; }
+body[data-theme="hyrule"] .sheet-tab.is-on { background: var(--hy-forest); border-color: #1b3f25; color: #fbf6dc; }
+body[data-theme="hyrule"] .ov-chip.is-open { background: #fdf7dc; border-color: var(--hy-gold); box-shadow: 0 0 0 1px var(--hy-gold); }
+body[data-theme="hyrule"] .qa.is-active { border-color: var(--hy-gold); box-shadow: 0 0 0 3px var(--hy-gold-soft); }
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="hyrule"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
+}
+
 </style>
 <style data-source="./themes/blackberry.css">
 body[data-theme="blackberry"] {
@@ -6449,215 +6512,102 @@ body[data-theme="glass-night"] .toast { background: rgba(30, 34, 44, 0.85); }
 }
 
 </style>
-<style data-source="./themes/claude.css">
-/* ------------------------------------------------------------
-   Claude: inspiriert von warmem Papier und einem ruhigen Rost-Ton.
-   Eigene Palette, kein Logo, keine fremden Schriften: Ueberschriften in
-   einer System-Serif, Text in der normalen Sans.
-   ------------------------------------------------------------ */
-body[data-theme="claude"] {
-  --bg: #f3eee5;
-  --bg-elev: #faf7f1;
-  --surface: #fbf8f3;
-  --surface-hover: #efe7da;
-  --border: #e1d8c9;
-  --text: #2b2824;
-  --text-secondary: #5d564c;
-  --text-muted: #8e867a;
-  --accent: #c2603e;
-  --accent-hover: #a74f30;
-  --accent-light: #f4e6dd;
-  --today-bg: #f4e6dd;
-  --today-text: #92482e;
-  --today-line: #c2603e;
-  --danger: #c03f39;
-  --danger-light: #f4e2dd;
-  --success: #5a8747;
-  --success-light: #e8eade;
-  --warning: #b17c25;
-  --warning-light: #f2e9da;
-  --purple: #86689f;
-  --purple-light: #ede7e9;
-  --blue: #3c6d9b;
-  --weekend-bg: #f0ede7;
-  --weekend-bg-strong: #e7e3dd;
-  --weekend-border: #cfcac3;
-  --weekend-text: #5d564c;
-  --weekend-support-bg: #f2e9da;
-  --weekend-support-bg-strong: #e9dac2;
-  --weekend-support-border: #e1cdab;
-  --board-todo-bg: #e4e7e8;
-  --board-backlog-bg: #f2efe9;
-  --board-waiting-bg: #f2e9da;
-  --board-done-bg: #e8eade;
-  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
-  --badge-todo-text: #2d5274;
-  --badge-todo-bg: #e4e7e8;
-  --badge-todo-border: #b8c7d4;
-  --badge-waiting-text: #855d1c;
-  --badge-waiting-bg: #f2e9da;
-  --badge-waiting-border: #e1cdab;
-  --badge-done-text: #446535;
-  --badge-done-bg: #e8eade;
-  --badge-done-border: #c3d0b7;
-  --badge-win-text: #644e77;
-  --badge-win-bg: #ede7e9;
-  --badge-win-border: #d2c6d6;
-  --badge-highlight-text: #446535;
-  --badge-highlight-bg: #e8eade;
-  --badge-highlight-border: #c3d0b7;
-  --badge-concern-text: #855d1c;
-  --badge-concern-bg: #f2e9da;
-  --badge-concern-border: #e1cdab;
-  --badge-note-text: #644e77;
-  --badge-note-bg: #ede7e9;
-  --badge-note-border: #d2c6d6;
-  --badge-focus-text: #2d5274;
-  --badge-focus-bg: #e4e7e8;
-  --badge-focus-border: #b8c7d4;
-  --badge-backlog-text: #5d564c;
-  --badge-backlog-bg: #f0ede7;
-  --badge-backlog-border: #d5d0c9;
-  --stat-todo-bg: #e4e7e8;
-  --stat-backlog-bg: #f2efe9;
-  --stat-waiting-bg: #f2e9da;
-  --stat-done-bg: #e8eade;
-  --stat-wins-text: #644e77;
-  --stat-wins-bg: #ede7e9;
-  --timeline-projekt: #3c6d9b;
-  --timeline-ticket: #5a8747;
-  --timeline-incident: #c03f39;
-  --timeline-abwesenheit: #8e867a;
-  --on-accent: #fff;
-  --radius: 10px;
-  --radius-sm: 7px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-}
-
-body[data-theme="claude"] { --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; background: var(--bg); }
-body[data-theme="claude"] ::selection { background: #f0cdbd; color: #2b2824; }
-body[data-theme="claude"] :is(.card, .modal) { background: var(--surface); border-color: var(--border); box-shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.05); }
-body[data-theme="claude"] :is(h1, h2, h3, .page-head-title, .modal-title, .card-title, .ov-section-title, .mf-title) { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0; }
-body[data-theme="claude"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-body[data-theme="claude"] .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-body[data-theme="claude"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  color: #4a4238;
-  background: #f1eadf;
-  border: 1px solid #d9cebc;
-  border-radius: 6px;
-  box-shadow: 0 1px 0 #d9cebc;
-  font-weight: 600;
-}
-body[data-theme="claude"] .ov-row.is-sel,
-body[data-theme="claude"] #modal.modal-sheet .is-kbd-sel {
-  background: #f6e3d9;
-  border-left-color: var(--accent);
-  outline: none;
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-body[data-theme="claude"] .ov-row:not(.is-sel):hover,
-body[data-theme="claude"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4ede2; }
-body[data-theme="claude"] .ov-chip.is-open { background: #f6e3d9; border-color: var(--accent); }
-body[data-theme="claude"] .qa.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 96, 62, 0.15); }
-body[data-theme="claude"] .sheet-tab.is-on { background: #f6e3d9; border-color: #e6c3b3; color: #7a3a22; }
-
-</style>
 <style data-source="./themes/switch2.css">
 /* ------------------------------------------------------------
-   Switch 2: inspiriert von einer modernen Konsolen-Oberflaeche. Dunkles
-   Grau, grosse Rundungen, Tasten als runde Knoepfe, Auswahl als leuchtender
-   Cyan-Rahmen, Signale in Rot und Cyan. Eigene Palette, keine Marken-Assets.
+   Switch 2: inspiriert von einer hellen Konsolen-Oberflaeche. Weisse
+   Kacheln auf hellem Grau, grosse Rundungen, Tasten als runde Knoepfe,
+   Rot als Aktionsfarbe, Auswahl als pulsierender Cyan-Rahmen.
+   Eigene Palette, keine Marken-Assets.
    ------------------------------------------------------------ */
 body[data-theme="switch2"] {
-  --bg: #131417;
-  --bg-elev: #1b1c20;
-  --surface: #212226;
-  --surface-hover: #2c2e33;
-  --border: #34363c;
-  --text: #f4f5f7;
-  --text-secondary: #b9bcc4;
-  --text-muted: #80848e;
-  --accent: #00bfe0;
-  --accent-hover: #3fd6ee;
-  --accent-light: #1c3b44;
-  --today-bg: #1c3b44;
-  --today-text: #40cfe8;
-  --today-line: #00bfe0;
-  --danger: #ff4554;
-  --danger-light: #45282d;
-  --success: #3ccf6e;
-  --success-light: #253e32;
-  --warning: #ffbf3a;
-  --warning-light: #453b29;
-  --purple: #a98bff;
-  --purple-light: #373349;
-  --blue: #2fa8ff;
-  --weekend-bg: #2a2c30;
-  --weekend-bg-strong: #323439;
-  --weekend-border: #474950;
-  --weekend-text: #b9bcc4;
-  --weekend-support-bg: #453b29;
-  --weekend-support-bg-strong: #56482b;
-  --weekend-support-border: #85692f;
-  --board-todo-bg: #233749;
-  --board-backlog-bg: #292a2e;
-  --board-waiting-bg: #453b29;
-  --board-done-bg: #253e32;
+  --bg: #eceef1;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #f1f3f6;
+  --border: #dcdfe4;
+  --text: #1c1d20;
+  --text-secondary: #4b4f57;
+  --text-muted: #8a8f98;
+  --accent: #e5172f;
+  --accent-hover: #c80f25;
+  --accent-light: #fce3e6;
+  --today-bg: #fce3e6;
+  --today-text: #ac1123;
+  --today-line: #e5172f;
+  --danger: #e5172f;
+  --danger-light: #fce3e6;
+  --success: #1fa855;
+  --success-light: #e4f5eb;
+  --warning: #e09400;
+  --warning-light: #fbf2e0;
+  --purple: #7a5af0;
+  --purple-light: #efebfd;
+  --blue: #1a8fd6;
+  --weekend-bg: #f3f4f5;
+  --weekend-bg-strong: #eaebec;
+  --weekend-border: #d0d2d6;
+  --weekend-text: #4b4f57;
+  --weekend-support-bg: #fbf2e0;
+  --weekend-support-bg-strong: #f8e5c2;
+  --weekend-support-border: #f4daa6;
+  --board-todo-bg: #e4f2fa;
+  --board-backlog-bg: #f6f6f7;
+  --board-waiting-bg: #fbf2e0;
+  --board-done-bg: #e4f5eb;
   --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
-  --badge-todo-text: #63beff;
-  --badge-todo-bg: #233749;
-  --badge-todo-border: #275e88;
-  --badge-waiting-text: #ffcf6b;
-  --badge-waiting-bg: #453b29;
-  --badge-waiting-border: #85692f;
-  --badge-done-text: #6ddb92;
-  --badge-done-bg: #253e32;
-  --badge-done-border: #2d7046;
-  --badge-win-text: #bea8ff;
-  --badge-win-bg: #373349;
-  --badge-win-border: #5e5188;
-  --badge-highlight-text: #6ddb92;
-  --badge-highlight-bg: #253e32;
-  --badge-highlight-border: #2d7046;
-  --badge-concern-text: #ffcf6b;
-  --badge-concern-bg: #453b29;
-  --badge-concern-border: #85692f;
-  --badge-note-text: #bea8ff;
-  --badge-note-bg: #373349;
-  --badge-note-border: #5e5188;
-  --badge-focus-text: #63beff;
-  --badge-focus-bg: #233749;
-  --badge-focus-border: #275e88;
-  --badge-backlog-text: #b9bcc4;
-  --badge-backlog-bg: #2a2c30;
-  --badge-backlog-border: #42444a;
-  --stat-todo-bg: #233749;
-  --stat-backlog-bg: #292a2e;
-  --stat-waiting-bg: #453b29;
-  --stat-done-bg: #253e32;
-  --stat-wins-text: #bea8ff;
-  --stat-wins-bg: #373349;
-  --timeline-projekt: #2fa8ff;
-  --timeline-ticket: #3ccf6e;
-  --timeline-incident: #ff4554;
-  --timeline-abwesenheit: #80848e;
-  --on-accent: #05161b;
+  --badge-todo-text: #146ba0;
+  --badge-todo-bg: #e4f2fa;
+  --badge-todo-border: #afd8f1;
+  --badge-waiting-text: #a86f00;
+  --badge-waiting-bg: #fbf2e0;
+  --badge-waiting-border: #f4daa6;
+  --badge-done-text: #177e40;
+  --badge-done-bg: #e4f5eb;
+  --badge-done-border: #b1e1c4;
+  --badge-win-text: #5c44b4;
+  --badge-win-bg: #efebfd;
+  --badge-win-border: #d0c5fa;
+  --badge-highlight-text: #177e40;
+  --badge-highlight-bg: #e4f5eb;
+  --badge-highlight-border: #b1e1c4;
+  --badge-concern-text: #a86f00;
+  --badge-concern-bg: #fbf2e0;
+  --badge-concern-border: #f4daa6;
+  --badge-note-text: #5c44b4;
+  --badge-note-bg: #efebfd;
+  --badge-note-border: #d0c5fa;
+  --badge-focus-text: #146ba0;
+  --badge-focus-bg: #e4f2fa;
+  --badge-focus-border: #afd8f1;
+  --badge-backlog-text: #4b4f57;
+  --badge-backlog-bg: #f3f4f5;
+  --badge-backlog-border: #d6d8db;
+  --stat-todo-bg: #e4f2fa;
+  --stat-backlog-bg: #f6f6f7;
+  --stat-waiting-bg: #fbf2e0;
+  --stat-done-bg: #e4f5eb;
+  --stat-wins-text: #5c44b4;
+  --stat-wins-bg: #efebfd;
+  --timeline-projekt: #1a8fd6;
+  --timeline-ticket: #1fa855;
+  --timeline-incident: #e5172f;
+  --timeline-abwesenheit: #8a8f98;
+  --on-accent: #fff;
   --radius: 14px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
 }
 
-body[data-theme="switch2"] { color-scheme: dark; background: radial-gradient(1200px 600px at 50% -10%, #1d1f25, var(--bg) 70%) fixed; }
-body[data-theme="switch2"] ::selection { background: #00bfe0; color: #05161b; }
-body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: var(--surface); border-color: var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
-body[data-theme="switch2"] .modal { background: #1b1c20; }
-body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(5, 6, 8, 0.6); }
+body[data-theme="switch2"] { background: var(--bg); }
+body[data-theme="switch2"] ::selection { background: #e5172f; color: #fff; }
+body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: #fff; border-color: #e2e5e9; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06); }
+body[data-theme="switch2"] .modal .card { background: #f7f8fa; box-shadow: none; }
+body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(236, 238, 241, 0.7); backdrop-filter: blur(6px); }
 body[data-theme="switch2"] :is(.btn, .ov-chip, .sheet-tab, .ov-menu-item, .page-menu-item, .badge) { border-radius: 999px; }
-body[data-theme="switch2"] .btn-primary { background: #ff4554; border-color: #ff4554; color: #fff; }
-body[data-theme="switch2"] .btn-primary:hover { background: #ff6470; border-color: #ff6470; }
-body[data-theme="switch2"] .btn-secondary { background: #2a2c31; border-color: #3a3c43; color: var(--text); }
+body[data-theme="switch2"] .btn-primary { background: #e5172f; border-color: #e5172f; color: #fff; }
+body[data-theme="switch2"] .btn-primary:hover { background: #c80f25; border-color: #c80f25; }
+body[data-theme="switch2"] .btn-secondary { background: #f1f3f6; border-color: #dcdfe4; color: var(--text); }
 /* Tasten: runde Konsolen-Knoepfe */
 body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
   display: inline-flex;
@@ -6670,32 +6620,32 @@ body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .
   font-size: 10.5px;
   line-height: 1;
   border-radius: 999px;
-  color: #f4f5f7;
-  background: #2f3137;
-  border: 1px solid #45474f;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 0 #0b0c0e;
+  color: #fff;
+  background: #e5172f;
+  border: 0;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 1px 2px rgba(150, 10, 25, 0.35);
   font-weight: 700;
 }
-/* Auswahl: leuchtender Cyan-Rahmen, der sanft pulsiert */
-@keyframes switch2-glow { 0%, 100% { box-shadow: 0 0 0 2px #00bfe0, 0 0 14px rgba(0, 191, 224, 0.45); } 50% { box-shadow: 0 0 0 2px #3fe6ff, 0 0 22px rgba(63, 230, 255, 0.6); } }
+/* Auswahl: pulsierender Cyan-Rahmen */
+@keyframes switch2-glow { 0%, 100% { box-shadow: 0 0 0 2px #00b4d8, 0 0 0 5px rgba(0, 180, 216, 0.15); } 50% { box-shadow: 0 0 0 3px #19d3f0, 0 0 0 7px rgba(25, 211, 240, 0.22); } }
 body[data-theme="switch2"] .ov-row.is-sel,
 body[data-theme="switch2"] #modal.modal-sheet .is-kbd-sel {
-  background: #262830;
+  background: #fff;
   border-left-color: transparent;
   outline: none;
   border-radius: 12px;
-  box-shadow: 0 0 0 2px #00bfe0, 0 0 14px rgba(0, 191, 224, 0.45);
+  box-shadow: 0 0 0 2px #00b4d8, 0 0 0 5px rgba(0, 180, 216, 0.15);
   animation: switch2-glow 1.6s ease-in-out infinite;
 }
 body[data-theme="switch2"] .ov-row:not(.is-sel):hover,
-body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #25272c; }
-body[data-theme="switch2"] .ov-chip { background: #25272c; border-color: #393b42; }
-body[data-theme="switch2"] .ov-chip.is-open { background: #262830; box-shadow: 0 0 0 2px #00bfe0; border-color: transparent; }
-body[data-theme="switch2"] .sheet-tab.is-on { background: #2c2e34; border-color: #00bfe0; color: #fff; }
-body[data-theme="switch2"] .qa.is-active { border-color: #00bfe0; box-shadow: 0 0 0 3px rgba(0, 191, 224, 0.2); }
-body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) { background: #17181b; border-color: #393b42; color: var(--text); }
-body[data-theme="switch2"] .ov-led.is-danger, body[data-theme="switch2"] .ov-row.is-danger .ov-glyph { color: #ff4554; }
-body[data-theme="switch2"] .ov-led.is-ok { color: #3ccf6e; opacity: 1; }
+body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4f6f8; }
+body[data-theme="switch2"] .ov-chip { background: #fff; border-color: #e0e3e8; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06); }
+body[data-theme="switch2"] .ov-chip.is-open { box-shadow: 0 0 0 2px #00b4d8; border-color: transparent; }
+body[data-theme="switch2"] .sheet-tab.is-on { background: #e5172f; border-color: #e5172f; color: #fff; }
+body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #e5172f; }
+body[data-theme="switch2"] .qa.is-active { border-color: #00b4d8; box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.18); }
+body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) { background: #f4f6f8; border-color: #dcdfe4; }
+body[data-theme="switch2"] .ov-led.is-ok { color: #1fa855; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   body[data-theme="switch2"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
 }
@@ -7117,7 +7067,7 @@ body[data-theme="matrix"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .o
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.159';
+const APP_VERSION = '1.0.160';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -7160,7 +7110,6 @@ const THEMES = [
   'blackberry',
   'glass',
   'glass-night',
-  'claude',
   'switch2',
   'hyrule',
   'starfox',
@@ -7170,7 +7119,6 @@ const THEME_LABELS = {
   blackberry: 'blackberry',
   glass: 'glas',
   'glass-night': 'glas nacht',
-  claude: 'claude',
   switch2: 'switch 2',
   hyrule: 'hyrule',
   starfox: 'starfox',
@@ -7180,8 +7128,7 @@ const THEME_COLORS = {
   blackberry: ['#e9edf1', '#1f74c9'],
   glass: ['#dfe7f7', '#2f7cf6'],
   'glass-night': ['#1b1f27', '#5b9dff'],
-  claude: ['#f3eee5', '#c2603e'],
-  switch2: ['#212226', '#00bfe0'],
+  switch2: ['#eef0f3', '#e5172f'],
   hyrule: ['#f4f0df', '#3f7752'],
   starfox: ['#07111d', '#2a7ba2'],
   matrix: ['#030703', '#38b84a'],

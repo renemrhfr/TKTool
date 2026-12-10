@@ -161,3 +161,66 @@ body[data-theme="hyrule"] .card {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------
+   Feinschliff im Stil eines klassischen 3D-Abenteuers (Ocarina-artig):
+   tiefes Waldgruen, Pergament, Gold. Tasten als gelbe Rundknoepfe,
+   Auswahl wie eine Zielerfassung: goldener Rahmen mit Feen-Schimmer.
+   Eigene Farben, keine Original-Grafiken.
+   ------------------------------------------------------------ */
+body[data-theme="hyrule"] {
+  --accent: #2c6b3c;
+  --accent-hover: #215530;
+  --today-line: #c39a22;
+  --hy-gold: #c9a227;
+  --hy-gold-soft: rgba(201, 162, 39, 0.28);
+  --hy-forest: #23502f;
+  --hy-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+}
+body[data-theme="hyrule"] :is(.card, .modal) {
+  border-color: #cdbf8f;
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 235, 0.8), 0 0 0 1px var(--hy-gold-soft), 0 6px 18px rgba(92, 72, 24, 0.1);
+}
+body[data-theme="hyrule"] :is(.page-head-title, .modal-title, .card-title, .ov-section-title, .mf-title, h2, h3) {
+  font-family: var(--hy-serif);
+  letter-spacing: 0.01em;
+}
+body[data-theme="hyrule"] .btn-primary { background: linear-gradient(180deg, #357a47, var(--hy-forest)); border-color: #1b3f25; color: #fbf6dc; }
+body[data-theme="hyrule"] .btn-primary:hover { background: linear-gradient(180deg, #3d8a51, #285c36); }
+/* Tasten: gelbe Rundknoepfe */
+body[data-theme="hyrule"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  line-height: 1;
+  border-radius: 999px;
+  color: #3b2d05;
+  background: radial-gradient(circle at 35% 30%, #fff1a6, #f0c93a 55%, #c99a1c);
+  border: 1px solid #a37c12;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(92, 72, 24, 0.35);
+  font-weight: 700;
+}
+/* Auswahl: Zielerfassung */
+@keyframes hyrule-target { 0%, 100% { box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35); } 50% { box-shadow: 0 0 0 2px #e2bc3a, 0 0 18px rgba(140, 210, 255, 0.6); } }
+body[data-theme="hyrule"] .ov-row.is-sel,
+body[data-theme="hyrule"] #modal.modal-sheet .is-kbd-sel {
+  background: #fdf7dc;
+  border-left-color: transparent;
+  outline: none;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--hy-gold), 0 0 10px rgba(140, 210, 255, 0.35);
+  animation: hyrule-target 2.2s ease-in-out infinite;
+}
+body[data-theme="hyrule"] .ov-row:not(.is-sel):hover,
+body[data-theme="hyrule"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f3edd2; }
+body[data-theme="hyrule"] .sheet-tab.is-on { background: var(--hy-forest); border-color: #1b3f25; color: #fbf6dc; }
+body[data-theme="hyrule"] .ov-chip.is-open { background: #fdf7dc; border-color: var(--hy-gold); box-shadow: 0 0 0 1px var(--hy-gold); }
+body[data-theme="hyrule"] .qa.is-active { border-color: var(--hy-gold); box-shadow: 0 0 0 3px var(--hy-gold-soft); }
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="hyrule"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
+}
