@@ -1743,25 +1743,10 @@ function normalizeExternalUrl(url) {
   return `https://${value}`;
 }
 
+// Gleiche Icons wie die Sync-Knoepfe unten (SYNC_ICONS in dashboard.js),
+// damit Jira/GitLab ueberall gleich aussehen.
 function memberLinkIcon(kind) {
-  if (kind === 'jira') {
-    return `
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M4 2.5h8v11H4z"></path>
-        <path d="M6 5h4"></path>
-        <path d="M6 8h4"></path>
-        <path d="M6 11h4"></path>
-        <path d="M4 2.5l2 2"></path>
-      </svg>
-    `;
-  }
-  return `
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M6 4L2.5 8 6 12"></path>
-      <path d="M10 4l3.5 4-3.5 4"></path>
-      <path d="M8.5 3 7 13"></path>
-    </svg>
-  `;
+  return SYNC_ICONS[kind === 'jira' ? 'jira' : 'gitlab'];
 }
 
 function renderMemberLink(url, kind, label, options = {}) {

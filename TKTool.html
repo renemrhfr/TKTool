@@ -5796,6 +5796,27 @@ body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; 
 .modal.modal-sheet { max-height: 95vh; }
 .modal.ps-card, body[data-theme] .main > .modal.ps-card { inset: 2.5vh 0 auto 0; max-height: 95vh; }
 
+/* Jira/GitLab ueberall wie die Sync-Knoepfe: Markenfarbe, gleiche Icons */
+.member-link-jira, .dashboard-link-jira { --sync-tone: #2684ff; }
+.member-link-gitlab, .dashboard-link-gitlab { --sync-tone: #fc6d26; }
+body[data-theme] :is(.member-link-jira, .member-link-gitlab) {
+  border-color: color-mix(in srgb, var(--sync-tone) 55%, var(--border));
+  background: color-mix(in srgb, var(--sync-tone) 12%, var(--surface));
+  color: color-mix(in srgb, var(--sync-tone) 70%, var(--text));
+  box-shadow: none;
+  font-weight: 600;
+}
+body[data-theme] :is(.member-link-jira, .member-link-gitlab):hover {
+  border-color: var(--sync-tone);
+  background: color-mix(in srgb, var(--sync-tone) 20%, var(--surface));
+}
+body[data-theme] :is(.member-link-jira, .member-link-gitlab) svg { color: var(--sync-tone); stroke: none; }
+body[data-theme] .member-link-jira svg, body[data-theme] .dashboard-link-jira .dashboard-link-mark svg { fill: currentColor; stroke: none; }
+body[data-theme] .member-link-gitlab svg, body[data-theme] .dashboard-link-gitlab .dashboard-link-mark svg { fill: none; stroke: currentColor; }
+body[data-theme] .member-link-with-text svg { width: 14px; height: 14px; }
+body[data-theme] .dashboard-link-jira, body[data-theme] .dashboard-link-gitlab { border-left-color: var(--sync-tone); }
+body[data-theme] :is(.dashboard-link-jira, .dashboard-link-gitlab) .dashboard-link-mark { color: var(--sync-tone); }
+
 </style>
 <style data-source="./themes/hyrule.css">
 body[data-theme="hyrule"] {
@@ -6337,7 +6358,7 @@ body[data-theme="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.157';
+const APP_VERSION = '1.0.158';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -16687,25 +16708,10 @@ function normalizeExternalUrl(url) {
   return `https://${value}`;
 }
 
+// Gleiche Icons wie die Sync-Knoepfe unten (SYNC_ICONS in dashboard.js),
+// damit Jira/GitLab ueberall gleich aussehen.
 function memberLinkIcon(kind) {
-  if (kind === 'jira') {
-    return `
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M4 2.5h8v11H4z"></path>
-        <path d="M6 5h4"></path>
-        <path d="M6 8h4"></path>
-        <path d="M6 11h4"></path>
-        <path d="M4 2.5l2 2"></path>
-      </svg>
-    `;
-  }
-  return `
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M6 4L2.5 8 6 12"></path>
-      <path d="M10 4l3.5 4-3.5 4"></path>
-      <path d="M8.5 3 7 13"></path>
-    </svg>
-  `;
+  return SYNC_ICONS[kind === 'jira' ? 'jira' : 'gitlab'];
 }
 
 function renderMemberLink(url, kind, label, options = {}) {

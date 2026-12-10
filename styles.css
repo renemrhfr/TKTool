@@ -5711,3 +5711,24 @@ body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; 
 .overlay:has(> .modal-sheet), body[data-theme] .overlay:has(> .modal-sheet) { padding-top: 2.5vh; }
 .modal.modal-sheet { max-height: 95vh; }
 .modal.ps-card, body[data-theme] .main > .modal.ps-card { inset: 2.5vh 0 auto 0; max-height: 95vh; }
+
+/* Jira/GitLab ueberall wie die Sync-Knoepfe: Markenfarbe, gleiche Icons */
+.member-link-jira, .dashboard-link-jira { --sync-tone: #2684ff; }
+.member-link-gitlab, .dashboard-link-gitlab { --sync-tone: #fc6d26; }
+body[data-theme] :is(.member-link-jira, .member-link-gitlab) {
+  border-color: color-mix(in srgb, var(--sync-tone) 55%, var(--border));
+  background: color-mix(in srgb, var(--sync-tone) 12%, var(--surface));
+  color: color-mix(in srgb, var(--sync-tone) 70%, var(--text));
+  box-shadow: none;
+  font-weight: 600;
+}
+body[data-theme] :is(.member-link-jira, .member-link-gitlab):hover {
+  border-color: var(--sync-tone);
+  background: color-mix(in srgb, var(--sync-tone) 20%, var(--surface));
+}
+body[data-theme] :is(.member-link-jira, .member-link-gitlab) svg { color: var(--sync-tone); stroke: none; }
+body[data-theme] .member-link-jira svg, body[data-theme] .dashboard-link-jira .dashboard-link-mark svg { fill: currentColor; stroke: none; }
+body[data-theme] .member-link-gitlab svg, body[data-theme] .dashboard-link-gitlab .dashboard-link-mark svg { fill: none; stroke: currentColor; }
+body[data-theme] .member-link-with-text svg { width: 14px; height: 14px; }
+body[data-theme] .dashboard-link-jira, body[data-theme] .dashboard-link-gitlab { border-left-color: var(--sync-tone); }
+body[data-theme] :is(.dashboard-link-jira, .dashboard-link-gitlab) .dashboard-link-mark { color: var(--sync-tone); }
