@@ -117,17 +117,14 @@ function initUpdateIndicator() {
   }
 }
 
-// Lights up the gear-button badge and re-renders the settings menu so the
-// in-menu "update herunterladen" offer is present. Kept in sync with
-// `pendingUpdate` and unaffected by dismissing the banner.
+// Lights up the dot at "Einstellungen" in the page menu and re-renders the
+// settings sheet so the "update herunterladen" offer is present. Kept in sync
+// with `pendingUpdate` and unaffected by dismissing the banner.
 function refreshUpdateIndicator() {
-  const badge = document.getElementById('themeTriggerBadge');
-  if (badge) badge.hidden = !window.pendingUpdate;
-  if (typeof renderThemeMenu === 'function') {
-    renderThemeMenu();
-    const active = document.body.getAttribute('data-theme');
-    if (active && typeof updateThemeMenuSelection === 'function') updateThemeMenuSelection(active);
+  if (typeof renderPageMenu === 'function') {
+    document.querySelectorAll('#app .page-menu').forEach(el => { el.outerHTML = renderPageMenu(currentView); });
   }
+  if (typeof renderThemeMenu === 'function') renderThemeMenu();
 }
 
 function dismissUpdateBanner() {

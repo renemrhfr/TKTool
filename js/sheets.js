@@ -13,6 +13,8 @@ const SHEETS = {
   r: { id: 'mrs', label: 'Merge Requests' },
   i: { id: 'impact', label: 'Impact & Focus' },
   q: { id: 'links', label: 'Links' },
+  c: { id: 'contacts', label: 'Kontakte' },
+  ',': { id: 'settings', label: 'Einstellungen' },
 };
 let openSheetId = null;
 
@@ -29,11 +31,11 @@ function sheetFilterMatch(text) {
 function resetSheetFilter() { sheetFilter = ''; sheetFilterOpen = false; }
 function applySheetFilter() {
   const body = document.querySelector('#modal.modal-sheet .sheet-body');
-  if (!body || openSheetId === 'todos') return;
+  if (!body || openSheetId === 'todos' || openSheetId === 'contacts' || openSheetId === 'settings') return;
   body.querySelectorAll(SHEET_FILTER_UNITS).forEach(el => { el.hidden = !!sheetFilter && !sheetFilterMatch(el.textContent); });
 }
 function renderSheetFilter() {
-  if (openSheetId === 'presence' || (!sheetFilterOpen && !sheetFilter)) return '';
+  if (['presence', 'contacts', 'settings'].includes(openSheetId) || (!sheetFilterOpen && !sheetFilter)) return '';
   return `<span class="sheet-filter"><kbd>/</kbd><input id="sheetFilterInput" class="sheet-filter-input" autocomplete="off" spellcheck="false" placeholder="filtern …"
     value="${esc(sheetFilter)}" oninput="onSheetFilterInput(this.value)" onkeydown="onSheetFilterKey(event)"></span>`;
 }
@@ -159,14 +161,141 @@ function renderSheetBody(id) {
       </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
+  if (id === 'contacts') return renderContactsSheet();
+  if (id === 'settings') return `<div class="theme-menu settings-sheet" id="themeMenu" role="menu" aria-label="Einstellungen">${settingsMenuHtml()}</div>
+    <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>⏎</kbd> auswählen</span></div>`;
   return '';
+}
+
+// ------------------------------------------------------------
+// KONTAKTE — statt eigener Seite ein Reiter: tippen sucht, ⏎ legt an,
+// wenn es den Namen noch nicht gibt. Unter jedem Kontakt steht, was mit
+// ihm offen ist.
+// ------------------------------------------------------------
+const CONTACT_STATUS = { todo: 'TODO', waiting: 'WRT', backlog: 'BKL' };
+
+function contactList() {
+  return data.persons.filter(p => p.type === 'kontakt').slice().sort(comparePersonsByName)
+    .filter(p => !sheetFilter || sheetFilterMatch(p.name));
+}
+
+function contactExactMatch(name) {
+  const n = qaNormalize(name.trim());
+  return !!n && data.persons.some(p => qaNormalize(p.name) === n);
+}
+
+function renderContactRows() {
+  const today = todayStr();
+  const list = contactList();
+  const name = sheetFilter.trim();
+  const add = name && !contactExactMatch(name)
+    ? `<div class="contact-add-hint"><kbd>⏎</kbd> „${esc(name)}“ als Kontakt anlegen${list.length ? ' · <kbd>↓</kbd> in die Liste' : ''}</div>`
+    : '';
+  const rows = list.map(p => {
+    const open = data.items.filter(i => i.personId === p.id && !i.deleted && i.status !== 'done' && !isGrowthEntry(i)).sort(compareByDueDate);
+    return `<button type="button" class="contact-row" data-person-id="${p.id}" onclick="editContact('${p.id}')" title="Bearbeiten (⏎)">
+      <span class="contact-row-head">${personAvatar(p, 'sm')}<span class="contact-row-name">${esc(p.name)}</span>
+        <span class="contact-row-count">${open.length ? `${open.length} offen` : ''}</span></span>
+      ${open.map(i => `<span class="contact-item"><b class="contact-item-status">${CONTACT_STATUS[i.status] || ''}</b><span class="contact-item-text">${esc(i.text || i.title || '')}</span>${i.date ? `<span class="contact-item-date">${esc(i.date > today ? dayLabel(i.date) : formatDateShort(i.date))}</span>` : ''}</span>`).join('')}
+    </button>`;
+  }).join('');
+  return add + (rows || (name ? '' : '<div class="ov-empty">Noch keine Kontakte. Namen tippen, ⏎ legt an.</div>'));
+}
+
+function renderContactsSheet() {
+  return `
+    <div class="card sheet-contacts">
+      <div class="contact-search"><input id="contactInput" class="contact-input" autocomplete="off" spellcheck="false"
+        placeholder="Kontakt suchen oder neu anlegen …" value="${esc(sheetFilter)}"
+        oninput="onContactInput(this.value)" onkeydown="onContactKey(event)"></div>
+      <div class="contact-rows" id="contactRows">${renderContactRows()}</div>
+    </div>
+    <div class="sheet-foot"><span class="mf-muted">tippen sucht · <kbd>⏎</kbd> anlegen · <kbd>↓</kbd> Liste · <kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>/</kbd> zurück ins Feld</span></div>`;
+}
+
+function onContactInput(value) {
+  sheetFilter = value;
+  sheetRowIndex = -1;
+  const rows = document.getElementById('contactRows');
+  if (rows) rows.innerHTML = renderContactRows();
+}
+
+function focusContactInput() {
+  const input = document.getElementById('contactInput');
+  if (!input) return;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  sheetRowIndex = -1;
+  markSheetRow();
+}
+
+function onContactKey(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (sheetFilter) { e.target.value = ''; onContactInput(''); } else closeOverlay();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+    const name = sheetFilter.trim();
+    if (name && !contactExactMatch(name)) createContact(name);
+    else if (contactList().length) { e.target.blur(); sheetRowIndex = -1; moveSheetRow(1); }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.blur();
+    sheetRowIndex = -1;
+    moveSheetRow(1);
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    e.stopPropagation();
+    resetSheetFilter();
+    cycleSheet(e.shiftKey ? -1 : 1);
+  }
+}
+
+function createContact(name) {
+  const person = { id: uid(), name, type: 'kontakt', pushDirection: '' };
+  data.persons.push(person);
+  saveData(data);
+  resetSheetFilter();
+  openSheet('contacts');
+  const i = contactList().findIndex(p => p.id === person.id);
+  document.getElementById('contactInput')?.blur();
+  sheetRowIndex = i;
+  markSheetRow();
+  flashSelection();
+  toast(`Kontakt „${name}“ angelegt`);
+}
+
+function openContact(id) {
+  resetSheetFilter();
+  openSheet('contacts');
+  document.getElementById('contactInput')?.blur();
+  sheetRowIndex = contactList().findIndex(p => p.id === id);
+  markSheetRow();
+  flashSelection();
+}
+
+function editContact(id) {
+  overlayReturn = () => openSheet('contacts');
+  openPersonForm(id);
+}
+
+// Ein kurzes Aufleuchten der gewaehlten Zeile nach Anlegen/Springen.
+function flashSelection() {
+  const el = document.querySelector('#modal .is-kbd-sel');
+  if (!el) return;
+  el.classList.remove('is-flash');
+  void el.offsetWidth;
+  el.classList.add('is-flash');
 }
 
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row';
-const SHEET_COL_SEL = '.review-due-section, .review-schedule-card';
+const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
+const SHEET_COL_SEL = '.review-due-section, .review-schedule-card, .theme-menu-section';
 const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
 
@@ -267,7 +396,7 @@ function prepareSheetRowClick(row, target) {
 }
 
 document.addEventListener('click', e => {
-  if (!isSheetOpen() || openSheetId === 'todos') return;
+  if (!isSheetOpen() || ['todos', 'contacts', 'settings'].includes(openSheetId)) return;
   const row = e.target.closest && e.target.closest(SHEET_ROW_SEL);
   if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
 }, true);
@@ -309,13 +438,20 @@ function openSheet(id) {
   modal.classList.add('modal-sheet');
   applySheetFilter();
   if (sheetRowIndex >= 0) markSheetRow();
+  else if (id === 'contacts') focusContactInput();
 }
 
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
 // nachdem im Blatt ein Focus geloescht wurde).
 function refreshOpenSheet() {
   if (isPresenceOpen()) rerenderPresence();
-  else if (isSheetOpen() && openSheetId) { document.getElementById('modal').innerHTML = renderSheet(openSheetId); applySheetFilter(); }
+  else if (isSheetOpen() && openSheetId) {
+    const typing = document.activeElement?.id === 'contactInput';
+    document.getElementById('modal').innerHTML = renderSheet(openSheetId);
+    applySheetFilter();
+    if (typing) focusContactInput();
+    else if (sheetRowIndex >= 0) markSheetRow();
+  }
 }
 
 // Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
@@ -337,6 +473,7 @@ function renderSheetMenu() {
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('c', 'Kontakte', '', "openSheet('contacts')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }
@@ -358,9 +495,11 @@ document.addEventListener('keydown', e => {
     }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
-  if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
+  if (isSheetOpen() && e.key === '/' && openSheetId === 'contacts') { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
+  if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence' && openSheetId !== 'settings') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
+    if (move < 0 && openSheetId === 'contacts' && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
     if (col) { e.preventDefault(); jumpSheetColumn(col); return; }

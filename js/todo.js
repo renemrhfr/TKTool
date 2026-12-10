@@ -5,20 +5,12 @@ function renderOverview() {
   const month = viewState.month || currentMonth();
   const allOpen = viewState.overviewScope !== 'month' && !viewState.month;
   const query = (viewState.overviewQuery || '').trim().toLocaleLowerCase('de-AT');
-  const layout = overviewLayout();
   const review = monthReview(month);
   const pastOpenWarning = renderPastOpenItemsWarning();
   const items = data.items
     .filter(i => !isGrowthEntry(i))
     .filter(i => allOpen ? i.status !== 'done' : i.month === month)
     .filter(i => !query || itemMatchesQuery(i, query));
-
-  const todos = items.filter(i => i.status === 'todo').sort(compareByDueDate);
-  const backlog = items.filter(i => i.status === 'backlog').sort(compareByDueDate);
-  const waiting = items
-    .filter(i => i.status === 'waiting')
-    .sort(compareByDueDate);
-  const done = items.filter(i => i.status === 'done');
 
   return `
     <div class="section-header">
@@ -45,10 +37,6 @@ function renderOverview() {
             >
             ${query ? `<button class="btn btn-secondary btn-sm" onclick="clearOverviewQuery()">Reset</button>` : ''}
           </div>
-          <div class="view-toggle overview-search-toggle" role="tablist" aria-label="Todo Ansicht">
-            <button class="view-toggle-btn ${layout === 'board' ? 'active' : ''}" onclick="setOverviewLayout('board')" role="tab" aria-selected="${layout === 'board'}">board</button>
-            <button class="view-toggle-btn ${layout === 'list' ? 'active' : ''}" onclick="setOverviewLayout('list')" role="tab" aria-selected="${layout === 'list'}">list</button>
-          </div>
           <details class="overview-actions-menu" ${allOpen ? 'hidden' : ''}>
             <summary>monat</summary>
             <div class="overview-actions-menu-panel">
@@ -62,16 +50,7 @@ function renderOverview() {
       </div>
     </div>
 
-    ${layout === 'list'
-      ? renderTaskTable(items)
-      : `
-        <div class="overview-board">
-          ${renderItemSection('Todo', todos, 'todo')}
-          ${renderItemSection('Wartet auf', waiting, 'waiting')}
-          ${renderItemSection('Backlog', backlog, 'backlog')}
-          ${!allOpen ? renderItemSection('Erledigt', done, 'done') : ''}
-        </div>
-      `}
+    ${renderTaskTable(items)}
   `;
 }
 
@@ -97,7 +76,7 @@ function renderPastOpenItemsWarning() {
   const newest = months[months.length - 1];
   const rangeLabel = oldest === newest ? formatMonth(oldest) : `${formatMonth(oldest)} - ${formatMonth(newest)}`;
   return `
-    <button class="overview-lost-items-warning" type="button" onclick="navigate('overview', {month:'${oldest}', overviewLayout:'list'})">
+    <button class="overview-lost-items-warning" type="button" onclick="navigate('overview', {month:'${oldest}'})">
       <span class="overview-lost-items-mark">!</span>
       <span>${count} offene Item${count === 1 ? '' : 's'} in Vormonat${months.length === 1 ? '' : 'en'}</span>
       <span class="overview-lost-items-month">${esc(rangeLabel)}</span>
@@ -354,27 +333,6 @@ function clearOverviewQuery() {
   viewState.overviewQuery = '';
   pendingOverviewSearchSelection = { start: 0, end: 0 };
   render();
-}
-
-function setOverviewLayout(layout) {
-  const next = layout === 'board' ? 'board' : 'list';
-  viewState.overviewLayout = next;
-  try {
-    localStorage.setItem(OVERVIEW_LAYOUT_KEY, next);
-  } catch {}
-  render();
-}
-
-function overviewLayout() {
-  if (viewState.overviewLayout === 'board' || viewState.overviewLayout === 'list') {
-    return viewState.overviewLayout;
-  }
-  try {
-    const saved = localStorage.getItem(OVERVIEW_LAYOUT_KEY);
-    return saved === 'board' ? 'board' : 'list';
-  } catch {
-    return 'list';
-  }
 }
 
 function setOverviewScope(scope) {

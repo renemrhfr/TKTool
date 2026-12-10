@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.148';
+const APP_VERSION = '1.0.149';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -11,7 +11,6 @@ const IDB_KEY = 'dataDir';
 const IDB_DATA_CACHE_KEY = 'dataCache';
 const DEVICE_ID_KEY = 'tktool-device-id';
 const THEME_KEY = 'tktool-theme';
-const OVERVIEW_LAYOUT_KEY = 'tktool-overview-layout';
 const JIRA_BASE_KEY = 'tktool-jira-base';
 const JIRA_STATUS_SETTING_ID = 'jira-status';
 const BACKUP_SETTING_ID = 'backup';

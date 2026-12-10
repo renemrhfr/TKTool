@@ -184,21 +184,36 @@ approval). Thresholds live in `TRIAGE_RULES` in `js/triage.js`.
 Everything works from the keyboard: `j`/`k` move, `Enter` opens the ticket
 or MR, `e` marks seen (or done), `s`/`S` snoozes to tomorrow/next week, `t`
 turns a signal into a todo, `d` hands it to someone as "Warte auf" with a
-deadline, `u` records that you followed up (urgiert), `b` resolves a blocker,
-`p` notes a point for the next 1:1, `z` undoes, `?` shows all keys. A seen
+deadline, `n` records that you followed up (urgiert), `b` resolves a blocker,
+`p` notes a point for the next 1:1, `u` undoes, `?` shows all keys. Every key
+means exactly one thing, whatever is open. A seen
 signal comes back when it gets worse: yellow turns red at twice its
 threshold, a blocker every further week, WIP with every extra Auftrag.
 
-Capturing is one line instead of a form: `n` todo, `w` Warte auf, `h`
-highlight, `c` concern, `p` 1:1 point, with `@person`, `!fr` (just a date)
+Capturing is one line instead of a form: the space bar is the leader, then
+`t` todo, `w` Warte auf, `h` highlight, `c` concern, `p` 1:1 point, with
+`@person`, `!fr` (just a date)
 and `!!fr` (hard deadline) in the text. The big capture dialog (Ctrl+K) is
 still there for everything else.
 
 The team is a bar of chips above the list; `1`–`9` opens a person's work in
 full width. Everything that used to sit below is one key away and works on
 every page: `v` who is here when (a three-week grid; enter an absence with
-`@lena 22.12.-2.1. Urlaub`, with live preview), `m` meetings and events,
-`r` merge requests, `i` impact and monthly focus.
+`@lena 22.12.-2.1. Urlaub`, with live preview), `o` all open todos, `m`
+meetings and events, `r` merge requests, `i` impact and monthly focus, `q`
+links, `c` contacts (type to find, `Enter` creates a new one) and `,`
+settings. They are tabs of one sheet; `Tab` switches between them.
+
+### No sidebar: the Übersicht is the home screen
+
+There is no navigation bar. The Übersicht is where you start and where `Esc`
+brings you back from anywhere. Every other page is a capital letter away:
+`O` Aufgaben, `B` Teamboard, `M` Meetings, `T` Team, `N` Notizen, `F`
+Tagesabschluss, `W` Wochenabschluss. Lowercase opens a sheet over the
+current page, Shift opens a whole page. The keys are listed in a slim row at
+the top of every page, so the mouse still works, and `/` finds pages and
+sheets by name too. Transitions are short (under 150 ms) and only show where
+you are going; with `prefers-reduced-motion` they are off.
 
 ### Meetings in focus
 
@@ -249,7 +264,7 @@ that's two weeks old is a sign it should have been raised sooner.
 
 ### Weekly review
 
-Friday to Sunday, the sidebar shows a "Wochenabschluss": Jira Aufträge the
+Friday to Sunday, the page row shows a "Wochenabschluss" (`W`): Jira Aufträge the
 team resolved this week, todos done, wins, meetings held; what's overdue or
 has been waiting for more than a week; and per person, the gaps that don't
 announce themselves — no 1:1 in two weeks, no journal entry in 30 days,
@@ -260,7 +275,7 @@ for the team's Aufträge resolved in the last 7 days). Exports as Markdown.
 
 ### Daily shutdown
 
-From noon on, the sidebar shows a "Tagesabschluss": a five-minute ritual to
+From noon on, the page row shows a "Tagesabschluss" (`F`): a five-minute ritual to
 stop carrying work home. First a brain dump, one line per thought, with a
 soft timer and a few prompts. Then every thought gets a place in structures
 that already exist: a todo for the next workday (the default), a point for
@@ -312,8 +327,8 @@ meeting; sudo mode keeps it that way.
 
 ## Design philosophy
 
-Calm and dense rather than decorative: a sidebar on the left (`Ctrl+B`
-collapses it), one page per view with its title and create actions in the
+Calm and dense rather than decorative: no sidebar, one home screen, one
+key per place, one page per view with its title and create actions in the
 header, a sans-serif UI with tabular numbers so dates and counts line up in
 columns. The tool should read like an instrument you operate every day, not
 a SaaS landing page that happens to store data.
@@ -357,7 +372,6 @@ the app's HTML, CSS, and JavaScript in one file and is refreshed with each updat
   Inside the capture, `Alt+1/2/3` jumps to Todo / Teamentwicklung / Meeting
   and pressing `Ctrl+K` again cycles through them without losing the text.
   Friction at capture time is the main reason tracking tools die.
-  Outside text fields, `Alt+1…7` switches between the pages in sidebar order.
 
 ## Non-goals
 

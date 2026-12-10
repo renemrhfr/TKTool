@@ -699,7 +699,9 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
-    ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
+    ['c', 'Kontakte: tippen sucht, ⏎ legt neu an'],
+    [',', 'Einstellungen: Theme, Backup, Import, Updates'],
+    ['Tab', 'im Blatt: nächster Reiter (v o m r i q c ,)'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen · im Blatt: diesen Reiter filtern'],
@@ -736,7 +738,8 @@ function openTriageHelp() {
       <div class="one-on-one-point-hint" style="margin-bottom:12px">Jede Taste hat genau eine Bedeutung: Buchstaben wirken auf das Gewählte, Neues beginnt immer mit der <kbd>␣</kbd> Leertaste.</div>
       <div class="ov-help-cols">
         <div><div class="form-label">Bewegen</div>${tbl(nav)}<div class="form-label" style="margin-top:12px">Abarbeiten</div>${tbl(act)}</div>
-        <div><div class="form-label">Erfassen</div>${tbl(add)}
+        <div><div class="form-label">Seiten (Shift + Taste)</div>${tbl([...PAGES.map(pg => [pg.key, pg.label]), ['Esc', 'zurück zur Übersicht']])}
+          <div class="form-label" style="margin-top:12px">Erfassen</div>${tbl(add)}
           <div class="form-label" style="margin-top:12px">Zeichen</div>
           <div class="ov-help-sigs"><span><b class="ov-glyph is-danger">‼</b> heute kümmern</span><span><b class="ov-glyph is-warn">!</b> im Blick</span>
           ${Object.entries(TRIAGE_LABEL).map(([c, l]) => `<span><b>${c}</b> ${esc(l)}</span>`).join('')}</div>

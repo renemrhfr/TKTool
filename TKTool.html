@@ -96,7 +96,6 @@ body {
 }
 
 body,
-.header,
 .card,
 .item,
 .badge,
@@ -113,24 +112,6 @@ textarea {
   color: #fff;
 }
 
-.header {
-  background: var(--bg-elev);
-  border-bottom: var(--border-width) solid var(--border);
-  padding: 0 12px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.header-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--layout-gap);
-  height: var(--header-height);
-}
-
 .logo {
   font-weight: 600;
   font-size: 13px;
@@ -139,24 +120,6 @@ textarea {
   flex-shrink: 0;
 }
 
-.nav {
-  display: flex;
-  gap: calc(var(--control-gap) / 2);
-  overflow-x: auto;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-.header-search {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  flex: 1 1 240px;
-  max-width: 360px;
-}
-
-.header-search input,
 .view-search input {
   width: 100%;
   min-width: 0;
@@ -169,112 +132,8 @@ textarea {
   outline: none;
 }
 
-.header-search input:focus,
 .view-search input:focus {
   border-color: var(--accent);
-}
-
-.nav button {
-  background: none;
-  border: var(--border-width) solid transparent;
-  border-left: var(--nav-active-border-width) solid transparent;
-  border-radius: var(--control-radius);
-  padding: var(--control-padding-y) var(--control-padding-x);
-  font-size: 13px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  text-transform: lowercase;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.nav button:hover {
-  background: var(--interactive-hover-bg);
-  color: var(--text);
-  border-color: var(--interactive-hover-border);
-}
-
-.nav button.active {
-  background: var(--surface);
-  color: var(--accent);
-  border-color: var(--border);
-  border-left-color: var(--accent);
-  font-weight: var(--active-font-weight);
-}
-
-.header-actions {
-  margin-left: auto;
-  display: flex;
-  gap: var(--control-gap);
-  flex-shrink: 0;
-  align-items: center;
-}
-
-.header-actions button,
-.theme-trigger {
-  background: none;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--control-radius);
-  padding: var(--control-padding-y) var(--control-padding-x);
-  font-size: 13px;
-  color: var(--text-secondary);
-  text-transform: lowercase;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.theme-picker {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.header-actions button,
-.theme-trigger {
-  cursor: pointer;
-}
-
-.header-actions button:hover,
-.theme-trigger:hover,
-.theme-picker.open .theme-trigger {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--interactive-hover-bg);
-}
-
-.theme-trigger {
-  min-width: 96px;
-  height: 38px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  position: relative;
-}
-
-.theme-trigger-icon {
-  font-size: 17px;
-  line-height: 1;
-  transform: translateY(-1px);
-}
-
-.theme-trigger-label {
-  font-size: 11px;
-  color: inherit;
-  letter-spacing: var(--label-letter-spacing);
-  text-transform: lowercase;
-}
-
-.theme-trigger-badge {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--warning);
-  border: 2px solid var(--bg);
-  box-sizing: content-box;
 }
 
 .theme-option-swatch {
@@ -297,10 +156,6 @@ textarea {
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
-}
-
-.theme-picker.open .theme-menu {
-  display: grid;
 }
 
 .theme-option {
@@ -536,16 +391,6 @@ textarea {
 .board-backlog .card-title { color: var(--text-secondary); }
 .board-waiting .card-title { color: var(--warning); }
 .board-done .card-title { color: var(--success); }
-
-.overview-board {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
-  align-items: start;
-}
-
-.overview-board .card {
-  margin-bottom: 0;
-}
 
 .task-table-sections .task-table-card {
   margin-bottom: 0;
@@ -1593,13 +1438,6 @@ textarea {
   align-self: stretch;
 }
 
-.overview-search-toggle {
-  margin-left: 0;
-  flex: 0 0 auto;
-  justify-self: end;
-  align-self: stretch;
-}
-
 .overview-actions-menu {
   position: relative;
   justify-self: end;
@@ -2250,7 +2088,6 @@ textarea {
   gap: 3px;
   min-height: 0;
 }
-
 
 @keyframes tf-blocks-fade {
   0%, 70% { opacity: 1; }
@@ -3494,12 +3331,12 @@ a.jira-ticket-key:hover { text-decoration: underline; }
 }
 
 @media (max-width: 980px) {
-  .overview-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  
     
   .review-due-sections { grid-template-columns: 1fr; }
 
-  .header-inner { height: auto; padding: 8px 0; flex-wrap: wrap; }
-  .header-search { order: 3; width: 100%; max-width: none; }
+  
+  
   .team-layout,
   .team-detail-grid,
   .meetings-layout { grid-template-columns: 1fr; }
@@ -3509,9 +3346,9 @@ a.jira-ticket-key:hover { text-decoration: underline; }
   }
 
 @media (max-width: 640px) {
-  .header-inner { padding: 0 8px; gap: 8px; }
-  .nav button { padding: 5px 7px; font-size: 12px; }
-    .overview-board { grid-template-columns: 1fr; }
+  
+  
+    
   .overview-toolbar-main { grid-template-columns: 1fr; }
   .overview-toolbar-start,
   .overview-actions,
@@ -3522,11 +3359,11 @@ a.jira-ticket-key:hover { text-decoration: underline; }
   .view-toggle-btn { flex: 1 1 0; }
   .form-row { flex-direction: column; }
 
-  .header-actions { display: flex; }
-  .header-actions > button { display: none; }
+  
+  
 
     .view-search { min-width: 100%; }
-  .overview-search-toggle { justify-self: stretch; }
+  
 
   
   
@@ -3539,26 +3376,18 @@ a.jira-ticket-key:hover { text-decoration: underline; }
 
   .team-detail-topline { align-items: flex-start; }
   .team-detail-focus-line { align-items: flex-start; }
-  .theme-trigger {
-    min-width: 42px;
-    padding: 0 10px;
-  }
-  .theme-trigger-label {
-    display: none;
-  }
+  
+  
 }
 
 /* Work surfaces: hierarchy through spacing, readable states across themes. */
 [hidden] { display: none !important; }
-.header-inner { max-width: 1600px; }
-.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 #planung-timeline { max-height: 68vh; overflow: auto; scroll-padding-top: 62px; }
 
 .tl-person-name, .tl-block-label, .queue-ticket-title, .team-meeting-title { font-family: var(--font-sans); }
 
 .tl-block { box-shadow: none; }
-
 
 .queue-help, .queue-notice { color: var(--text-secondary); font-size: 12px; }
 
@@ -3581,8 +3410,8 @@ a.jira-ticket-key:hover { text-decoration: underline; }
 .notes-workspace .note-editor { min-height: 55vh; }
 button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 1000px) {
-  .header-inner { height: auto; min-height: var(--header-height); flex-wrap: wrap; padding: 6px 0; }
-  .header-actions { margin-left: auto; }
+  
+  
   .queue-ticket { flex-wrap: wrap; }
   .queue-ticket-title { flex-basis: 50%; }
 }
@@ -3602,12 +3431,7 @@ body {
   --section-gutter: color-mix(in srgb, var(--text) 9%, var(--bg));
 }
 
-
 .oneonone-carryover[open] > summary { margin-bottom: 12px; }
-.overview-board:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 700px) {
-  .overview-board:has(> :nth-child(3):last-child) { grid-template-columns: 1fr; }
-}
 
 /* Standup-Runde: eine Zeile pro Person, darunter ihre laufenden Auftraege.
    Getippt wird nur der Stand; der landet am Block. */
@@ -3707,7 +3531,6 @@ body[data-theme] {
   --border-strong-width: 1px;
   --border-accent-width: 1px;
   --header-height: 0px;
-  --sidebar-width: 232px;
   --layout-gap: 16px;
   --stack-gap: 16px;
   --main-padding-y: 28px;
@@ -3752,65 +3575,11 @@ body[data-theme] {
 }
 
 /* Kein Theme soll Buttons/Labels wieder auf Monospace zwingen */
-body[data-theme] :is(.nav button, .theme-trigger, .btn, .filter-btn, .view-toggle-btn, .segmented-toggle-btn, .card-title, .section-title, .logo) {
-  font-family: var(--font-sans);
-  letter-spacing: 0;
-}
 
 /* Zahlen/Daten: gleiche Breite, damit Spalten ruhig stehen */
 /* ============================================================
    APP-SHELL: Sidebar links, Inhalt rechts
    ============================================================ */
-body[data-theme] .header.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--sidebar-width);
-  padding: 0;
-  z-index: 120;
-  background: color-mix(in srgb, var(--bg-elev) 88%, var(--bg));
-  border-bottom: 0;
-  border-right: 1px solid var(--line);
-  box-shadow: none;
-}
-
-body[data-theme] .sidebar-inner {
-  max-width: none;
-  height: 100%;
-  margin: 0;
-  padding: 18px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 6px 14px;
-}
-
-body[data-theme] .sidebar-brand .logo {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: none;
-  text-shadow: none;
-}
-
-.sidebar-brand-name {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
 
 .nav-icon {
   width: 18px;
@@ -3823,153 +3592,7 @@ body[data-theme] .sidebar-brand .logo {
   stroke-linejoin: round;
 }
 
-.sidebar-capture {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter var(--transition-fast), transform var(--transition-fast);
-}
-
-.sidebar-capture:hover { filter: brightness(1.08); }
-.sidebar-capture:active { transform: translateY(1px); }
-
-.sidebar-capture kbd,
-.header-search::after {
-  margin-left: auto;
-  font: 500 11px/1 var(--font-sans);
-  padding: 3px 5px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--on-accent) 16%, transparent);
-  color: inherit;
-  opacity: 0.85;
-}
-
-body[data-theme] .sidebar .header-search {
-  position: relative;
-  flex: 0 0 auto;
-  max-width: none;
-  margin: 6px 0 14px;
-}
-
-.header-search-icon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-body[data-theme] .sidebar .header-search input {
-  padding: 8px 10px 8px 34px;
-  background: var(--fill-subtle);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--control-radius);
-  font-size: 13px;
-}
-
-body[data-theme] .sidebar .header-search input:focus {
-  background: var(--surface);
-  border-color: var(--accent-line);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-body[data-theme] .sidebar .nav {
-  flex-direction: column;
-  gap: 2px;
-  overflow: visible;
-}
-
-body[data-theme] .sidebar .nav button {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: none;
-  text-align: left;
-}
-
-body[data-theme] .sidebar .nav button:hover {
-  background: var(--fill-hover);
-  color: var(--text);
-}
-
-body[data-theme] .sidebar .nav button.active {
-  background: var(--accent-soft);
-  color: var(--text);
-  font-weight: 600;
-}
-
-body[data-theme] .sidebar .nav button.active .nav-icon { color: var(--accent); }
-
-body[data-theme] .sidebar-footer {
-  margin: auto 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-  display: block;
-}
-
-body[data-theme] .sidebar-footer .theme-picker { display: block; }
-
-body[data-theme] .sidebar .theme-trigger {
-  width: 100%;
-  min-width: 0;
-  height: auto;
-  justify-content: flex-start;
-  gap: 11px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: none;
-}
-
-body[data-theme] .sidebar .theme-trigger:hover,
-body[data-theme] .sidebar .theme-picker.open .theme-trigger {
-  background: var(--fill-hover);
-  color: var(--text);
-}
-
-body[data-theme] .sidebar .theme-trigger-icon { transform: none; font-size: inherit; }
-body[data-theme] .sidebar .theme-trigger-label { font-size: 14px; text-transform: none; letter-spacing: 0; }
-body[data-theme] .sidebar .theme-trigger-badge { top: 8px; right: auto; left: 22px; }
-
 /* Einstellungen: Popover klappt aus der Sidebar nach rechts auf */
-body[data-theme] .sidebar .theme-menu {
-  top: auto;
-  bottom: 0;
-  left: calc(100% + 18px);
-  right: auto;
-  width: 360px;
-  max-height: calc(100vh - 32px);
-  padding: 14px;
-  gap: 4px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  background: var(--bg-elev);
-  box-shadow: var(--shadow-popover);
-}
 
 body[data-theme] .theme-menu-label {
   font-size: 12px;
@@ -4030,12 +3653,6 @@ body[data-theme] .theme-option-swatch {
 
 body[data-theme] .theme-option-label { text-transform: capitalize; }
 
-body[data-theme] .theme-menu-divider {
-  height: 1px;
-  margin: 8px 0;
-  background: var(--line-soft);
-}
-
 body[data-theme] .theme-action {
   padding: 7px 8px;
   border: 0;
@@ -4054,12 +3671,12 @@ body[data-theme] .theme-menu-version {
   padding: 6px 8px 0;
 }
 
-/* Inhalt rechts neben der Sidebar */
+/* Keine Seitenleiste: der Inhalt hat die ganze Breite, sehr breite
+   Bildschirme bekommen einen ruhigen Rand. */
 body[data-theme] .main {
-  margin-left: var(--sidebar-width);
-  margin-right: 0;
+  margin: 0 auto;
   width: auto;
-  max-width: none;
+  max-width: 1560px;
   padding: var(--main-padding-y) var(--main-padding-x) 80px;
 }
 
@@ -4069,7 +3686,7 @@ body[data-theme] .main > * {
   margin-right: auto;
 }
 
-body[data-theme] .main:is([data-view="planung"], [data-view="team"], [data-view="kontakte"], [data-view="me"]) > * {
+body[data-theme] .main:is([data-view="planung"], [data-view="team"], [data-view="me"]) > * {
   max-width: 1600px;
 }
 
@@ -4318,35 +3935,6 @@ body[data-theme] * {
   scrollbar-color: color-mix(in srgb, var(--text-muted) 40%, transparent) transparent;
 }
 
-/* Seitenleiste einklappbar: eingeklappt bleibt die Icon-Leiste */
-.sidebar-toggle {
-  margin-left: auto;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.sidebar-toggle:hover { background: var(--fill-hover); color: var(--text); }
-.sidebar-toggle-chevron { transition: transform 0.2s ease; transform-origin: 14px 12px; }
-
-body[data-theme] .main { transition: margin-left 0.2s ease; }
-
-/* Eingeklappt = ganz weg. Maus an den linken Rand (.sidebar-edge) laesst
-   sie ueber den Inhalt herausgleiten (body.sidebar-peek), Ctrl+B wie bisher. */
-body[data-theme] .header.sidebar { transition: width 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
-body[data-theme].sidebar-collapsed .main { margin-left: 14px; }
-body[data-theme].sidebar-collapsed .header.sidebar { transform: translateX(-100%); }
-body[data-theme].sidebar-collapsed.sidebar-peek .header.sidebar { transform: none; box-shadow: 10px 0 36px rgba(0, 0, 0, 0.2); }
-body[data-theme].sidebar-collapsed .sidebar-toggle-chevron { transform: scaleX(-1); }
-.sidebar-edge { display: none; position: fixed; inset: 0 auto 0 0; width: 10px; z-index: 119; }
-body.sidebar-collapsed .sidebar-edge { display: block; }
 
 @media (max-width: 980px) {
   body[data-theme] { --main-padding-x: 20px; }
@@ -4555,7 +4143,6 @@ body[data-theme] .review-due-item-meta { font-size: 12px; gap: 4px 10px; }
 body[data-theme] .review-due-item-day { font-size: 13px; font-weight: 650; }
 body[data-theme] .review-due-item-age { font-size: 11.5px; }
 body[data-theme] .review-due-empty { padding: 8px 0; font-size: 13px; }
-
 
 /* ============================================================
    GLOBAL: Terminal-Reste neutralisieren
@@ -5040,7 +4627,6 @@ body[data-theme] .waiting-queue > summary { background: transparent; padding: 14
 body[data-theme] .waiting-queue > summary { padding: 12px 16px; }
 body[data-theme] .waiting-queue { padding: 0; }
 
-body[data-theme] .header.sidebar { z-index: 160; }
 body[data-theme] #themeMenu .theme-option-label { text-transform: capitalize; }
 body[data-theme] .theme-action-toggle {
   padding: 1px 8px;
@@ -5094,9 +4680,6 @@ body[data-theme] .meetings-detail-panel textarea { border-radius: var(--radius-m
 /* ============================================================
    BOARD / ITEMS
    ============================================================ */
-body[data-theme] .overview-board { gap: 16px; }
-body[data-theme] .overview-board .card { padding: 14px; background: var(--fill-subtle); box-shadow: none; }
-body[data-theme] .overview-board .card-title::first-letter { text-transform: uppercase; }
 
 body[data-theme] .item {
   padding: 12px 14px;
@@ -5149,7 +4732,6 @@ body[data-theme] .item-overlay {
 }
 
 /* Unter 1000px darf die alte Header-Regel die Sidebar nicht umbrechen */
-body[data-theme] .sidebar .sidebar-inner { flex-wrap: nowrap; min-height: 0; }
 
 /* ============================================================
    MONTHLY FOCUS / MONATS-IMPACT / NOTIZEN
@@ -5210,8 +4792,6 @@ body[data-theme] .note-card textarea:focus { box-shadow: none; }
 /* ============================================================
    WOCHENABSCHLUSS
    ============================================================ */
-body[data-theme] .sidebar .nav button[hidden] { display: none; }
-body[data-theme] .sidebar .nav .nav-weekly:not(.active) .nav-icon { color: var(--accent); }
 
 .page-head-side {
   display: flex;
@@ -5411,7 +4991,6 @@ body[data-theme] .review-due-item-age { white-space: nowrap; overflow-wrap: norm
   opacity: 0.7;
 }
 
-
 /* --- GitLab Merge Requests (Snapshot gitlab-mrs.json) --- */
 .gitlab-card { margin-bottom: 16px; }
 .gitlab-card .card-header { display: flex; align-items: center; gap: 10px; }
@@ -5450,9 +5029,6 @@ body[data-theme] .review-due-item-age { white-space: nowrap; overflow-wrap: norm
 /* ============================================================
    TAGESABSCHLUSS
    ============================================================ */
-body[data-theme] .sidebar .nav .nav-shutdown:not(.active) .nav-icon { color: var(--accent); }
-.nav-shutdown-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; flex-shrink: 0; }
-.nav-shutdown.is-done .nav-shutdown-dot { display: none; }
 
 .shutdown-stepper { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
 .shutdown-stepper li { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); font-size: 14px; background: var(--surface); }
@@ -5696,7 +5272,7 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 /* Uebersicht (js/triage.js, js/quickadd.js): Schnellerfassung oben, links
    eine Liste zum Abarbeiten, rechts das Team. Farbe steht nie allein:
    Zeichen (‼ / !) und Kuerzel sagen dasselbe. */
-.card kbd, .qa kbd, .modal kbd, .ov-person-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev, var(--surface)); color: var(--text-secondary); }
+.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-person-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev, var(--surface)); color: var(--text-secondary); }
 
 .qa { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 4px 10px; margin-bottom: 14px; transition: border-color .12s, box-shadow .12s; }
 .qa-line { display: flex; align-items: center; gap: 8px; }
@@ -5904,7 +5480,7 @@ input[type="month"].form-input::-webkit-date-and-time-value { text-align: left; 
 
 /* Übersicht kompakt: Titel und Sync in einer Zeile, kein Datum; Quick-Links ganz unten. */
 .page-head.page-head-reviews { align-items: center; margin-bottom: 6px; }
-.page-head-reviews > div:first-child { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+.page-head-reviews > .page-head-titlebox { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
 .page-head-reviews .page-head-title { font-size: 20px; flex-shrink: 0; }
 .page-head-reviews .page-head-actions { align-items: center; flex-shrink: 0; }
 .ov-links { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 4px; border-top: 1px solid var(--border); }
@@ -6103,6 +5679,62 @@ button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 .sheet-filter { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 8px; }
 .sheet-filter-input { width: 200px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; }
 .sheet-filter-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+/* ============================================================
+   SEITEN statt Seitenleiste (js/nav.js): Seitenzeile im Kopf, Esc zurück
+   ============================================================ */
+.page-head { align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.page-head-titlebox { flex-shrink: 0; }
+.page-head .page-head-title { display: flex; align-items: center; gap: 10px; }
+.page-head:not(.page-head-reviews) .page-head-title { font-size: 22px; }
+.page-head-reviews > .page-head-titlebox { flex: 0 0 auto; }
+.page-back { display: inline-flex; align-items: center; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.page-back kbd { font-size: 11px; }
+.page-back:hover kbd { border-color: var(--accent); color: var(--accent); }
+.page-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 2px; flex: 1 1 auto; min-width: 0; }
+.page-menu-item { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; background: none; padding: 3px 8px 3px 4px; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+.page-menu-item:hover { background: var(--surface-hover); border-color: var(--border); color: var(--text); }
+.page-menu-item.is-on { color: var(--text); font-weight: 600; background: var(--accent-soft); }
+.page-menu-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.page-menu-dot.is-update { background: var(--warning); }
+
+/* Übergänge: kurz (unter 150 ms) und nur, um zu zeigen, wo man ist. */
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes page-enter-home { from { opacity: .4; } to { opacity: 1; } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes sel-flash { from { background: color-mix(in srgb, var(--accent) 32%, transparent); } }
+.main.is-entering { animation: page-enter 130ms cubic-bezier(.2,.8,.2,1); }
+.main.is-entering-home { animation: page-enter-home 110ms ease-out; }
+.overlay.open > .modal { animation: sheet-up 120ms cubic-bezier(.2,.8,.2,1); }
+#modal.modal-sheet .is-kbd-sel.is-flash { animation: sel-flash 140ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .main.is-entering, .main.is-entering-home, .overlay.open > .modal, .modal.is-swap, #modal.modal-sheet .is-kbd-sel.is-flash { animation: none; }
+}
+
+/* Kontakte als Reiter (c), js/sheets.js */
+.sheet-contacts { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+.contact-search { padding: 0 0 6px; }
+.contact-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.contact-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.contact-add-hint { padding: 6px 10px; font-size: 13px; color: var(--text-secondary); }
+.contact-rows { display: flex; flex-direction: column; gap: 2px; }
+.contact-row { display: flex; flex-direction: column; align-items: stretch; gap: 2px; border: 0; border-radius: 8px; background: none; padding: 6px 10px; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.contact-row:hover { background: var(--surface-hover); }
+.contact-row-head { display: flex; align-items: center; gap: 8px; }
+.contact-row-name { font-weight: 600; }
+.contact-row-count { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+.contact-item { display: flex; align-items: baseline; gap: 8px; padding-left: 32px; font-size: 13px; color: var(--text-secondary); }
+.contact-item-status { flex: 0 0 34px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.contact-item-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contact-item-date { flex-shrink: 0; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* Einstellungen als Reiter (,): Spalten statt Ausklappmenü */
+body[data-theme] .theme-menu.settings-sheet { position: static; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: auto; max-height: none; overflow: visible; padding: 4px; border: 0; background: none; box-shadow: none; }
+body[data-theme] .theme-menu.settings-sheet .theme-menu-section { align-content: start; }
+@media (max-width: 860px) { body[data-theme] .theme-menu.settings-sheet { grid-template-columns: 1fr; } }
+.page-head:not(.page-head-reviews) .page-menu { order: -1; flex: 1 0 100%; margin: -8px 0 -4px -4px; }
+.page-head:not(.page-head-reviews) .page-menu-item { font-size: 12px; padding: 2px 6px 2px 3px; color: var(--text-muted); }
+.page-head:not(.page-head-reviews) .page-menu-item.is-on { color: var(--text); }
+.page-head-reviews .page-menu { margin-left: -4px; }
 
 </style>
 <style data-source="./themes/dark.css">
@@ -6538,12 +6170,6 @@ body[data-theme="hyrule"] {
 }
 
 /* Chrome */
-body[data-theme="hyrule"] .header {
-  background:
-    linear-gradient(180deg, rgba(255, 253, 245, 0.96) 0%, rgba(244, 238, 217, 0.94) 100%);
-  border-bottom-color: rgba(166, 124, 33, 0.42);
-  box-shadow: 0 1px 0 rgba(255, 250, 224, 0.9), 0 3px 12px rgba(120, 96, 40, 0.09);
-}
 
 body[data-theme="hyrule"] .card {
   box-shadow: 0 1px 2px rgba(112, 92, 42, 0.1), 0 6px 16px rgba(112, 92, 42, 0.06);
@@ -6767,10 +6393,6 @@ body[data-theme="starfox"] .starfox-target-burst.is-firing { visibility: visible
   animation: starfox-target-shot 720ms ease-out both;
 }
 
-body[data-theme="starfox"] .header {
-  background: color-mix(in srgb, var(--bg-elev) 98%, transparent);
-}
-
 body[data-theme="starfox"] .participant-pill.active {
   color: #f4fbff;
   background: linear-gradient(180deg, #286f91 0%, #1d526e 100%);
@@ -6954,12 +6576,6 @@ body[data-theme="switch"] {
   --timeline-abwesenheit: #8d9298;
 }
 
-body[data-theme="switch"] .nav button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
 
 </style>
 <style data-source="./themes/matrix.css">
@@ -7045,28 +6661,9 @@ body[data-theme="matrix"] {
   background-size: 100% 4px, 100% 100%;
 }
 
-body[data-theme="matrix"] .header {
-  background: rgba(3, 7, 3, 0.96);
-  border-bottom-color: var(--accent);
-  box-shadow: 0 0 18px rgba(0, 255, 65, 0.12);
-}
-
 body[data-theme="matrix"] .logo {
   color: var(--accent);
   text-shadow: 0 0 8px rgba(0, 255, 65, 0.8);
-}
-
-body[data-theme="matrix"] .nav button,
-body[data-theme="matrix"] .header-actions button,
-body[data-theme="matrix"] .theme-trigger {
-  text-shadow: 0 0 6px rgba(0, 255, 65, 0.28);
-}
-
-body[data-theme="matrix"] .nav button.active {
-  background: #123d1b;
-  border-color: #2a8f3a;
-  color: #b9f7ba;
-  text-shadow: none;
 }
 
 body[data-theme="matrix"] .btn-primary {
@@ -7106,9 +6703,6 @@ body[data-theme="matrix"] .card {
   100% { transform: translate(0, 0) skewX(0); text-shadow: 0 0 6px rgba(56, 184, 74, 0.28); }
 }
 
-body[data-theme="matrix"] .nav button,
-body[data-theme="matrix"] .header-actions button,
-body[data-theme="matrix"] .theme-trigger,
 body[data-theme="matrix"] .btn,
 body[data-theme="matrix"] .filter-btn,
 body[data-theme="matrix"] .view-toggle-btn,
@@ -7116,9 +6710,6 @@ body[data-theme="matrix"] .segmented-toggle-btn {
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 120ms ease, text-shadow 120ms ease;
 }
 
-body[data-theme="matrix"] .nav button:hover,
-body[data-theme="matrix"] .header-actions button:hover,
-body[data-theme="matrix"] .theme-trigger:hover,
 body[data-theme="matrix"] .btn:hover,
 body[data-theme="matrix"] .filter-btn:hover,
 body[data-theme="matrix"] .view-toggle-btn:hover,
@@ -7261,12 +6852,6 @@ body[data-theme="kodama"] .main { position: relative; z-index: 1; }
     radial-gradient(circle, rgba(227, 165, 75, 0.65) 0 1.3px, transparent 2px);
   background-size: 281px 251px, 397px 337px;
   background-position: 73px 19px, 193px 127px;
-}
-
-body[data-theme="kodama"] .header {
-  background: rgba(8, 31, 32, 0.98);
-  border-bottom-color: rgba(217, 155, 69, 0.5);
-  box-shadow: 0 2px 18px rgba(0, 12, 13, 0.36);
 }
 
 body[data-theme="kodama"] .logo {
@@ -7659,17 +7244,6 @@ body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-sync-a
 }
 
 /* Gehaeuse: Sidebar silbern gebuerstet */
-body[data-theme="blackberry"] .header.sidebar {
-  background: linear-gradient(180deg, #f7f8fa 0%, #e3e7ec 100%);
-  border-right: 1px solid #c3cad3;
-  box-shadow: inset -1px 0 0 #fff;
-}
-body[data-theme="blackberry"] .sidebar .nav button.active {
-  background: var(--bb-select);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-body[data-theme="blackberry"] .sidebar .nav button.active .nav-icon { color: #fff; }
 
 body[data-theme="blackberry"] .card,
 body[data-theme="blackberry"] .modal {
@@ -7837,17 +7411,6 @@ body[data-theme="blackberry-night"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-
 
 /* Zahlen in Monospace, wie auf dem Display */
 /* Gehaeuse: Sidebar mit Chrom-Kante */
-body[data-theme="blackberry-night"] .header.sidebar {
-  background: linear-gradient(180deg, #14171b 0%, #0c0d10 100%);
-  border-right: 1px solid #000;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
-}
-body[data-theme="blackberry-night"] .sidebar .nav button.active {
-  background: var(--bb-select);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-body[data-theme="blackberry-night"] .sidebar .nav button.active .nav-icon { color: #fff; }
 
 /* Karten: matte Flaeche, feine Lichtkante oben */
 body[data-theme="blackberry-night"] .card,
@@ -7924,53 +7487,6 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 </head>
 <body>
 
-<aside class="header sidebar">
-  <div class="header-inner sidebar-inner">
-    <div class="sidebar-brand">
-      <div class="logo">tk</div>
-      <span class="sidebar-brand-name">TKTool</span>
-      <button class="sidebar-toggle" id="sidebarToggle" type="button" onclick="toggleSidebar()" aria-label="Seitenleiste einklappen" title="Seitenleiste einklappen (Ctrl+B)">
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="sidebar-toggle-chevron" d="M15 10l-2 2 2 2"/></svg>
-      </button>
-    </div>
-    <button class="sidebar-capture" type="button" onclick="openCapture()" title="Schnellerfassung (Ctrl+K)">
-      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      <span>Erfassen</span>
-      <kbd>Ctrl K</kbd>
-    </button>
-    <div class="header-search">
-      <svg class="nav-icon header-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input
-        id="globalSearchInput"
-        type="search"
-        placeholder="Suchen…   /"
-        autocomplete="off"
-        readonly
-        onfocus="this.blur();openSpotlight()"
-      >
-    </div>
-    <nav class="nav" id="nav">
-      <button data-view="reviews" class="active" title="Übersicht (Alt+1)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="nav-label">Übersicht</span></button>
-      <button data-view="overview" title="Aufgaben (Alt+2)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span class="nav-label">Aufgaben</span></button>
-      <button data-view="planung" title="Teamboard (Alt+3)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h6M10 17h7"/></svg><span class="nav-label">Teamboard</span></button>
-      <button data-view="meetings" title="Meetings (Alt+4)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span class="nav-label">Meetings</span></button>
-      <button data-view="team" title="Team (Alt+5)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="nav-label">Team</span></button>
-      <button data-view="notizen" title="Persönliche Notizen (Sudo, Alt+6)"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="nav-label">Notizen</span></button>
-      <button data-view="abschluss" class="nav-shutdown" title="Tagesabschluss (ab 12 Uhr)" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="nav-label">Tagesabschluss</span><span class="nav-shutdown-dot" aria-hidden="true"></span></button>
-      <button data-view="woche" class="nav-weekly" title="Wochenabschluss (Alt+7)" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 15l2.5 2.5 4.5-5"/></svg><span class="nav-label">Wochenabschluss</span></button>
-    </nav>
-    <div class="header-actions sidebar-footer">
-      <div class="theme-picker" id="themePicker">
-        <button class="theme-trigger" id="themeTrigger" type="button" onclick="toggleThemeMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="Einstellungen öffnen" title="Einstellungen">
-          <svg class="nav-icon theme-trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          <span class="theme-trigger-label">Einstellungen</span>
-          <span class="theme-trigger-badge" id="themeTriggerBadge" aria-hidden="true" hidden></span>
-        </button>
-        <div class="theme-menu" id="themeMenu" role="menu" aria-label="Einstellungen"></div>
-      </div>
-    </div>
-  </div>
-</aside>
 
 <div id="setupScreen" class="setup-screen">
   <div class="setup-shell">
@@ -8003,7 +7519,7 @@ body[data-theme="blackberry-night"] input[type="month"]::-webkit-calendar-picker
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.148';
+const APP_VERSION = '1.0.149';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -8013,7 +7529,6 @@ const IDB_KEY = 'dataDir';
 const IDB_DATA_CACHE_KEY = 'dataCache';
 const DEVICE_ID_KEY = 'tktool-device-id';
 const THEME_KEY = 'tktool-theme';
-const OVERVIEW_LAYOUT_KEY = 'tktool-overview-layout';
 const JIRA_BASE_KEY = 'tktool-jira-base';
 const JIRA_STATUS_SETTING_ID = 'jira-status';
 const BACKUP_SETTING_ID = 'backup';
@@ -9876,16 +9391,12 @@ function meetingParticipants(meeting) {
     .sort(comparePersonsByName);
 }
 
-function personRoute(id) {
-  const p = data.persons.find(person => person.id === id);
-  if (!p) return null;
-  return p.type === 'kontakt' ? 'kontakte:detail' : 'team:detail';
-}
-
+// Kontakte haben keine eigene Seite mehr: sie oeffnen das Kontakte-Blatt (c).
 function openPersonById(id) {
-  const route = personRoute(id);
-  if (!route) return;
-  navigate(route, { personId: id });
+  const p = data.persons.find(person => person.id === id);
+  if (!p) return;
+  if (p.type === 'kontakt') openContact(id);
+  else navigate('team:detail', { personId: id });
 }
 
 function meetingTitleText(meeting) {
@@ -10249,14 +9760,72 @@ function navigate(view, state = {}) {
     : state;
   resetScrollOnNextRender = true;
   render();
-  document.querySelectorAll('#nav button').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === (view.startsWith('kontakte') ? 'team' : view.split(':')[0]));
-  });
+  if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
 }
 
-document.getElementById('nav').addEventListener('click', e => {
-  const button = e.target.closest('button[data-view]');
-  if (button) navigate(button.dataset.view);
+// ============================================================
+// SEITEN — keine Seitenleiste mehr: die Uebersicht ist der Startbildschirm,
+// jede andere Seite liegt eine Grossbuchstaben-Taste entfernt (Shift =
+// "ganze Seite"; die Kleinbuchstaben oeffnen Reiter im Blatt, js/sheets.js).
+// Esc fuehrt von jeder Seite zurueck auf die Uebersicht.
+// ============================================================
+const PAGES = [
+  { key: 'O', view: 'overview', label: 'Aufgaben' },
+  { key: 'B', view: 'planung', label: 'Teamboard' },
+  { key: 'M', view: 'meetings', label: 'Meetings' },
+  { key: 'T', view: 'team', label: 'Team' },
+  { key: 'N', view: 'notizen', label: 'Notizen' },
+  // Abschluesse stehen nur zur passenden Zeit in der Zeile, die Taste gilt immer.
+  { key: 'F', view: 'abschluss', label: 'Tagesabschluss', short: 'Feierabend', when: () => isShutdownTime() },
+  { key: 'W', view: 'woche', label: 'Wochenabschluss', short: 'Woche', when: () => isWeekReviewDay() },
+];
+
+function goHome() {
+  if (currentView !== 'reviews') navigate('reviews');
+}
+
+// Kurz und funktional: die neue Seite faehrt von unten herein, die
+// Uebersicht blendet nur ein. prefers-reduced-motion schaltet das im CSS ab.
+function animatePageEnter(home) {
+  const app = document.getElementById('app');
+  app.classList.remove('is-entering', 'is-entering-home');
+  void app.offsetWidth;
+  app.classList.add(home ? 'is-entering-home' : 'is-entering');
+}
+
+function renderPageMenu(view) {
+  const base = view.split(':')[0];
+  const shown = PAGES.filter(p => !p.when || p.when() || p.view === base);
+  const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
+  return `<nav class="page-menu" aria-label="Seiten">
+    ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
+    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Setup</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
+  </nav>`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // Esc im Feld einer Seite: erst raus aus dem Feld, das naechste Esc geht heim.
+  if (isTypingTarget(e.target)) {
+    if (e.key === 'Escape' && !e.defaultPrevented && !isOverlayOpen() && e.target.closest('#app') && currentView !== 'reviews') e.target.blur();
+    return;
+  }
+  if (e.key === 'Escape') {
+    // Meeting-Fokus geht erst zur Meeting-Liste (js/meetingfocus.js).
+    if (isOverlayOpen() || currentView === 'reviews' || currentView.startsWith('meetings:detail')) return;
+    e.preventDefault();
+    goHome();
+    return;
+  }
+  const page = PAGES.find(p => p.key === e.key);
+  if (!page) return;
+  if (isOverlayOpen()) {
+    if (!isSheetOpen()) return;
+    closeOverlay();
+  }
+  e.preventDefault();
+  if (currentView.split(':')[0] === page.view) goHome();
+  else navigate(page.view);
 });
 
 // ============================================================
@@ -10306,7 +9875,6 @@ const PAGE_TITLES = {
   overview: 'Aufgaben',
   meetings: 'Meetings',
   team: 'Team',
-  kontakte: 'Team',
   notizen: 'Notizen',
   woche: 'Wochenabschluss',
   abschluss: 'Tagesabschluss',
@@ -10329,8 +9897,6 @@ function renderPageHeadActions(view) {
         + btn('+ Marker', 'openMarkerForm(null)', true);
     case 'team':
       return btn('+ Teammitglied', "openPersonForm(null, 'team')", true);
-    case 'kontakte':
-      return btn('+ Kontakt', "openPersonForm(null, 'kontakt')", true);
     case 'overview':
       return btn('+ Aufgabe', `openCapture({ type: 'todo', status: 'todo', month: '${viewState.month || currentMonth()}' })`, true);
     case 'woche':
@@ -10361,26 +9927,14 @@ function renderPageHead(view) {
         : `<div class="page-head-actions">${renderPageHeadActions(view)}</div>`;
   return `
     <div class="page-head page-head-${view}">
-      <div>
+      ${isDashboard ? '' : `<div class="page-head-titlebox">
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
-        <h1 class="page-head-title">${esc(title)}</h1>
-      </div>
+        <h1 class="page-head-title"><button type="button" class="page-back" onclick="goHome()" title="Zurück zur Übersicht (Esc)"><kbd>Esc</kbd></button>${esc(title)}</h1>
+      </div>`}
+      ${renderPageMenu(view)}
       ${side}
     </div>
   `;
-}
-
-// Der Wochenabschluss steht nur Freitag bis Sonntag in der Navigation, der
-// Tagesabschluss ab Mittag — ausser man ist gerade drin. Der Punkt am
-// Tagesabschluss verschwindet, sobald der Tag abgeschlossen ist.
-function syncWeeklyNav() {
-  const button = document.querySelector('#nav button[data-view="woche"]');
-  if (button) button.hidden = !isWeekReviewDay() && currentView !== 'woche';
-  const shutdown = document.querySelector('#nav button[data-view="abschluss"]');
-  if (shutdown) {
-    shutdown.hidden = !isShutdownTime() && currentView !== 'abschluss';
-    shutdown.classList.toggle('is-done', shutdownDoneToday());
-  }
 }
 
 function render() {
@@ -10392,8 +9946,6 @@ function render() {
     case 'overview': app.innerHTML = renderOverview(); break;
     case 'team': app.innerHTML = renderTeam(); break;
     case 'team:detail': app.innerHTML = renderTeam(); break;
-    case 'kontakte': app.innerHTML = renderKontakte(); break;
-    case 'kontakte:detail': app.innerHTML = renderKontaktDetail(); break;
     case 'meetings': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'meetings:detail': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'reviews': app.innerHTML = renderReviews(); break;
@@ -10401,10 +9953,9 @@ function render() {
     case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
     case 'woche': app.innerHTML = renderWeeklyReview(); break;
     case 'abschluss': app.innerHTML = renderShutdown(); setTimeout(initShutdownView, 0); break;
-    default: app.innerHTML = renderOverview();
+    default: app.innerHTML = renderReviews();
   }
   app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
-  syncWeeklyNav();
   if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);
@@ -10423,20 +9974,12 @@ function renderOverview() {
   const month = viewState.month || currentMonth();
   const allOpen = viewState.overviewScope !== 'month' && !viewState.month;
   const query = (viewState.overviewQuery || '').trim().toLocaleLowerCase('de-AT');
-  const layout = overviewLayout();
   const review = monthReview(month);
   const pastOpenWarning = renderPastOpenItemsWarning();
   const items = data.items
     .filter(i => !isGrowthEntry(i))
     .filter(i => allOpen ? i.status !== 'done' : i.month === month)
     .filter(i => !query || itemMatchesQuery(i, query));
-
-  const todos = items.filter(i => i.status === 'todo').sort(compareByDueDate);
-  const backlog = items.filter(i => i.status === 'backlog').sort(compareByDueDate);
-  const waiting = items
-    .filter(i => i.status === 'waiting')
-    .sort(compareByDueDate);
-  const done = items.filter(i => i.status === 'done');
 
   return `
     <div class="section-header">
@@ -10463,10 +10006,6 @@ function renderOverview() {
             >
             ${query ? `<button class="btn btn-secondary btn-sm" onclick="clearOverviewQuery()">Reset</button>` : ''}
           </div>
-          <div class="view-toggle overview-search-toggle" role="tablist" aria-label="Todo Ansicht">
-            <button class="view-toggle-btn ${layout === 'board' ? 'active' : ''}" onclick="setOverviewLayout('board')" role="tab" aria-selected="${layout === 'board'}">board</button>
-            <button class="view-toggle-btn ${layout === 'list' ? 'active' : ''}" onclick="setOverviewLayout('list')" role="tab" aria-selected="${layout === 'list'}">list</button>
-          </div>
           <details class="overview-actions-menu" ${allOpen ? 'hidden' : ''}>
             <summary>monat</summary>
             <div class="overview-actions-menu-panel">
@@ -10480,16 +10019,7 @@ function renderOverview() {
       </div>
     </div>
 
-    ${layout === 'list'
-      ? renderTaskTable(items)
-      : `
-        <div class="overview-board">
-          ${renderItemSection('Todo', todos, 'todo')}
-          ${renderItemSection('Wartet auf', waiting, 'waiting')}
-          ${renderItemSection('Backlog', backlog, 'backlog')}
-          ${!allOpen ? renderItemSection('Erledigt', done, 'done') : ''}
-        </div>
-      `}
+    ${renderTaskTable(items)}
   `;
 }
 
@@ -10515,7 +10045,7 @@ function renderPastOpenItemsWarning() {
   const newest = months[months.length - 1];
   const rangeLabel = oldest === newest ? formatMonth(oldest) : `${formatMonth(oldest)} - ${formatMonth(newest)}`;
   return `
-    <button class="overview-lost-items-warning" type="button" onclick="navigate('overview', {month:'${oldest}', overviewLayout:'list'})">
+    <button class="overview-lost-items-warning" type="button" onclick="navigate('overview', {month:'${oldest}'})">
       <span class="overview-lost-items-mark">!</span>
       <span>${count} offene Item${count === 1 ? '' : 's'} in Vormonat${months.length === 1 ? '' : 'en'}</span>
       <span class="overview-lost-items-month">${esc(rangeLabel)}</span>
@@ -10774,27 +10304,6 @@ function clearOverviewQuery() {
   render();
 }
 
-function setOverviewLayout(layout) {
-  const next = layout === 'board' ? 'board' : 'list';
-  viewState.overviewLayout = next;
-  try {
-    localStorage.setItem(OVERVIEW_LAYOUT_KEY, next);
-  } catch {}
-  render();
-}
-
-function overviewLayout() {
-  if (viewState.overviewLayout === 'board' || viewState.overviewLayout === 'list') {
-    return viewState.overviewLayout;
-  }
-  try {
-    const saved = localStorage.getItem(OVERVIEW_LAYOUT_KEY);
-    return saved === 'board' ? 'board' : 'list';
-  } catch {
-    return 'list';
-  }
-}
-
 function setOverviewScope(scope) {
   viewState.overviewScope = scope;
   if (scope === 'open') delete viewState.month;
@@ -11016,9 +10525,6 @@ function renderTeam() {
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     : [];
   return `
-    <div class="section-header">
-      ${renderPeopleTabs(false)}
-    </div>
     ${teamPersons.length ? `
       <div class="team-layout">
         <aside class="team-sidebar card">
@@ -11191,130 +10697,6 @@ function renderPersonSupportYears(person) {
       </div>
       <div class="support-years">${rows.join('')}</div>
     </div>`;
-}
-
-// ============================================================
-// KONTAKTE VIEW
-// ============================================================
-function renderKontakte() {
-  const kontakte = data.persons
-    .filter(p => p.type === 'kontakt')
-    .slice()
-    .sort(comparePersonsByName);
-  const selectedId = kontakte.some(person => person.id === viewState.personId)
-    ? viewState.personId
-    : (kontakte[0]?.id || null);
-  const selectedPerson = selectedId ? data.persons.find(person => person.id === selectedId) : null;
-  const selectedItems = selectedPerson ? data.items.filter(item => item.personId === selectedPerson.id) : [];
-  const selectedOpenItems = selectedItems.filter(item => item.status !== 'done' && !isGrowthEntry(item)).sort(compareByDueDate);
-  return `
-    <div class="section-header">
-      ${renderPeopleTabs(true)}
-    </div>
-    ${kontakte.length ? `
-      <div class="team-layout">
-        <aside class="team-sidebar card">
-          <div class="card-header">
-            <span class="card-title">Kontakte (${kontakte.length})</span>
-          </div>
-          ${kontakte.map(p => {
-            const itemCount = data.items.filter(i => i.personId === p.id && i.status !== 'done' && !isGrowthEntry(i)).length;
-            const isActive = p.id === selectedId;
-            const openLevel = Math.min(4, itemCount);
-            return `
-              <div class="team-list-row ${isActive ? 'active' : ''}" onclick="navigate('kontakte', {personId:'${p.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('kontakte', {personId:'${p.id}'})}">
-              <div class="team-list-main">
-                ${personAvatar(p, 'md')}
-                <div class="team-list-copy">
-                  <div class="team-list-name">${esc(p.name)}</div>
-                  <div class="contact-open-indicator" aria-label="${itemCount} offene Items" title="${itemCount} offene Items">
-                    ${Array.from({ length: 4 }, (_, idx) => `<span class="contact-open-dot ${idx < openLevel ? 'active' : ''}"></span>`).join('')}
-                  </div>
-                </div>
-              </div>
-              </div>
-            `;
-          }).join('')}
-        </aside>
-        <section class="team-detail-panel card">
-          ${selectedPerson ? `
-            <div class="team-detail-header">
-              <div class="team-detail-identity">
-                ${personAvatar(selectedPerson, 'lg')}
-                <div class="team-detail-copy" style="flex:1;min-width:0">
-                  <div class="team-detail-topline">
-                    <div class="team-detail-name">${esc(selectedPerson.name)}</div>
-                    <div class="team-detail-actions">
-                      <button class="btn btn-secondary btn-sm" onclick="openPersonForm('${selectedPerson.id}')">Bearbeiten</button>
-                    </div>
-                  </div>
-                  <div class="team-detail-push">Kontakt</div>
-                </div>
-              </div>
-            </div>
-
-	            <div>
-	              <div>
-	                <div class="card-header">
-                  <span class="card-title">Offene Aufgaben (${selectedOpenItems.length})</span>
-                </div>
-                ${selectedOpenItems.length
-                  ? `<ul class="item-list">${selectedOpenItems.slice(0, 10).map(item => renderItem(item, false, { compact: true })).join('')}</ul>`
-                  : '<div class="team-empty-copy">Keine offenen Aufgaben</div>'}
-              </div>
-	            </div>
-          ` : `
-            <div class="empty-state">
-              <div class="empty-state-icon">&#128101;</div>
-              <div class="empty-state-text">Kontakt wählen</div>
-            </div>
-          `}
-        </section>
-      </div>
-    ` : `
-      <div class="empty-state">
-        <div class="empty-state-icon">&#128101;</div>
-        <div class="empty-state-text">Noch keine Kontakte angelegt</div>
-      </div>
-    `}
-  `;
-}
-
-// ============================================================
-// KONTAKT DETAIL
-// ============================================================
-function renderKontaktDetail() {
-  const p = data.persons.find(p => p.id === viewState.personId);
-  if (!p) return '<div>Kontakt nicht gefunden</div>';
-  const items = data.items.filter(i => i.personId === p.id);
-  const openItems = items.filter(i => i.status !== 'done');
-
-  return `
-    <button class="back-btn" onclick="navigate('kontakte')">&#8592; Zurück</button>
-
-    <div class="person-detail-header">
-      <div class="person-avatar">${p.name.charAt(0).toUpperCase()}</div>
-      <div>
-        <div style="font-size:22px;font-weight:700">${esc(p.name)}</div>
-        <div style="color:var(--text-muted);font-size:12px">Kontakt</div>
-      </div>
-      <div style="margin-left:auto;display:flex;gap:8px">
-        <button class="btn btn-secondary btn-sm" onclick="openPersonForm('${p.id}')">Bearbeiten</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><span class="card-title">Offene Aufgaben (${openItems.length})</span></div>
-      ${openItems.length ? '<ul class="item-list">' + openItems.map(i => renderItem(i)).join('') + '</ul>' : '<div style="color:var(--text-muted);font-size:14px">Keine offenen Aufgaben</div>'}
-    </div>
-	  `;
-}
-
-function renderPeopleTabs(contacts) {
-  return `<div class="filters" aria-label="Personenbereich">
-    <button class="filter-btn ${!contacts ? 'active' : ''}" onclick="navigate('team')">Team</button>
-    <button class="filter-btn ${contacts ? 'active' : ''}" onclick="navigate('kontakte')">Kontakte</button>
-  </div>`;
 }
 
 </script>
@@ -14635,7 +14017,9 @@ function openTriageHelp() {
     ['v', 'Anwesenheit: wer ist wann da (␣ trägt ein, g heute)'],
     ['o', 'alle offenen Todos (ohne Seitenwechsel)'],
     ['q', 'Links: ⏎ bearbeiten, ⇧⏎ öffnen, J/K verschieben'],
-    ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
+    ['c', 'Kontakte: tippen sucht, ⏎ legt neu an'],
+    [',', 'Einstellungen: Theme, Backup, Import, Updates'],
+    ['Tab', 'im Blatt: nächster Reiter (v o m r i q c ,)'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
     ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen · im Blatt: diesen Reiter filtern'],
@@ -14672,7 +14056,8 @@ function openTriageHelp() {
       <div class="one-on-one-point-hint" style="margin-bottom:12px">Jede Taste hat genau eine Bedeutung: Buchstaben wirken auf das Gewählte, Neues beginnt immer mit der <kbd>␣</kbd> Leertaste.</div>
       <div class="ov-help-cols">
         <div><div class="form-label">Bewegen</div>${tbl(nav)}<div class="form-label" style="margin-top:12px">Abarbeiten</div>${tbl(act)}</div>
-        <div><div class="form-label">Erfassen</div>${tbl(add)}
+        <div><div class="form-label">Seiten (Shift + Taste)</div>${tbl([...PAGES.map(pg => [pg.key, pg.label]), ['Esc', 'zurück zur Übersicht']])}
+          <div class="form-label" style="margin-top:12px">Erfassen</div>${tbl(add)}
           <div class="form-label" style="margin-top:12px">Zeichen</div>
           <div class="ov-help-sigs"><span><b class="ov-glyph is-danger">‼</b> heute kümmern</span><span><b class="ov-glyph is-warn">!</b> im Blick</span>
           ${Object.entries(TRIAGE_LABEL).map(([c, l]) => `<span><b>${c}</b> ${esc(l)}</span>`).join('')}</div>
@@ -15403,6 +14788,8 @@ const SHEETS = {
   r: { id: 'mrs', label: 'Merge Requests' },
   i: { id: 'impact', label: 'Impact & Focus' },
   q: { id: 'links', label: 'Links' },
+  c: { id: 'contacts', label: 'Kontakte' },
+  ',': { id: 'settings', label: 'Einstellungen' },
 };
 let openSheetId = null;
 
@@ -15419,11 +14806,11 @@ function sheetFilterMatch(text) {
 function resetSheetFilter() { sheetFilter = ''; sheetFilterOpen = false; }
 function applySheetFilter() {
   const body = document.querySelector('#modal.modal-sheet .sheet-body');
-  if (!body || openSheetId === 'todos') return;
+  if (!body || openSheetId === 'todos' || openSheetId === 'contacts' || openSheetId === 'settings') return;
   body.querySelectorAll(SHEET_FILTER_UNITS).forEach(el => { el.hidden = !!sheetFilter && !sheetFilterMatch(el.textContent); });
 }
 function renderSheetFilter() {
-  if (openSheetId === 'presence' || (!sheetFilterOpen && !sheetFilter)) return '';
+  if (['presence', 'contacts', 'settings'].includes(openSheetId) || (!sheetFilterOpen && !sheetFilter)) return '';
   return `<span class="sheet-filter"><kbd>/</kbd><input id="sheetFilterInput" class="sheet-filter-input" autocomplete="off" spellcheck="false" placeholder="filtern …"
     value="${esc(sheetFilter)}" oninput="onSheetFilterInput(this.value)" onkeydown="onSheetFilterKey(event)"></span>`;
 }
@@ -15549,14 +14936,141 @@ function renderSheetBody(id) {
       </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
+  if (id === 'contacts') return renderContactsSheet();
+  if (id === 'settings') return `<div class="theme-menu settings-sheet" id="themeMenu" role="menu" aria-label="Einstellungen">${settingsMenuHtml()}</div>
+    <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>⏎</kbd> auswählen</span></div>`;
   return '';
+}
+
+// ------------------------------------------------------------
+// KONTAKTE — statt eigener Seite ein Reiter: tippen sucht, ⏎ legt an,
+// wenn es den Namen noch nicht gibt. Unter jedem Kontakt steht, was mit
+// ihm offen ist.
+// ------------------------------------------------------------
+const CONTACT_STATUS = { todo: 'TODO', waiting: 'WRT', backlog: 'BKL' };
+
+function contactList() {
+  return data.persons.filter(p => p.type === 'kontakt').slice().sort(comparePersonsByName)
+    .filter(p => !sheetFilter || sheetFilterMatch(p.name));
+}
+
+function contactExactMatch(name) {
+  const n = qaNormalize(name.trim());
+  return !!n && data.persons.some(p => qaNormalize(p.name) === n);
+}
+
+function renderContactRows() {
+  const today = todayStr();
+  const list = contactList();
+  const name = sheetFilter.trim();
+  const add = name && !contactExactMatch(name)
+    ? `<div class="contact-add-hint"><kbd>⏎</kbd> „${esc(name)}“ als Kontakt anlegen${list.length ? ' · <kbd>↓</kbd> in die Liste' : ''}</div>`
+    : '';
+  const rows = list.map(p => {
+    const open = data.items.filter(i => i.personId === p.id && !i.deleted && i.status !== 'done' && !isGrowthEntry(i)).sort(compareByDueDate);
+    return `<button type="button" class="contact-row" data-person-id="${p.id}" onclick="editContact('${p.id}')" title="Bearbeiten (⏎)">
+      <span class="contact-row-head">${personAvatar(p, 'sm')}<span class="contact-row-name">${esc(p.name)}</span>
+        <span class="contact-row-count">${open.length ? `${open.length} offen` : ''}</span></span>
+      ${open.map(i => `<span class="contact-item"><b class="contact-item-status">${CONTACT_STATUS[i.status] || ''}</b><span class="contact-item-text">${esc(i.text || i.title || '')}</span>${i.date ? `<span class="contact-item-date">${esc(i.date > today ? dayLabel(i.date) : formatDateShort(i.date))}</span>` : ''}</span>`).join('')}
+    </button>`;
+  }).join('');
+  return add + (rows || (name ? '' : '<div class="ov-empty">Noch keine Kontakte. Namen tippen, ⏎ legt an.</div>'));
+}
+
+function renderContactsSheet() {
+  return `
+    <div class="card sheet-contacts">
+      <div class="contact-search"><input id="contactInput" class="contact-input" autocomplete="off" spellcheck="false"
+        placeholder="Kontakt suchen oder neu anlegen …" value="${esc(sheetFilter)}"
+        oninput="onContactInput(this.value)" onkeydown="onContactKey(event)"></div>
+      <div class="contact-rows" id="contactRows">${renderContactRows()}</div>
+    </div>
+    <div class="sheet-foot"><span class="mf-muted">tippen sucht · <kbd>⏎</kbd> anlegen · <kbd>↓</kbd> Liste · <kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>/</kbd> zurück ins Feld</span></div>`;
+}
+
+function onContactInput(value) {
+  sheetFilter = value;
+  sheetRowIndex = -1;
+  const rows = document.getElementById('contactRows');
+  if (rows) rows.innerHTML = renderContactRows();
+}
+
+function focusContactInput() {
+  const input = document.getElementById('contactInput');
+  if (!input) return;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  sheetRowIndex = -1;
+  markSheetRow();
+}
+
+function onContactKey(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    if (sheetFilter) { e.target.value = ''; onContactInput(''); } else closeOverlay();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+    const name = sheetFilter.trim();
+    if (name && !contactExactMatch(name)) createContact(name);
+    else if (contactList().length) { e.target.blur(); sheetRowIndex = -1; moveSheetRow(1); }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.blur();
+    sheetRowIndex = -1;
+    moveSheetRow(1);
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    e.stopPropagation();
+    resetSheetFilter();
+    cycleSheet(e.shiftKey ? -1 : 1);
+  }
+}
+
+function createContact(name) {
+  const person = { id: uid(), name, type: 'kontakt', pushDirection: '' };
+  data.persons.push(person);
+  saveData(data);
+  resetSheetFilter();
+  openSheet('contacts');
+  const i = contactList().findIndex(p => p.id === person.id);
+  document.getElementById('contactInput')?.blur();
+  sheetRowIndex = i;
+  markSheetRow();
+  flashSelection();
+  toast(`Kontakt „${name}“ angelegt`);
+}
+
+function openContact(id) {
+  resetSheetFilter();
+  openSheet('contacts');
+  document.getElementById('contactInput')?.blur();
+  sheetRowIndex = contactList().findIndex(p => p.id === id);
+  markSheetRow();
+  flashSelection();
+}
+
+function editContact(id) {
+  overlayReturn = () => openSheet('contacts');
+  openPersonForm(id);
+}
+
+// Ein kurzes Aufleuchten der gewaehlten Zeile nach Anlegen/Springen.
+function flashSelection() {
+  const el = document.querySelector('#modal .is-kbd-sel');
+  if (!el) return;
+  el.classList.remove('is-flash');
+  void el.offsetWidth;
+  el.classList.add('is-flash');
 }
 
 // Meetings- und MR-Blatt: Zeilen per Tastatur waehlen und oeffnen. Was
 // woandershin fuehrt, schliesst das Blatt; was einen Dialog oeffnet
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
-const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row';
-const SHEET_COL_SEL = '.review-due-section, .review-schedule-card';
+const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row, .contact-row, .theme-option, .theme-action';
+const SHEET_COL_SEL = '.review-due-section, .review-schedule-card, .theme-menu-section';
 const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
 
@@ -15657,7 +15171,7 @@ function prepareSheetRowClick(row, target) {
 }
 
 document.addEventListener('click', e => {
-  if (!isSheetOpen() || openSheetId === 'todos') return;
+  if (!isSheetOpen() || ['todos', 'contacts', 'settings'].includes(openSheetId)) return;
   const row = e.target.closest && e.target.closest(SHEET_ROW_SEL);
   if (row && row.closest('#modal')) prepareSheetRowClick(row, e.target);
 }, true);
@@ -15699,13 +15213,20 @@ function openSheet(id) {
   modal.classList.add('modal-sheet');
   applySheetFilter();
   if (sheetRowIndex >= 0) markSheetRow();
+  else if (id === 'contacts') focusContactInput();
 }
 
 // render() zeichnet die Seite neu; ein offenes Blatt soll mitziehen (z. B.
 // nachdem im Blatt ein Focus geloescht wurde).
 function refreshOpenSheet() {
   if (isPresenceOpen()) rerenderPresence();
-  else if (isSheetOpen() && openSheetId) { document.getElementById('modal').innerHTML = renderSheet(openSheetId); applySheetFilter(); }
+  else if (isSheetOpen() && openSheetId) {
+    const typing = document.activeElement?.id === 'contactInput';
+    document.getElementById('modal').innerHTML = renderSheet(openSheetId);
+    applySheetFilter();
+    if (typing) focusContactInput();
+    else if (sheetRowIndex >= 0) markSheetRow();
+  }
 }
 
 // Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
@@ -15727,6 +15248,7 @@ function renderSheetMenu() {
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('c', 'Kontakte', '', "openSheet('contacts')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }
@@ -15748,9 +15270,11 @@ document.addEventListener('keydown', e => {
     }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
-  if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
+  if (isSheetOpen() && e.key === '/' && openSheetId === 'contacts') { e.preventDefault(); e.stopPropagation(); focusContactInput(); return; }
+  if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence' && openSheetId !== 'settings') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
+    if (move < 0 && openSheetId === 'contacts' && sheetRowIndex <= 0) { e.preventDefault(); focusContactInput(); return; }
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
     const col = { h: -1, ArrowLeft: -1, l: 1, ArrowRight: 1 }[e.key];
     if (col) { e.preventDefault(); jumpSheetColumn(col); return; }
@@ -16190,11 +15714,18 @@ function spotResults(raw) {
   const limit = spotState.all ? Infinity : SPOT_LIMIT;
   const add = (label, rows) => { if (rows.length) groups.push({ label, rows: rows.slice(0, limit), more: Math.max(0, rows.length - limit) }); };
 
+  // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
+  const places = [
+    ...PAGES.map(pg => ({ code: pg.key, title: pg.label, meta: `Seite · Shift+${pg.key}`, open: () => navigate(pg.view) })),
+    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Blatt · Taste ${k}`, open: () => openSheet(sh.id) })),
+  ];
+  add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
+
   add('Personen', data.persons.filter(p => personMatchesQuery(p, query))
     .sort((a, b) => a.name.localeCompare(b.name, 'de-AT'))
     .map(p => ({
       code: p.type === 'kontakt' ? 'KON' : 'TEAM', person: p, title: p.name, meta: p.role || '',
-      open: () => navigate(p.type === 'kontakt' ? 'kontakte:detail' : 'team:detail', { personId: p.id }),
+      open: () => openPersonById(p.id),
     })));
 
   const items = data.items.filter(i => itemMatchesQuery(i, query))
@@ -17115,7 +16646,8 @@ function deletePerson(id) {
     }));
   saveData(data);
   closeOverlay();
-  navigate(wasKontakt ? 'kontakte' : 'team');
+  // Kontakte leben im Blatt (c): closeOverlay fuehrt dorthin zurueck.
+  if (wasKontakt) render(); else navigate('team');
 }
 
 // ============================================================
@@ -17884,7 +17416,6 @@ function exportMeeting(id) {
 // BACKUP / IMPORT
 // ============================================================
 async function exportBackup() {
-  if (typeof closeThemeMenu === 'function') closeThemeMenu();
   try {
     const info = await writeBackupFile('manuell');
     await updateBackupSetting({ lastBackupAt: new Date().toISOString() });
@@ -18052,7 +17583,6 @@ async function confirmCleanup() {
 }
 
 function importBackup() {
-  if (typeof closeThemeMenu === 'function') closeThemeMenu();
   document.getElementById('importInput').click();
 }
 
@@ -20744,25 +20274,31 @@ function getSavedTheme() {
 function applyTheme(theme) {
   const next = THEMES.includes(theme) ? theme : 'light';
   document.body.setAttribute('data-theme', next);
-  const trigger = document.getElementById('themeTrigger');
-  if (trigger) {
-    trigger.title = `Einstellungen - Theme: ${THEME_LABELS[next] || next}`;
-    trigger.setAttribute('aria-label', `Einstellungen öffnen, aktuelles Theme: ${THEME_LABELS[next] || next}`);
-  }
   updateThemeMenuSelection(next);
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {}
 }
 
+// Bleibt offen: man sieht das Theme sofort und kann weiterblaettern.
 function setTheme(theme) {
   applyTheme(theme);
-  closeThemeMenu();
+}
+
+// Einstellungen sind ein Reiter im Blatt (Taste „,“, js/sheets.js).
+function isSettingsOpen() {
+  return typeof isSheetOpen === 'function' && isSheetOpen() && openSheetId === 'settings';
 }
 
 function renderThemeMenu() {
-  const menu = document.getElementById('themeMenu');
-  if (!menu) return;
+  if (!isSettingsOpen()) return;
+  const body = document.querySelector('#modal .sheet-body');
+  if (body) body.innerHTML = renderSheetBody('settings');
+  updateThemeMenuSelection(document.body.getAttribute('data-theme'));
+  if (sheetRowIndex >= 0) markSheetRow();
+}
+
+function settingsMenuHtml() {
   const themeOptions = THEMES.map(theme => {
     const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS.light;
     const label = THEME_LABELS[theme] || theme;
@@ -20773,13 +20309,12 @@ function renderThemeMenu() {
       </button>
     `;
   }).join('');
-  menu.innerHTML = `
+  return `
     <div class="theme-menu-section" aria-label="Darstellung">
       <div class="theme-menu-label">Farbschema</div>
       <div class="theme-work-options"><span class="theme-action-note">Ruhige Arbeitsfarben: Daylight · Nord</span></div>
       ${themeOptions}
     </div>
-    <div class="theme-menu-divider" aria-hidden="true"></div>
     <div class="theme-menu-section" aria-label="Daten">
       <div class="theme-menu-label">Daten</div>
       <button class="theme-action" type="button" role="menuitem" onclick="exportBackup()">
@@ -20799,17 +20334,16 @@ function renderThemeMenu() {
       <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport()">GitLab</button>
       ${renderDeviceList()}
     </div>
-    <div class="theme-menu-divider" aria-hidden="true"></div>
     <div class="theme-menu-section" aria-label="App">
       <div class="theme-menu-label">App</div>
       ${window.pendingUpdate ? `
-        <button class="theme-action theme-action-update" type="button" role="menuitem" onclick="closeThemeMenu(); downloadUpdate()">
+        <button class="theme-action theme-action-update" type="button" role="menuitem" onclick="downloadUpdate()">
           <span class="theme-action-update-dot" aria-hidden="true"></span>
           Update herunterladen
           <span class="theme-action-update-version">v${APP_VERSION} → v${window.pendingUpdate.version}</span>
         </button>
       ` : ''}
-      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); checkForUpdate({ silent: false })">Auf Updates prüfen</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="checkForUpdate({ silent: false })">Auf Updates prüfen</button>
       <div class="theme-menu-version">v${APP_VERSION}</div>
     </div>
   `;
@@ -20844,7 +20378,6 @@ function renderDeviceList() {
 }
 
 function configureJiraBase() {
-  closeThemeMenu();
   const current = getJiraBaseUrl();
   const input = prompt('Jira Base-URL (z.B. https://jira.firma.at)\nLeer lassen zum Entfernen.', current);
   if (input === null) return;
@@ -20855,6 +20388,7 @@ function configureJiraBase() {
     else localStorage.removeItem(JIRA_BASE_KEY);
   } catch {}
   toast(val ? 'Jira-URL gespeichert' : 'Jira-URL entfernt');
+  renderThemeMenu();
 }
 
 function updateThemeMenuSelection(theme) {
@@ -20865,32 +20399,16 @@ function updateThemeMenuSelection(theme) {
   });
 }
 
-function setThemeMenuOpen(open) {
-  const picker = document.getElementById('themePicker');
-  const trigger = document.getElementById('themeTrigger');
-  if (!picker || !trigger) return;
-  // Beim Oeffnen neu bauen: das Backup-Alter steht erst nach dem Laden fest.
-  if (open) {
-    renderThemeMenu();
-    updateThemeMenuSelection(document.body.getAttribute('data-theme'));
-  }
-  picker.classList.toggle('open', open);
-  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-
-function toggleThemeMenu(event) {
-  if (event) event.stopPropagation();
-  const picker = document.getElementById('themePicker');
-  setThemeMenuOpen(!picker?.classList.contains('open'));
-}
-
+// Ein Dialog aus den Einstellungen (Backup, Aufraeumen, GitLab) ersetzt das
+// Blatt und fuehrt beim Schliessen dorthin zurueck.
 function closeThemeMenu() {
-  setThemeMenuOpen(false);
+  if (!isSettingsOpen()) return;
+  overlayReturn = () => openSheet('settings');
+  document.getElementById('modal').classList.remove('modal-sheet');
 }
 
 function initTheme() {
   initThemeEasterEggs();
-  renderThemeMenu();
   applyTheme(getSavedTheme());
 }
 
@@ -20968,44 +20486,6 @@ function triggerStarfoxTargetShot(event) {
 }
 
 // ============================================================
-// SIDEBAR
-// ============================================================
-// Eingeklappt bleibt nur die Icon-Leiste. Pro Geraet gemerkt, weil es an
-// der Bildschirmbreite haengt, nicht an den Daten.
-const SIDEBAR_COLLAPSED_KEY = 'tktool-sidebar-collapsed';
-
-function applySidebarCollapsed(collapsed) {
-  document.body.classList.toggle('sidebar-collapsed', collapsed);
-  const toggle = document.getElementById('sidebarToggle');
-  if (toggle) {
-    const label = collapsed ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen';
-    toggle.setAttribute('aria-label', label);
-    toggle.title = `${label} (Ctrl+B)`;
-  }
-}
-
-function toggleSidebar() {
-  const collapsed = !document.body.classList.contains('sidebar-collapsed');
-  document.body.classList.remove('sidebar-peek');
-  applySidebarCollapsed(collapsed);
-  try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch {}
-}
-
-function initSidebar() {
-  let collapsed = false;
-  try { collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch {}
-  applySidebarCollapsed(collapsed);
-  // Eingeklappt ist die Leiste weg; am linken Rand gleitet sie heraus und
-  // verschwindet wieder, sobald die Maus sie verlaesst.
-  const edge = Object.assign(document.createElement('div'), { className: 'sidebar-edge' });
-  document.body.appendChild(edge);
-  edge.addEventListener('mouseenter', () => document.body.classList.add('sidebar-peek'));
-  document.querySelector('.sidebar')?.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
-}
-
-initSidebar();
-
-// ============================================================
 // KEYBOARD SHORTCUTS
 // ============================================================
 initTheme();
@@ -21037,30 +20517,7 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
-  // Alt+1..7 springt zwischen den Seiten in Reihenfolge der Navigation.
-  // Nicht in Textfeldern: auf dem Mac tippt Option+5/6/7 dort [ ] |.
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !isTypingTarget(e.target) && !isOverlayOpen()) {
-    const index = /^Digit[1-9]$/.test(e.code) ? Number(e.code.slice(5)) - 1 : -1;
-    const button = [...document.querySelectorAll('#nav button[data-view]')].filter(b => !b.hidden)[index];
-    if (button) {
-      e.preventDefault();
-      navigate(button.dataset.view);
-      return;
-    }
-  }
-  // Ctrl/Cmd+B wie in VS Code. Ohne Shift, damit Ctrl+Shift+B (Lesezeichenleiste) frei bleibt.
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
-    e.preventDefault();
-    toggleSidebar();
-  }
-  if (e.key === 'Escape') {
-    closeThemeMenu();
-    closeOverlay();
-  }
-});
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('#themePicker')) closeThemeMenu();
+  if (e.key === 'Escape') closeOverlay();
 });
 
 // ============================================================
@@ -21272,17 +20729,14 @@ function initUpdateIndicator() {
   }
 }
 
-// Lights up the gear-button badge and re-renders the settings menu so the
-// in-menu "update herunterladen" offer is present. Kept in sync with
-// `pendingUpdate` and unaffected by dismissing the banner.
+// Lights up the dot at "Einstellungen" in the page menu and re-renders the
+// settings sheet so the "update herunterladen" offer is present. Kept in sync
+// with `pendingUpdate` and unaffected by dismissing the banner.
 function refreshUpdateIndicator() {
-  const badge = document.getElementById('themeTriggerBadge');
-  if (badge) badge.hidden = !window.pendingUpdate;
-  if (typeof renderThemeMenu === 'function') {
-    renderThemeMenu();
-    const active = document.body.getAttribute('data-theme');
-    if (active && typeof updateThemeMenuSelection === 'function') updateThemeMenuSelection(active);
+  if (typeof renderPageMenu === 'function') {
+    document.querySelectorAll('#app .page-menu').forEach(el => { el.outerHTML = renderPageMenu(currentView); });
   }
+  if (typeof renderThemeMenu === 'function') renderThemeMenu();
 }
 
 function dismissUpdateBanner() {

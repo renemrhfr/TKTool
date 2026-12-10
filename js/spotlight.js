@@ -17,11 +17,18 @@ function spotResults(raw) {
   const limit = spotState.all ? Infinity : SPOT_LIMIT;
   const add = (label, rows) => { if (rows.length) groups.push({ label, rows: rows.slice(0, limit), more: Math.max(0, rows.length - limit) }); };
 
+  // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
+  const places = [
+    ...PAGES.map(pg => ({ code: pg.key, title: pg.label, meta: `Seite · Shift+${pg.key}`, open: () => navigate(pg.view) })),
+    ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Blatt · Taste ${k}`, open: () => openSheet(sh.id) })),
+  ];
+  add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
+
   add('Personen', data.persons.filter(p => personMatchesQuery(p, query))
     .sort((a, b) => a.name.localeCompare(b.name, 'de-AT'))
     .map(p => ({
       code: p.type === 'kontakt' ? 'KON' : 'TEAM', person: p, title: p.name, meta: p.role || '',
-      open: () => navigate(p.type === 'kontakt' ? 'kontakte:detail' : 'team:detail', { personId: p.id }),
+      open: () => openPersonById(p.id),
     })));
 
   const items = data.items.filter(i => itemMatchesQuery(i, query))

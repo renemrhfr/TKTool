@@ -99,17 +99,6 @@ body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-sync-a
 }
 
 /* Gehaeuse: Sidebar silbern gebuerstet */
-body[data-theme="blackberry"] .header.sidebar {
-  background: linear-gradient(180deg, #f7f8fa 0%, #e3e7ec 100%);
-  border-right: 1px solid #c3cad3;
-  box-shadow: inset -1px 0 0 #fff;
-}
-body[data-theme="blackberry"] .sidebar .nav button.active {
-  background: var(--bb-select);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-body[data-theme="blackberry"] .sidebar .nav button.active .nav-icon { color: #fff; }
 
 body[data-theme="blackberry"] .card,
 body[data-theme="blackberry"] .modal {

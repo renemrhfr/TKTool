@@ -730,7 +730,8 @@ function deletePerson(id) {
     }));
   saveData(data);
   closeOverlay();
-  navigate(wasKontakt ? 'kontakte' : 'team');
+  // Kontakte leben im Blatt (c): closeOverlay fuehrt dorthin zurueck.
+  if (wasKontakt) render(); else navigate('team');
 }
 
 // ============================================================
@@ -1499,7 +1500,6 @@ function exportMeeting(id) {
 // BACKUP / IMPORT
 // ============================================================
 async function exportBackup() {
-  if (typeof closeThemeMenu === 'function') closeThemeMenu();
   try {
     const info = await writeBackupFile('manuell');
     await updateBackupSetting({ lastBackupAt: new Date().toISOString() });
@@ -1667,7 +1667,6 @@ async function confirmCleanup() {
 }
 
 function importBackup() {
-  if (typeof closeThemeMenu === 'function') closeThemeMenu();
   document.getElementById('importInput').click();
 }
 

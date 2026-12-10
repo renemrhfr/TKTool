@@ -175,10 +175,6 @@ body[data-theme="starfox"] .starfox-target-burst.is-firing { visibility: visible
   animation: starfox-target-shot 720ms ease-out both;
 }
 
-body[data-theme="starfox"] .header {
-  background: color-mix(in srgb, var(--bg-elev) 98%, transparent);
-}
-
 body[data-theme="starfox"] .participant-pill.active {
   color: #f4fbff;
   background: linear-gradient(180deg, #286f91 0%, #1d526e 100%);

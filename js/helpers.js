@@ -465,16 +465,12 @@ function meetingParticipants(meeting) {
     .sort(comparePersonsByName);
 }
 
-function personRoute(id) {
-  const p = data.persons.find(person => person.id === id);
-  if (!p) return null;
-  return p.type === 'kontakt' ? 'kontakte:detail' : 'team:detail';
-}
-
+// Kontakte haben keine eigene Seite mehr: sie oeffnen das Kontakte-Blatt (c).
 function openPersonById(id) {
-  const route = personRoute(id);
-  if (!route) return;
-  navigate(route, { personId: id });
+  const p = data.persons.find(person => person.id === id);
+  if (!p) return;
+  if (p.type === 'kontakt') openContact(id);
+  else navigate('team:detail', { personId: id });
 }
 
 function meetingTitleText(meeting) {

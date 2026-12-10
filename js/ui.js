@@ -13,25 +13,31 @@ function getSavedTheme() {
 function applyTheme(theme) {
   const next = THEMES.includes(theme) ? theme : 'light';
   document.body.setAttribute('data-theme', next);
-  const trigger = document.getElementById('themeTrigger');
-  if (trigger) {
-    trigger.title = `Einstellungen - Theme: ${THEME_LABELS[next] || next}`;
-    trigger.setAttribute('aria-label', `Einstellungen öffnen, aktuelles Theme: ${THEME_LABELS[next] || next}`);
-  }
   updateThemeMenuSelection(next);
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {}
 }
 
+// Bleibt offen: man sieht das Theme sofort und kann weiterblaettern.
 function setTheme(theme) {
   applyTheme(theme);
-  closeThemeMenu();
+}
+
+// Einstellungen sind ein Reiter im Blatt (Taste „,“, js/sheets.js).
+function isSettingsOpen() {
+  return typeof isSheetOpen === 'function' && isSheetOpen() && openSheetId === 'settings';
 }
 
 function renderThemeMenu() {
-  const menu = document.getElementById('themeMenu');
-  if (!menu) return;
+  if (!isSettingsOpen()) return;
+  const body = document.querySelector('#modal .sheet-body');
+  if (body) body.innerHTML = renderSheetBody('settings');
+  updateThemeMenuSelection(document.body.getAttribute('data-theme'));
+  if (sheetRowIndex >= 0) markSheetRow();
+}
+
+function settingsMenuHtml() {
   const themeOptions = THEMES.map(theme => {
     const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS.light;
     const label = THEME_LABELS[theme] || theme;
@@ -42,13 +48,12 @@ function renderThemeMenu() {
       </button>
     `;
   }).join('');
-  menu.innerHTML = `
+  return `
     <div class="theme-menu-section" aria-label="Darstellung">
       <div class="theme-menu-label">Farbschema</div>
       <div class="theme-work-options"><span class="theme-action-note">Ruhige Arbeitsfarben: Daylight · Nord</span></div>
       ${themeOptions}
     </div>
-    <div class="theme-menu-divider" aria-hidden="true"></div>
     <div class="theme-menu-section" aria-label="Daten">
       <div class="theme-menu-label">Daten</div>
       <button class="theme-action" type="button" role="menuitem" onclick="exportBackup()">
@@ -68,17 +73,16 @@ function renderThemeMenu() {
       <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); openGitlabImport()">GitLab</button>
       ${renderDeviceList()}
     </div>
-    <div class="theme-menu-divider" aria-hidden="true"></div>
     <div class="theme-menu-section" aria-label="App">
       <div class="theme-menu-label">App</div>
       ${window.pendingUpdate ? `
-        <button class="theme-action theme-action-update" type="button" role="menuitem" onclick="closeThemeMenu(); downloadUpdate()">
+        <button class="theme-action theme-action-update" type="button" role="menuitem" onclick="downloadUpdate()">
           <span class="theme-action-update-dot" aria-hidden="true"></span>
           Update herunterladen
           <span class="theme-action-update-version">v${APP_VERSION} → v${window.pendingUpdate.version}</span>
         </button>
       ` : ''}
-      <button class="theme-action" type="button" role="menuitem" onclick="closeThemeMenu(); checkForUpdate({ silent: false })">Auf Updates prüfen</button>
+      <button class="theme-action" type="button" role="menuitem" onclick="checkForUpdate({ silent: false })">Auf Updates prüfen</button>
       <div class="theme-menu-version">v${APP_VERSION}</div>
     </div>
   `;
@@ -113,7 +117,6 @@ function renderDeviceList() {
 }
 
 function configureJiraBase() {
-  closeThemeMenu();
   const current = getJiraBaseUrl();
   const input = prompt('Jira Base-URL (z.B. https://jira.firma.at)\nLeer lassen zum Entfernen.', current);
   if (input === null) return;
@@ -124,6 +127,7 @@ function configureJiraBase() {
     else localStorage.removeItem(JIRA_BASE_KEY);
   } catch {}
   toast(val ? 'Jira-URL gespeichert' : 'Jira-URL entfernt');
+  renderThemeMenu();
 }
 
 function updateThemeMenuSelection(theme) {
@@ -134,32 +138,16 @@ function updateThemeMenuSelection(theme) {
   });
 }
 
-function setThemeMenuOpen(open) {
-  const picker = document.getElementById('themePicker');
-  const trigger = document.getElementById('themeTrigger');
-  if (!picker || !trigger) return;
-  // Beim Oeffnen neu bauen: das Backup-Alter steht erst nach dem Laden fest.
-  if (open) {
-    renderThemeMenu();
-    updateThemeMenuSelection(document.body.getAttribute('data-theme'));
-  }
-  picker.classList.toggle('open', open);
-  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-
-function toggleThemeMenu(event) {
-  if (event) event.stopPropagation();
-  const picker = document.getElementById('themePicker');
-  setThemeMenuOpen(!picker?.classList.contains('open'));
-}
-
+// Ein Dialog aus den Einstellungen (Backup, Aufraeumen, GitLab) ersetzt das
+// Blatt und fuehrt beim Schliessen dorthin zurueck.
 function closeThemeMenu() {
-  setThemeMenuOpen(false);
+  if (!isSettingsOpen()) return;
+  overlayReturn = () => openSheet('settings');
+  document.getElementById('modal').classList.remove('modal-sheet');
 }
 
 function initTheme() {
   initThemeEasterEggs();
-  renderThemeMenu();
   applyTheme(getSavedTheme());
 }
 
@@ -237,44 +225,6 @@ function triggerStarfoxTargetShot(event) {
 }
 
 // ============================================================
-// SIDEBAR
-// ============================================================
-// Eingeklappt bleibt nur die Icon-Leiste. Pro Geraet gemerkt, weil es an
-// der Bildschirmbreite haengt, nicht an den Daten.
-const SIDEBAR_COLLAPSED_KEY = 'tktool-sidebar-collapsed';
-
-function applySidebarCollapsed(collapsed) {
-  document.body.classList.toggle('sidebar-collapsed', collapsed);
-  const toggle = document.getElementById('sidebarToggle');
-  if (toggle) {
-    const label = collapsed ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen';
-    toggle.setAttribute('aria-label', label);
-    toggle.title = `${label} (Ctrl+B)`;
-  }
-}
-
-function toggleSidebar() {
-  const collapsed = !document.body.classList.contains('sidebar-collapsed');
-  document.body.classList.remove('sidebar-peek');
-  applySidebarCollapsed(collapsed);
-  try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch {}
-}
-
-function initSidebar() {
-  let collapsed = false;
-  try { collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch {}
-  applySidebarCollapsed(collapsed);
-  // Eingeklappt ist die Leiste weg; am linken Rand gleitet sie heraus und
-  // verschwindet wieder, sobald die Maus sie verlaesst.
-  const edge = Object.assign(document.createElement('div'), { className: 'sidebar-edge' });
-  document.body.appendChild(edge);
-  edge.addEventListener('mouseenter', () => document.body.classList.add('sidebar-peek'));
-  document.querySelector('.sidebar')?.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
-}
-
-initSidebar();
-
-// ============================================================
 // KEYBOARD SHORTCUTS
 // ============================================================
 initTheme();
@@ -306,30 +256,7 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
-  // Alt+1..7 springt zwischen den Seiten in Reihenfolge der Navigation.
-  // Nicht in Textfeldern: auf dem Mac tippt Option+5/6/7 dort [ ] |.
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !isTypingTarget(e.target) && !isOverlayOpen()) {
-    const index = /^Digit[1-9]$/.test(e.code) ? Number(e.code.slice(5)) - 1 : -1;
-    const button = [...document.querySelectorAll('#nav button[data-view]')].filter(b => !b.hidden)[index];
-    if (button) {
-      e.preventDefault();
-      navigate(button.dataset.view);
-      return;
-    }
-  }
-  // Ctrl/Cmd+B wie in VS Code. Ohne Shift, damit Ctrl+Shift+B (Lesezeichenleiste) frei bleibt.
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
-    e.preventDefault();
-    toggleSidebar();
-  }
-  if (e.key === 'Escape') {
-    closeThemeMenu();
-    closeOverlay();
-  }
-});
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('#themePicker')) closeThemeMenu();
+  if (e.key === 'Escape') closeOverlay();
 });
 
 // ============================================================

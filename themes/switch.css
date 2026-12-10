@@ -73,9 +73,3 @@ body[data-theme="switch"] {
   --timeline-abwesenheit: #8d9298;
 }
 
-body[data-theme="switch"] .nav button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-

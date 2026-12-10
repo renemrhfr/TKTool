@@ -125,12 +125,6 @@ body[data-theme="kodama"] .main { position: relative; z-index: 1; }
   background-position: 73px 19px, 193px 127px;
 }
 
-body[data-theme="kodama"] .header {
-  background: rgba(8, 31, 32, 0.98);
-  border-bottom-color: rgba(217, 155, 69, 0.5);
-  box-shadow: 0 2px 18px rgba(0, 12, 13, 0.36);
-}
-
 body[data-theme="kodama"] .logo {
   color: #f0bc67;
   text-shadow: 0 0 5px rgba(227, 165, 75, 0.72), 0 0 13px rgba(227, 165, 75, 0.34);

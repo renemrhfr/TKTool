@@ -47,14 +47,72 @@ function navigate(view, state = {}) {
     : state;
   resetScrollOnNextRender = true;
   render();
-  document.querySelectorAll('#nav button').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === (view.startsWith('kontakte') ? 'team' : view.split(':')[0]));
-  });
+  if (previousView.split(':')[0] !== view.split(':')[0]) animatePageEnter(view === 'reviews');
 }
 
-document.getElementById('nav').addEventListener('click', e => {
-  const button = e.target.closest('button[data-view]');
-  if (button) navigate(button.dataset.view);
+// ============================================================
+// SEITEN — keine Seitenleiste mehr: die Uebersicht ist der Startbildschirm,
+// jede andere Seite liegt eine Grossbuchstaben-Taste entfernt (Shift =
+// "ganze Seite"; die Kleinbuchstaben oeffnen Reiter im Blatt, js/sheets.js).
+// Esc fuehrt von jeder Seite zurueck auf die Uebersicht.
+// ============================================================
+const PAGES = [
+  { key: 'O', view: 'overview', label: 'Aufgaben' },
+  { key: 'B', view: 'planung', label: 'Teamboard' },
+  { key: 'M', view: 'meetings', label: 'Meetings' },
+  { key: 'T', view: 'team', label: 'Team' },
+  { key: 'N', view: 'notizen', label: 'Notizen' },
+  // Abschluesse stehen nur zur passenden Zeit in der Zeile, die Taste gilt immer.
+  { key: 'F', view: 'abschluss', label: 'Tagesabschluss', short: 'Feierabend', when: () => isShutdownTime() },
+  { key: 'W', view: 'woche', label: 'Wochenabschluss', short: 'Woche', when: () => isWeekReviewDay() },
+];
+
+function goHome() {
+  if (currentView !== 'reviews') navigate('reviews');
+}
+
+// Kurz und funktional: die neue Seite faehrt von unten herein, die
+// Uebersicht blendet nur ein. prefers-reduced-motion schaltet das im CSS ab.
+function animatePageEnter(home) {
+  const app = document.getElementById('app');
+  app.classList.remove('is-entering', 'is-entering-home');
+  void app.offsetWidth;
+  app.classList.add(home ? 'is-entering-home' : 'is-entering');
+}
+
+function renderPageMenu(view) {
+  const base = view.split(':')[0];
+  const shown = PAGES.filter(p => !p.when || p.when() || p.view === base);
+  const dot = page => page.view === 'abschluss' && !shutdownDoneToday() ? '<span class="page-menu-dot" aria-hidden="true"></span>' : '';
+  return `<nav class="page-menu" aria-label="Seiten">
+    ${shown.map(p => `<button type="button" class="page-menu-item ${p.view === base ? 'is-on' : ''}" onclick="navigate('${p.view}')" title="${esc(p.label)} (Shift+${p.key})"><kbd>${p.key}</kbd><span>${esc(p.short || p.label)}</span>${dot(p)}</button>`).join('')}
+    <button type="button" class="page-menu-item" onclick="openSheet('settings')" title="Einstellungen (,)"><kbd>,</kbd><span>Setup</span>${window.pendingUpdate ? '<span class="page-menu-dot is-update" aria-hidden="true"></span>' : ''}</button>
+  </nav>`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // Esc im Feld einer Seite: erst raus aus dem Feld, das naechste Esc geht heim.
+  if (isTypingTarget(e.target)) {
+    if (e.key === 'Escape' && !e.defaultPrevented && !isOverlayOpen() && e.target.closest('#app') && currentView !== 'reviews') e.target.blur();
+    return;
+  }
+  if (e.key === 'Escape') {
+    // Meeting-Fokus geht erst zur Meeting-Liste (js/meetingfocus.js).
+    if (isOverlayOpen() || currentView === 'reviews' || currentView.startsWith('meetings:detail')) return;
+    e.preventDefault();
+    goHome();
+    return;
+  }
+  const page = PAGES.find(p => p.key === e.key);
+  if (!page) return;
+  if (isOverlayOpen()) {
+    if (!isSheetOpen()) return;
+    closeOverlay();
+  }
+  e.preventDefault();
+  if (currentView.split(':')[0] === page.view) goHome();
+  else navigate(page.view);
 });
 
 // ============================================================
@@ -104,7 +162,6 @@ const PAGE_TITLES = {
   overview: 'Aufgaben',
   meetings: 'Meetings',
   team: 'Team',
-  kontakte: 'Team',
   notizen: 'Notizen',
   woche: 'Wochenabschluss',
   abschluss: 'Tagesabschluss',
@@ -127,8 +184,6 @@ function renderPageHeadActions(view) {
         + btn('+ Marker', 'openMarkerForm(null)', true);
     case 'team':
       return btn('+ Teammitglied', "openPersonForm(null, 'team')", true);
-    case 'kontakte':
-      return btn('+ Kontakt', "openPersonForm(null, 'kontakt')", true);
     case 'overview':
       return btn('+ Aufgabe', `openCapture({ type: 'todo', status: 'todo', month: '${viewState.month || currentMonth()}' })`, true);
     case 'woche':
@@ -159,26 +214,14 @@ function renderPageHead(view) {
         : `<div class="page-head-actions">${renderPageHeadActions(view)}</div>`;
   return `
     <div class="page-head page-head-${view}">
-      <div>
+      ${isDashboard ? '' : `<div class="page-head-titlebox">
         ${eyebrow ? `<div class="page-head-eyebrow">${esc(eyebrow)}</div>` : ''}
-        <h1 class="page-head-title">${esc(title)}</h1>
-      </div>
+        <h1 class="page-head-title"><button type="button" class="page-back" onclick="goHome()" title="Zurück zur Übersicht (Esc)"><kbd>Esc</kbd></button>${esc(title)}</h1>
+      </div>`}
+      ${renderPageMenu(view)}
       ${side}
     </div>
   `;
-}
-
-// Der Wochenabschluss steht nur Freitag bis Sonntag in der Navigation, der
-// Tagesabschluss ab Mittag — ausser man ist gerade drin. Der Punkt am
-// Tagesabschluss verschwindet, sobald der Tag abgeschlossen ist.
-function syncWeeklyNav() {
-  const button = document.querySelector('#nav button[data-view="woche"]');
-  if (button) button.hidden = !isWeekReviewDay() && currentView !== 'woche';
-  const shutdown = document.querySelector('#nav button[data-view="abschluss"]');
-  if (shutdown) {
-    shutdown.hidden = !isShutdownTime() && currentView !== 'abschluss';
-    shutdown.classList.toggle('is-done', shutdownDoneToday());
-  }
 }
 
 function render() {
@@ -190,8 +233,6 @@ function render() {
     case 'overview': app.innerHTML = renderOverview(); break;
     case 'team': app.innerHTML = renderTeam(); break;
     case 'team:detail': app.innerHTML = renderTeam(); break;
-    case 'kontakte': app.innerHTML = renderKontakte(); break;
-    case 'kontakte:detail': app.innerHTML = renderKontaktDetail(); break;
     case 'meetings': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'meetings:detail': app.innerHTML = renderMeetings(); setTimeout(initPrepBulletsAutoResize, 0); break;
     case 'reviews': app.innerHTML = renderReviews(); break;
@@ -199,10 +240,9 @@ function render() {
     case 'notizen': app.innerHTML = renderNotes(); setTimeout(initNotesView, 0); break;
     case 'woche': app.innerHTML = renderWeeklyReview(); break;
     case 'abschluss': app.innerHTML = renderShutdown(); setTimeout(initShutdownView, 0); break;
-    default: app.innerHTML = renderOverview();
+    default: app.innerHTML = renderReviews();
   }
   app.insertAdjacentHTML('afterbegin', renderPageHead(currentView.split(':')[0]));
-  syncWeeklyNav();
   if (typeof refreshOpenSheet === 'function') refreshOpenSheet();
   if (scrollState) restoreScrollState(scrollState);
   else window.scrollTo(0, 0);
