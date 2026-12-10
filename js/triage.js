@@ -702,7 +702,7 @@ function openTriageHelp() {
     ['Tab', 'im Blatt: nächster Reiter (v o m r i q)'],
     ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m / r / i', 'Meetings & Events / Merge Requests / Impact & Focus'],
-    ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen'],
+    ['/', 'Suche (überall): ↑↓ wählen, ⏎ öffnen · im Blatt: diesen Reiter filtern'],
     ['?', 'diese Hilfe'],
   ];
   const act = [

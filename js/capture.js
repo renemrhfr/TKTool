@@ -197,9 +197,6 @@ function openCapture(prefill = {}) {
   const oneOnOnePersonOpts = teamPersons
     .map(p => `<option value="${p.id}" ${selectedPersonId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`)
     .join('');
-  const existingMeetingTitles = [...new Set(data.meetings
-    .filter(m => m.type === 'meeting' && m.title)
-    .map(m => m.title))];
   const meetingDate = prefill.date || (captureMeetingType === 'oneOnOne' ? '' : todayStr());
 
   document.getElementById('modal').innerHTML = `
@@ -268,10 +265,7 @@ function openCapture(prefill = {}) {
         </div>
         <div class="form-group" id="captureMeetingTitleGroup">
           <label class="form-label">Titel</label>
-          <input class="form-input" id="meetingTitle" list="meetingTitleSuggestions" placeholder="z.B. Standup, TK-Meeting, Retro...">
-          <datalist id="meetingTitleSuggestions">
-            ${existingMeetingTitles.map(title => `<option value="${esc(title)}">`).join('')}
-          </datalist>
+          ${renderMeetingTitleInput()}
         </div>
         <div class="form-group" id="captureMeetingTeamGroup">
           <label class="form-label">Art</label>
@@ -748,8 +742,6 @@ function openMeetingForm(type, personId) {
   const personOpts = teamPersons.map(p => `<option value="${p.id}" ${personId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   const initialDate = isOneOnOne ? '' : todayStr();
 
-  // Collect existing meeting titles for datalist suggestions
-  const existingTitles = [...new Set(data.meetings.filter(m => m.type === 'meeting' && m.title).map(m => m.title))];
 
   document.getElementById('modal').innerHTML = `
     <div class="modal-header">
@@ -760,10 +752,7 @@ function openMeetingForm(type, personId) {
       ${!isOneOnOne ? `
         <div class="form-group">
           <label class="form-label">Titel</label>
-          <input class="form-input" id="meetingTitle" list="meetingTitleSuggestions" placeholder="z.B. Standup, TK-Meeting, Retro..." autofocus>
-          <datalist id="meetingTitleSuggestions">
-            ${existingTitles.map(t => `<option value="${esc(t)}">`).join('')}
-          </datalist>
+          ${renderMeetingTitleInput(true)}
         </div>
         <div class="form-group">
           <label class="form-label">Art</label>
@@ -798,6 +787,70 @@ function openMeetingForm(type, personId) {
   openOverlay();
   if (isOneOnOne) return;
   setTimeout(() => document.getElementById('meetingTitle').focus(), 100);
+}
+
+// Titel-Vorschlaege: eigene Liste statt <datalist> (die zeigte bei Rene
+// nichts mehr an). Bekannte Titel, zuletzt benutzte zuerst; ↑↓ waehlen,
+// ⏎/Tab uebernimmt, Esc schliesst nur die Liste.
+let meetingTitleSuggestIdx = -1;
+function meetingTitleCandidates() {
+  const seen = new Map();
+  data.meetings
+    .filter(m => m.type !== 'oneOnOne' && m.title && m.title.trim())
+    .slice()
+    .sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''))
+    .forEach(m => { const t = m.title.trim(); const k = t.toLocaleLowerCase('de-AT'); if (!seen.has(k)) seen.set(k, t); });
+  return [...seen.values()];
+}
+function renderMeetingTitleInput(autofocus = false) {
+  return `<div class="title-suggest-wrap">
+    <input class="form-input" id="meetingTitle" autocomplete="off" placeholder="z.B. Standup, TK-Meeting, Retro..." ${autofocus ? 'autofocus' : ''}
+      oninput="updateMeetingTitleSuggest()" onfocus="updateMeetingTitleSuggest()" onkeydown="onMeetingTitleSuggestKey(event)"
+      onblur="setTimeout(hideMeetingTitleSuggest, 120)">
+    <div class="title-suggest" id="meetingTitleSuggest" hidden></div></div>`;
+}
+function meetingTitleMatches() {
+  const input = document.getElementById('meetingTitle');
+  const q = qaNormalize(input ? input.value.trim() : '');
+  return meetingTitleCandidates().filter(t => qaNormalize(t) !== q && (!q || qaNormalize(t).includes(q))).slice(0, 6);
+}
+function updateMeetingTitleSuggest(keepIdx = false) {
+  const box = document.getElementById('meetingTitleSuggest');
+  if (!box) return;
+  const list = meetingTitleMatches();
+  if (!keepIdx) meetingTitleSuggestIdx = -1;
+  box.hidden = !list.length;
+  box.innerHTML = list.map((t, i) => `<button type="button" class="title-suggest-item ${i === meetingTitleSuggestIdx ? 'is-sel' : ''}" onmousedown="event.preventDefault();acceptMeetingTitle(${i})">${esc(t)}</button>`).join('');
+}
+function hideMeetingTitleSuggest() {
+  const box = document.getElementById('meetingTitleSuggest');
+  if (box) box.hidden = true;
+  meetingTitleSuggestIdx = -1;
+}
+function acceptMeetingTitle(i) {
+  const t = meetingTitleMatches()[i];
+  const input = document.getElementById('meetingTitle');
+  if (!t || !input) return;
+  input.value = t;
+  hideMeetingTitleSuggest();
+  input.focus();
+}
+function onMeetingTitleSuggestKey(e) {
+  const box = document.getElementById('meetingTitleSuggest');
+  const open = box && !box.hidden;
+  const n = open ? box.children.length : 0;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) {
+    e.preventDefault();
+    meetingTitleSuggestIdx = e.key === 'ArrowDown' ? (meetingTitleSuggestIdx + 1) % n : (meetingTitleSuggestIdx <= 0 ? n - 1 : meetingTitleSuggestIdx - 1);
+    updateMeetingTitleSuggest(true);
+  } else if ((e.key === 'Enter' || e.key === 'Tab') && open && meetingTitleSuggestIdx >= 0) {
+    e.preventDefault();
+    acceptMeetingTitle(meetingTitleSuggestIdx);
+  } else if (e.key === 'Escape' && open) {
+    e.preventDefault();
+    e.stopPropagation();
+    hideMeetingTitleSuggest();
+  }
 }
 
 function setMeetingFormFormat(format) {
@@ -1661,6 +1714,7 @@ function closeOverlay() {
   const back = overlayReturn;
   overlayReturn = null;
   if (back) back();
+  else if (typeof resetSheetFilter === 'function') resetSheetFilter();
 }
 
 let toastTimer = null;

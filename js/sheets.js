@@ -16,6 +16,61 @@ const SHEETS = {
 };
 let openSheetId = null;
 
+// / im Blatt filtert den offenen Reiter (ausserhalb eines Blatts ist / die
+// globale Suche): Suchen in dem, was gerade zu sehen ist. Esc leert.
+let sheetFilter = '';
+let sheetFilterOpen = false;
+const SHEET_FILTER_UNITS = '.review-meeting-row, .review-marker-row, .review-due-item, .sheet-link, .impact-entry, .impact-person-chip, .dashboard-focus-item';
+function sheetFilterMatch(text) {
+  const words = qaNormalize(sheetFilter).split(/\s+/).filter(Boolean);
+  const hay = qaNormalize(text || '');
+  return words.every(w => hay.includes(w));
+}
+function resetSheetFilter() { sheetFilter = ''; sheetFilterOpen = false; }
+function applySheetFilter() {
+  const body = document.querySelector('#modal.modal-sheet .sheet-body');
+  if (!body || openSheetId === 'todos') return;
+  body.querySelectorAll(SHEET_FILTER_UNITS).forEach(el => { el.hidden = !!sheetFilter && !sheetFilterMatch(el.textContent); });
+}
+function renderSheetFilter() {
+  if (openSheetId === 'presence' || (!sheetFilterOpen && !sheetFilter)) return '';
+  return `<span class="sheet-filter"><kbd>/</kbd><input id="sheetFilterInput" class="sheet-filter-input" autocomplete="off" spellcheck="false" placeholder="filtern …"
+    value="${esc(sheetFilter)}" oninput="onSheetFilterInput(this.value)" onkeydown="onSheetFilterKey(event)"></span>`;
+}
+function onSheetFilterInput(value) {
+  sheetFilter = value;
+  sheetRowIndex = -1;
+  const body = document.querySelector('#modal.modal-sheet .sheet-body');
+  if (body) body.innerHTML = renderSheetBody(openSheetId);
+  applySheetFilter();
+}
+function openSheetFilter() {
+  sheetFilterOpen = true;
+  if (!document.getElementById('sheetFilterInput')) openSheet(openSheetId);
+  const input = document.getElementById('sheetFilterInput');
+  if (input) { input.focus(); input.select(); }
+}
+function onSheetFilterKey(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    resetSheetFilter();
+    openSheet(openSheetId);
+  } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+    // Zurueck in die Liste, erster Treffer gewaehlt.
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.blur();
+    if (openSheetId === 'todos') { const first = sheetTodoEntries()[0]; if (first) { sheetSelRef = first.sourceRef; rerenderTriage(); } }
+    else { sheetRowIndex = -1; moveSheetRow(1); }
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    e.stopPropagation();
+    resetSheetFilter();
+    cycleSheet(e.shiftKey ? -1 : 1);
+  }
+}
+
 function sheetUpcoming() {
   const today = todayStr();
   return {
@@ -49,7 +104,11 @@ function sheetTodoGroups() {
     { id: 'later', label: 'Später', entries: todo.filter(e => e.item.date > weekEnd) },
     { id: 'waiting', label: 'Warte auf', entries: t.waiting.map(i => todoEntry(i, today)) },
     { id: 'backlog', label: 'Backlog', entries: t.backlog.map(i => ({ ...todoEntry(i, today), right: '' })) },
-  ];
+  ].map(g => sheetFilter ? { ...g, entries: g.entries.filter(e => sheetFilterMatch(sheetTodoText(e))) } : g);
+}
+function sheetTodoText(e) {
+  const i = e.item || {};
+  return [e.title, e.meta, i.text, i.title, i.notes, i.personId ? personName(i.personId) : ''].filter(Boolean).join(' ');
 }
 
 function sheetTodoEntries() {
@@ -69,7 +128,7 @@ function renderSheetBody(id) {
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === sheetSelRef)).join('') : '<div class="ov-empty">Keine offenen Todos.</div>'}
           </div>`).join('')}
       </div>
-      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig</span>
+      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('overview')">zur Aufgaben-Seite →</button></div>`;
   }
   if (id === 'meetings') {
@@ -77,9 +136,9 @@ function renderSheetBody(id) {
     return `
       <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Nächste Meetings</span>
         <button class="ov-link" type="button" onclick="closeOverlay();navigate('meetings')">alle Meetings →</button></div>
-        ${renderReviewMeetingList(meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
+        ${renderReviewMeetingList(sheetFilter ? meetings : meetings.slice(0, 8), 'Keine kommenden Meetings')}</div>
       <div class="card review-schedule-card"><div class="card-header"><span class="card-title">Events</span></div>
-        ${renderReviewMarkerList(markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
+        ${renderReviewMarkerList(sheetFilter ? markers : markers.slice(0, 8), 'Keine kommenden Events')}</div>${SHEET_ROW_FOOT}`;
   }
   if (id === 'mrs') return (renderGitlabMergeRequests() || '<div class="ov-empty">Noch kein GitLab-Import.</div>') + SHEET_ROW_FOOT;
   if (id === 'links') {
@@ -97,7 +156,7 @@ function renderSheetBody(id) {
             <button class="dashboard-link-edit" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm('${l.id}')" title="Link bearbeiten (⏎)">&#9998;</button></div>`;
         }).join('') || '<div class="ov-empty">Noch keine Links.</div>'}
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
-      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben</span></div>`;
+      </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
   if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   return '';
@@ -108,11 +167,12 @@ function renderSheetBody(id) {
 // (Event, Einplanen), kehrt danach ins Blatt zurueck.
 const SHEET_ROW_SEL = '.review-meeting-row, .review-due-item-main, .sheet-link-row';
 const SHEET_COL_SEL = '.review-due-section, .review-schedule-card';
-const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen</span></div>';
+const SHEET_ROW_FOOT = '<div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>g</kbd><kbd>G</kbd> Anfang/Ende · <kbd>⏎</kbd> öffnen · <kbd>/</kbd> filtern</span></div>';
 let sheetRowIndex = -1;
 
 function sheetRows() {
-  return [...document.querySelectorAll(`#modal.modal-sheet ${SHEET_ROW_SEL.split(', ').join(', #modal.modal-sheet ')}`)];
+  return [...document.querySelectorAll(`#modal.modal-sheet ${SHEET_ROW_SEL.split(', ').join(', #modal.modal-sheet ')}`)]
+    .filter(r => !r.closest('[hidden]'));
 }
 
 function markSheetRow() {
@@ -228,6 +288,7 @@ function renderSheet(id) {
   return `
     <div class="modal-header">
       ${renderSheetTabs(id)}
+      ${renderSheetFilter()}
       <button class="modal-close" onclick="closeOverlay()" title="Schließen (Esc)">&#x2715;</button>
     </div>
     <div class="modal-body sheet-body">${renderSheetBody(id)}</div>`;
@@ -238,7 +299,7 @@ function isSheetOpen() {
 }
 
 function openSheet(id) {
-  if (openSheetId !== id) sheetRowIndex = -1;
+  if (openSheetId !== id) { sheetRowIndex = -1; resetSheetFilter(); }
   openSheetId = id;
   const modal = document.getElementById('modal');
   if (id === 'presence') return openPresence();
@@ -246,6 +307,7 @@ function openSheet(id) {
   modal.innerHTML = renderSheet(id);
   openOverlay();
   modal.classList.add('modal-sheet');
+  applySheetFilter();
   if (sheetRowIndex >= 0) markSheetRow();
 }
 
@@ -253,7 +315,7 @@ function openSheet(id) {
 // nachdem im Blatt ein Focus geloescht wurde).
 function refreshOpenSheet() {
   if (isPresenceOpen()) rerenderPresence();
-  else if (isSheetOpen() && openSheetId) document.getElementById('modal').innerHTML = renderSheet(openSheetId);
+  else if (isSheetOpen() && openSheetId) { document.getElementById('modal').innerHTML = renderSheet(openSheetId); applySheetFilter(); }
 }
 
 // Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
@@ -296,6 +358,7 @@ document.addEventListener('keydown', e => {
     }
   }
   if (isSheetOpen() && e.key === 'Tab') { e.preventDefault(); cycleSheet(e.shiftKey ? -1 : 1); return; }
+  if (isSheetOpen() && e.key === '/' && openSheetId !== 'presence') { e.preventDefault(); e.stopPropagation(); openSheetFilter(); return; }
   if (isSheetOpen() && openSheetId !== 'todos' && openSheetId !== 'presence') {
     const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key];
     if (move) { e.preventDefault(); moveSheetRow(move); return; }
