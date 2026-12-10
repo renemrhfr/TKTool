@@ -29,13 +29,13 @@ const files = {
 const shots = [
   { name: 'dashboard', theme: 'blackberry', view: 'reviews' },
   { name: 'planner', theme: 'blackberry', view: 'planung', height: 1020 },
-  { name: 'one-on-one', theme: 'blackberry', view: 'meetings', prepare: 'openOneOnOne' },
-  { name: 'standup', theme: 'blackberry', view: 'meetings', prepare: 'openStandup' },
+  { name: 'one-on-one', theme: 'blackberry', view: 'reviews', prepare: 'openOneOnOne' },
+  { name: 'standup', theme: 'blackberry', view: 'reviews', prepare: 'openStandup' },
   { name: 'team', theme: 'blackberry', view: 'team' },
   { name: 'weekly', theme: 'blackberry', view: 'woche' },
   { name: 'shutdown', theme: 'blackberry', view: 'abschluss', prepare: 'fillShutdown' },
 ];
-const THEME_GRID = ['blackberry', 'glass', 'hyrule'];
+const THEME_GRID = ['blackberry', 'glass', 'glass-night', 'switch2', 'hyrule', 'starfox', 'matrix'];
 
 const prepares = {
   openOneOnOne: () => {
@@ -107,7 +107,7 @@ async function show(page, shot) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     const page = await context.newPage();
     await page.setContent(`<!doctype html><style>
-      body{margin:0;background:#1b1f24;padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;font:600 15px system-ui,sans-serif;color:#cfd6de}
+      body{margin:0;background:#1b1f24;padding:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font:600 15px system-ui,sans-serif;color:#cfd6de}
       figure{margin:0}img{width:100%;display:block;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
       figcaption{margin-top:6px;letter-spacing:.04em}</style>
       ${tiles.map(t => `<figure><img src="data:image/png;base64,${t.png}"><figcaption>${t.label}</figcaption></figure>`).join('')}`);

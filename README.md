@@ -32,10 +32,10 @@ screenshots](#regenerating-the-screenshots)).
 *Daily shutdown: every thought from the brain dump gets a place, or is let go*
 
 ![Team](screenshots/team.png)
-*Team member detail, with sensitive content hidden until sudo mode*
+*People sheet (`c`): your team with open points per person, `←`/`→` switches to contacts*
 
 ![Themes](screenshots/themes.png)
-*Themes only change the palette; layout and type stay the same*
+*Themes change palette, keycaps and selection; the layout stays the same*
 
 ## Core concepts
 
@@ -167,9 +167,12 @@ GitLab MR link.
 
 ### Jira and GitLab freshness
 
-Top right on the Übersicht, next to Monatsrückblicke, one button each for
+At the right end of the Übersicht's bottom status line, one button each for
 Jira and GitLab shows how old the last import is and opens the import. It
-turns yellow after a day, because the cards below then show yesterday.
+turns yellow after eight hours, because the cards then show an old state.
+The same blue Jira and orange GitLab buttons, with the same icons, open a
+person's Jira dashboard and MRs wherever a person is shown. Monatsrückblicke
+live in the impact sheet (`i`).
 
 ### Übersicht: one inbox, keyboard first
 
@@ -206,7 +209,10 @@ settings. They are tabs of one sheet; `Tab` switches between them.
 
 ### No sidebar: the Übersicht is the home screen
 
-There is no navigation bar. The Übersicht is where you start, and everything
+There is no navigation bar. The Übersicht is where you start: a command line
+on top lists every key (sheets, pages, `,` settings, `?` help, `␣` capture),
+the team chips below it, actions and sync status in a line at the bottom.
+Everything
 except the Teamboard opens as one sheet over it with a shared tab row:
 `v o m r i q ,` for the quick sheets, `c` for people (your team first, `←`/`→` switches to contacts; type to find, `Enter` opens the person, `Esc` goes back), `N`
 notes, `F` daily shutdown and `W` weekly review. The task archive (months,
@@ -239,8 +245,8 @@ configured target branches count (default `develop`, `*` as wildcard, e.g.
 dialog and are stored in the data file, so they hold on every device.
 
 It is fetched like Jira: the app runs under `file://`, so CORS blocks any
-request to a self-managed GitLab. The import dialog (theme menu → GitLab,
-or the GitLab button at the top right of the Übersicht) opens one GraphQL
+request to a self-managed GitLab. The import dialog (settings `,` → GitLab-Import,
+or the GitLab button in the Übersicht status line) opens one GraphQL
 query in a browser tab where you are logged in; you copy the JSON and paste
 it back. GraphQL rather than
 REST because the REST list has no approvals — that would be one request per
@@ -335,11 +341,12 @@ header, a sans-serif UI with tabular numbers so dates and counts line up in
 columns. The tool should read like an instrument you operate every day, not
 a SaaS landing page that happens to store data.
 
-There are fifteen themes (daylight, dawn, nord, matrix, kodama, arrakis,
-spaceship, blackberry, …), but a theme is only a palette. Form, spacing, radii and type
-live once in `styles.css`; a theme file sets colors and at most a background
-or an effect. That split is what keeps fifteen themes cheap: a layout change
-lands once instead of fifteen times, and no theme can break the layout.
+There are seven themes (blackberry, glas, glas nacht, switch 2, hyrule,
+starfox, matrix). They borrow a mood, never a logo or an asset: each has its
+own palette. A theme is mostly a palette plus keycaps and the selection
+style. Form, spacing and layout live once in `styles.css`; a theme file sets
+colors and at most a background or an effect. That split keeps themes cheap:
+a layout change lands once, and no theme can break the layout.
 
 ## Running it
 
