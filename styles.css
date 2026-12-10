@@ -5771,3 +5771,24 @@ body[data-theme] .member-link-gitlab svg, body[data-theme] .dashboard-link-gitla
 body[data-theme] .member-link-with-text svg { width: 14px; height: 14px; }
 body[data-theme] .dashboard-link-jira, body[data-theme] .dashboard-link-gitlab { border-left-color: var(--sync-tone); }
 body[data-theme] :is(.dashboard-link-jira, .dashboard-link-gitlab) .dashboard-link-mark { color: var(--sync-tone); }
+
+/* Meeting: Personen (@) und Todos (#) dazuholen — js/meetingguests.js */
+.mg-add { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.mg-add:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mg-empty { padding: 2px 0 4px; line-height: 1.5; }
+.mg-person + .mg-person { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 6px; }
+.mg-person-head { display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; }
+.mg-person-head .mf-section-note { margin-left: auto; }
+.mg-person-name { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.mg-person-name:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.mg-kind { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.mg-remove { background: none; border: 0; padding: 0 2px; margin-left: 6px; color: var(--text-muted); cursor: pointer; font-size: 11px; opacity: .45; }
+.mg-remove:hover { color: var(--danger); opacity: 1; }
+.mf-row:hover .mg-remove, .mg-person-head:hover .mg-remove { opacity: 1; }
+.mg-picker .contact-input { width: 100%; margin-bottom: 8px; }
+.mg-pick-rows { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+.mg-pick-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; background: none; border: 1px solid transparent; border-radius: 7px; padding: 5px 8px; font: inherit; color: var(--text); cursor: pointer; }
+.mg-pick-row:hover { background: var(--surface-hover); }
+.mg-pick-row.is-sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.mg-pick-check { color: var(--success); font-weight: 700; text-align: center; }
+.mg-pick-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

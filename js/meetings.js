@@ -209,6 +209,8 @@ function renderMeetingListRow(m, isActive, query = '', isToday = false) {
   const weekday = date ? date.toLocaleDateString('de-AT', { weekday: 'short' }).replace('.', '') : '';
   const peekBits = [];
   if (participants.length) peekBits.push(participants.map(p => p.name).join(', '));
+  const people = meetingAllowsPeople(m) ? meetingPeople(m) : [];
+  if (people.length) peekBits.push('mit ' + people.map(p => p.name).join(', '));
   if (m.notes) peekBits.push(previewText(m.notes));
   const peek = peekBits.join('\n\n');
   return `
@@ -232,6 +234,7 @@ function renderMeetingListRow(m, isActive, query = '', isToday = false) {
         </div>
         <div class="meeting-list-meta">
           ${person && m.type !== 'oneOnOne' ? `<span class="meeting-list-person">@${esc(person.name)}</span>` : ''}
+          ${!person && people.length ? `<span class="meeting-list-person">@${esc(people.map(p => p.name.split(' ')[0]).join(', @'))}</span>` : ''}
           ${participants.length && !person && teamMeeting ? `<span class="meeting-list-count">${participants.length}p</span>` : ''}
         </div>
         ${excerpt ? `<div class="meeting-list-excerpt">${esc(excerpt)}</div>` : ''}
@@ -764,6 +767,8 @@ function renderMeetingDetailBody(m) {
       <div class="mf-col mf-col-side">
         ${meetingFormat(m) !== 'meeting' ? renderUpcomingReleaseLine() : ''}
         ${renderMeetingQuick(m)}
+        ${renderMeetingPeopleBox(m)}
+        ${renderMeetingTodosBox(m)}
         ${renderSeriesCarryover(m)}
         ${followups}
       </div>

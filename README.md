@@ -234,6 +234,15 @@ to carry over and what the person works on beside the conversation. In a
 standup `j`/`k` walks the round person by person, `Enter` types the update,
 and `!!` at the start of an update marks the Auftrag as blocked.
 
+A plain meeting (not 1:1, not team or standup) can pull in what's already
+open. `@` adds a person, from the team or the contacts (typing a new name
+creates a contact), and the meeting lists every open todo and Warte auf
+with them: think the 1:1 with your own boss, kept as a contact. `#` attaches
+existing todos for a topic meeting (also in team meetings); the todo keeps
+its origin, the meeting only references it. With exactly one person in the
+meeting, captured follow-ups default to them. A new meeting of the same
+series (same title) inherits the people and the still-open todos.
+
 ### Merge requests
 
 The Übersicht shows a GitLab group's merge requests: the open ones, oldest

@@ -727,6 +727,7 @@ function deletePerson(id) {
     .map(m => ({
       ...m,
       participants: meetingParticipantIds(m).filter(participantId => participantId !== id && participantId !== m.personId),
+      ...(Array.isArray(m.peopleIds) ? { peopleIds: m.peopleIds.filter(pid => pid !== id) } : {}),
     }));
   saveData(data);
   closeOverlay();

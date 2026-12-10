@@ -127,7 +127,7 @@ function renderMeetingPrivate(m, person) {
     </section>`;
 }
 
-function mfTakeawayRow(item, code, tone) {
+function mfTakeawayRow(item, code, tone, tail = '') {
   const today = todayStr();
   const overdue = item.status !== 'done' && item.date && item.date < today && item.type === 'todo';
   const right = item.type === 'todo'
@@ -141,7 +141,7 @@ function mfTakeawayRow(item, code, tone) {
       <span class="mf-code is-${tone}">${code}</span>
       ${check}
       <span class="mf-text">${esc(item.text)}${item.status === 'waiting' ? ' <span class="mf-tag">wartet</span>' : ''}${item.deadline ? ' <span class="mf-tag is-danger">Frist</span>' : ''}</span>
-      <span class="mf-right ${overdue ? 'is-danger' : ''}">${esc(right)}</span>
+      <span class="mf-right ${overdue ? 'is-danger' : ''}">${esc(right)}${tail}</span>
     </div>`;
 }
 
@@ -193,16 +193,17 @@ function mfPreviewHtml(m) {
     return mode.id === 'followup'
       ? 'Dein Todo aus diesem Meeting · @Person · !Datum · !!harte Frist · Tab wechselt · ⏎ speichert · Esc'
       : mode.id === 'waiting'
-      ? `Die Person liefert${m.personId ? ` (${esc(personName(m.personId).split(' ')[0])})` : ', @Person nötig'} · !Frist sonst +2 Werktage · Tab wechselt · ⏎ speichert`
+      ? `Die Person liefert${meetingDefaultPersonId(m) ? ` (${esc(personName(meetingDefaultPersonId(m)).split(' ')[0])})` : ', @Person nötig'} · !Frist sonst +2 Werktage · Tab wechselt · ⏎ speichert`
       : `Wird ${mode.label} für ${esc(personName(m.personId))} · ⏎ speichert · Tab wechselt · Esc`;
   }
   const p = mfParse(m);
   const chips = [`<span class="qa-chip">${esc(mode.label)}</span>`];
-  const person = p.person || (m.personId ? data.persons.find(x => x.id === m.personId) : null);
+  const defaultId = meetingDefaultPersonId(m);
+  const person = p.person || (defaultId ? data.persons.find(x => x.id === defaultId) : null);
   if (person) chips.push(`<span class="qa-chip">@${esc(person.name)}</span>`);
   if (p.deadline) chips.push(`<span class="qa-chip is-danger">${mode.id === 'waiting' ? 'Frist' : 'harte Frist'} ${esc(qaDateLabel(p.deadline))}</span>`);
   if (p.date) chips.push(`<span class="qa-chip">am ${esc(qaDateLabel(p.date))}</span>`);
-  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !defaultId);
   return chips.join('') + errs.map(e => `<span class="qa-err">${esc(e)}</span>`).join('')
     + (errs.length ? '' : '<span class="qa-enter"><kbd>⏎</kbd> speichern</span>');
 }
@@ -248,9 +249,10 @@ function saveMeetingQuick(m) {
   const mode = mfMode(m);
   const p = mfParse(m);
   if (!p.text) { toast('Text fehlt', 2000, 'error'); return; }
-  const errs = p.errors.filter(e => !/fehlt/.test(e) || !m.personId);
+  const defaultId = meetingDefaultPersonId(m);
+  const errs = p.errors.filter(e => !/fehlt/.test(e) || !defaultId);
   if (errs.length) { toast(errs[0], 2500, 'error'); return; }
-  const personId = p.person ? p.person.id : (m.personId || null);
+  const personId = p.person ? p.person.id : defaultId;
   const today = todayStr();
   let item;
   if (mode.id === 'followup') {
@@ -331,6 +333,8 @@ function openMeetingFocusHelp() {
     ['␣ h / ␣ c', '1:1: Highlight / Concern für die Person'],
     ['␣ p', 'neuer Vorbereitungspunkt'],
     ['␣ m', 'in die Mitschrift schreiben'],
+    ['@', 'Meeting: Person dazuholen (Team oder Kontakt), zeigt alles Offene mit ihr'],
+    ['#', 'Meeting/Team: bestehende Todos anhängen'],
     ['Tab', 'in der Zeile: Art wechseln'],
     ['a', '1:1: Ausgeblendetes zeigen (Woran die Person arbeitet)'],
     ['Esc', 'Feld verlassen · zurück zur Liste'],

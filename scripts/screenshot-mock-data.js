@@ -45,6 +45,7 @@ function buildMockData(TODAY) {
   persons.push(
     { id: 'p_andrea', name: 'Andrea Huber', type: 'kontakt', pushDirection: '' },
     { id: 'p_markus', name: 'Markus Lang', type: 'kontakt', pushDirection: '' },
+    { id: 'p_thomas', name: 'Thomas Berger', type: 'kontakt', pushDirection: '' },
   );
 
   // --- Jira ----------------------------------------------------------
@@ -199,8 +200,10 @@ function buildMockData(TODAY) {
   const items = [];
   const item = (type, status, text, extra = {}) => {
     const date = extra.date ?? day(0);
-    items.push({ id: id('i'), type, status, text, personId: null, meetingId: null,
-      date, month: date ? month(date) : month(day(0)), notes: null, ...extra });
+    const x = { id: id('i'), type, status, text, personId: null, meetingId: null,
+      date, month: date ? month(date) : month(day(0)), notes: null, ...extra };
+    items.push(x);
+    return x;
   };
   item('todo', 'todo', 'Kapazitätsplanung Q4 an Bereichsleitung schicken', { date: day(0), deadline: true });
   item('todo', 'todo', 'Feedback zu Lenas Architektur-Proposal (Schaden-API v2)', { date: day(-1), personId: P.lena });
@@ -257,8 +260,15 @@ function buildMockData(TODAY) {
   }
   meet({ type: 'meeting', title: 'Refinement Schadensmeldung', date: day(-2), isTeamMeeting: true,
     participants: [P.lena, P.sophie, P.miriam, 'p_andrea'], notes: 'Größenlimit 20 MB, mehr braucht das Callcenter nicht.' });
+  // Normales Meeting mit Personen (@) und angehängten Todos (#).
+  item('todo', 'todo', 'Headcount-Antrag 2027 vorbereiten', { date: day(2), personId: 'p_thomas' });
+  item('todo', 'todo', 'Eskalation Ops-Bereitschaft klären', { date: day(-1), personId: 'p_thomas' });
+  item('todo', 'waiting', 'Entscheidung Teamschnitt Ops/Dev', { date: day(1), personId: 'p_thomas' });
+  meet({ type: 'meeting', title: '1:1 mit Thomas', date: day(1), peopleIds: ['p_thomas'],
+    prep: '- Kapazität Q1\n- Felix entlasten?' });
+  const rbk = item('todo', 'todo', 'Rollback-Skript für Release testen', { date: wd(1), personId: P.felix });
   meet({ type: 'meeting', title: 'Abstimmung Release 26.04.00.0 mit Ops', date: wd(2), personId: null,
-    participants: ['p_markus', P.felix], prep: '- Wartungsfenster\n- Rollback-Plan' });
+    peopleIds: ['p_markus', P.felix], todoIds: [rbk.id, items.find(i => /Kapazitätsplanung/.test(i.text)).id], prep: '- Wartungsfenster\n- Rollback-Plan' });
   meet({ type: 'meeting', title: 'Team-Workshop: Teststrategie', date: day(7), isTeamMeeting: true,
     participants: [P.lena, P.jonas, P.miriam, P.david, P.sophie, P.felix] });
 
