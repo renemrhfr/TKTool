@@ -5780,6 +5780,16 @@ body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: n
 .people-switch-hint { margin-left: auto; font-size: 12px; }
 body[data-theme="glass"] .people-switch-btn { border-radius: 999px; }
 body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(38, 50, 86, 0.1); }
+/* Übersicht ohne Kopf: Sync und Monatsrückblicke rechts in der Statuszeile */
+.ov-status-sync { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ov-status-sync :is(button, a) { font-size: 12px; padding: 2px 9px; min-height: 0; }
+.ov-menu-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border); }
+#app[data-view="reviews"] { padding-top: 18px; }
+.ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; padding: 2px 6px; font-size: 12px; color: var(--text-secondary); }
+.ov-status-sync .dashboard-sync:hover { background: var(--surface-hover); }
+body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ov-status-acts { min-width: 0; }
+.sheet-impact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
 
 </style>
 <style data-source="./themes/hyrule.css">
@@ -6322,7 +6332,7 @@ body[data-theme="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.155';
+const APP_VERSION = '1.0.156';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -8728,7 +8738,8 @@ function renderPageHeadActions(view) {
 
 function renderPageHead(view) {
   const title = PAGE_TITLES[view];
-  if (!title) return '';
+  // Die Uebersicht hat keinen Kopf: Tasten in der Befehlszeile, Sync neben dem Team.
+  if (!title || view === 'reviews') return '';
   const isDashboard = view === 'reviews';
   const week = view === 'woche' ? weekRange() : null;
   const eyebrow = view === 'abschluss'
@@ -11874,6 +11885,15 @@ function renderDashboardLinks() {
   `;
 }
 
+// Statuszeile der Uebersicht: nur der faellige Monatsabschluss. Das Archiv
+// der Rueckblicke steht im Impact-Blatt (i).
+function renderMonthCloseAction() {
+  const pending = monthToClose();
+  return pending !== currentMonth()
+    ? `<button class="btn btn-primary btn-sm dashboard-review-action" onclick="openMonthCarryover('${pending}')" title="Vormonat hat noch keinen Rückblick">${formatMonth(pending).split(' ')[0]} abschliessen</button>`
+    : '';
+}
+
 function renderDashboardReviewAction() {
   const count = monthReviewMonths().length;
   const pending = monthToClose();
@@ -12566,7 +12586,8 @@ function renderTriageStatus() {
   const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
   return `<div class="ov-status" id="triageStatus">${entry
     ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
-    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}</div>`;
+    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}
+    <span class="ov-status-sync">${renderMonthCloseAction()}${renderDashboardSyncButtons()}</span></div>`;
 }
 
 // Das Todo-Blatt (o) ist dieselbe Liste mit eigener Auswahl: alle Aktionen
@@ -13113,7 +13134,7 @@ function renderQuickAdd() {
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Leertaste, dann ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add"><kbd class="qa-space" title="Leertaste, dann die Art">␣</kbd><span class="qa-idle-then">dann</span>${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Leertaste, dann ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add" title="Leertaste, dann ${QA_MODES.map(m => `${m.key} ${m.label}`).join(' · ')}"><kbd class="qa-space">␣</kbd><span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
@@ -13773,7 +13794,7 @@ function renderSheetBody(id) {
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
       </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
-  if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
+  if (id === 'impact') return `<div class="sheet-impact-actions">${renderDashboardReviewAction()}</div>` + renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   if (id === 'contacts' || id === 'team') return renderContactsSheet();
   if (id === 'settings') return `<div class="theme-menu settings-sheet" id="themeMenu" role="menu" aria-label="Einstellungen">${settingsMenuHtml()}</div>
     <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>⏎</kbd> auswählen</span></div>`;
@@ -14218,21 +14239,24 @@ function refreshOpenSheet() {
 // Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
 function renderSheetMenu() {
   const today = todayStr();
-  const { meetings, markers } = sheetUpcoming();
+  const { meetings } = sheetUpcoming();
   const todayMeetings = meetings.filter(m => m.date === today).length;
   const away = data.persons.filter(p => p.type !== 'kontakt' && personAbsenceOnDate(p.id, today)).length;
   const team = data.persons.filter(p => p.type !== 'kontakt').length;
   const openMrs = gitlabSyncData ? gitlabOpenVisible().length : 0;
-  const nextMarker = markers[0];
   const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
   return `
     <span class="ov-menu">
       ${item('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
       ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
-      ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
+      ${item('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('c', 'Kontakte', '', "openSheet('team')")}
+      <span class="ov-menu-sep" aria-hidden="true"></span>
+      ${PAGES.filter(p => !p.when || p.when()).map(p => item(p.key, p.label, p.view === 'abschluss' && !shutdownDoneToday() ? '•' : '', `navigate('${p.view}')`)).join('')}
+      ${item(',', '', window.pendingUpdate ? '•' : '', "openSheet('settings')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }

@@ -248,7 +248,8 @@ function renderPageHeadActions(view) {
 
 function renderPageHead(view) {
   const title = PAGE_TITLES[view];
-  if (!title) return '';
+  // Die Uebersicht hat keinen Kopf: Tasten in der Befehlszeile, Sync neben dem Team.
+  if (!title || view === 'reviews') return '';
   const isDashboard = view === 'reviews';
   const week = view === 'woche' ? weekRange() : null;
   const eyebrow = view === 'abschluss'

@@ -117,6 +117,15 @@ function renderDashboardLinks() {
   `;
 }
 
+// Statuszeile der Uebersicht: nur der faellige Monatsabschluss. Das Archiv
+// der Rueckblicke steht im Impact-Blatt (i).
+function renderMonthCloseAction() {
+  const pending = monthToClose();
+  return pending !== currentMonth()
+    ? `<button class="btn btn-primary btn-sm dashboard-review-action" onclick="openMonthCarryover('${pending}')" title="Vormonat hat noch keinen Rückblick">${formatMonth(pending).split(' ')[0]} abschliessen</button>`
+    : '';
+}
+
 function renderDashboardReviewAction() {
   const count = monthReviewMonths().length;
   const pending = monthToClose();

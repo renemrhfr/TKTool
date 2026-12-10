@@ -404,7 +404,8 @@ function renderTriageStatus() {
   const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
   return `<div class="ov-status" id="triageStatus">${entry
     ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
-    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}</div>`;
+    : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}
+    <span class="ov-status-sync">${renderMonthCloseAction()}${renderDashboardSyncButtons()}</span></div>`;
 }
 
 // Das Todo-Blatt (o) ist dieselbe Liste mit eigener Auswahl: alle Aktionen

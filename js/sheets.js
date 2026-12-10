@@ -153,7 +153,7 @@ function renderSheetBody(id) {
         <button class="ov-link sheet-link-add" type="button" onclick="overlayReturn=()=>openSheet('links');openDashboardLinkForm()">+ Link hinzufügen</button>
       </div><div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> bearbeiten · <kbd>⇧⏎</kbd> öffnen · <kbd>J</kbd><kbd>K</kbd> bzw. <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> verschieben · <kbd>/</kbd> filtern</span></div>`;
   }
-  if (id === 'impact') return renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
+  if (id === 'impact') return `<div class="sheet-impact-actions">${renderDashboardReviewAction()}</div>` + renderMonthImpactPanel(currentMonth()) + renderMonthlyFocusPanel(currentMonth());
   if (id === 'contacts' || id === 'team') return renderContactsSheet();
   if (id === 'settings') return `<div class="theme-menu settings-sheet" id="themeMenu" role="menu" aria-label="Einstellungen">${settingsMenuHtml()}</div>
     <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>h</kbd><kbd>l</kbd> Spalte · <kbd>⏎</kbd> auswählen</span></div>`;
@@ -598,21 +598,24 @@ function refreshOpenSheet() {
 // Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
 function renderSheetMenu() {
   const today = todayStr();
-  const { meetings, markers } = sheetUpcoming();
+  const { meetings } = sheetUpcoming();
   const todayMeetings = meetings.filter(m => m.date === today).length;
   const away = data.persons.filter(p => p.type !== 'kontakt' && personAbsenceOnDate(p.id, today)).length;
   const team = data.persons.filter(p => p.type !== 'kontakt').length;
   const openMrs = gitlabSyncData ? gitlabOpenVisible().length : 0;
-  const nextMarker = markers[0];
   const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
   return `
     <span class="ov-menu">
       ${item('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
       ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
-      ${item('m', 'Meetings', [todayMeetings ? `${todayMeetings} heute` : '', nextMarker ? `${nextMarker.kind === 'release' ? 'Release' : nextMarker.kind === 'freeze' ? 'Freeze' : nextMarker.label} ${reviewMarkerRelativeLabel(nextMarker.date)}` : ''].filter(Boolean).join(' · '), "openSheet('meetings')")}
+      ${item('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
       ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
       ${item('i', 'Impact', '', "openSheet('impact')")}
       ${item('q', 'Links', '', "openSheet('links')")}
+      ${item('c', 'Kontakte', '', "openSheet('team')")}
+      <span class="ov-menu-sep" aria-hidden="true"></span>
+      ${PAGES.filter(p => !p.when || p.when()).map(p => item(p.key, p.label, p.view === 'abschluss' && !shutdownDoneToday() ? '•' : '', `navigate('${p.view}')`)).join('')}
+      ${item(',', '', window.pendingUpdate ? '•' : '', "openSheet('settings')")}
       ${item('?', '', '', 'openTriageHelp()')}
     </span>`;
 }

@@ -5696,3 +5696,13 @@ body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: n
 .people-switch-hint { margin-left: auto; font-size: 12px; }
 body[data-theme="glass"] .people-switch-btn { border-radius: 999px; }
 body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(38, 50, 86, 0.1); }
+/* Übersicht ohne Kopf: Sync und Monatsrückblicke rechts in der Statuszeile */
+.ov-status-sync { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ov-status-sync :is(button, a) { font-size: 12px; padding: 2px 9px; min-height: 0; }
+.ov-menu-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border); }
+#app[data-view="reviews"] { padding-top: 18px; }
+.ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; padding: 2px 6px; font-size: 12px; color: var(--text-secondary); }
+.ov-status-sync .dashboard-sync:hover { background: var(--surface-hover); }
+body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ov-status-acts { min-width: 0; }
+.sheet-impact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }

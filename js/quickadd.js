@@ -152,7 +152,7 @@ function renderQuickAdd() {
         ${QA_MODES.map(m => `<button type="button" class="qa-mode ${m.id === mode.id ? 'is-on' : ''}" onclick="openQuickAdd('${m.id}')" title="Leertaste, dann ${m.key}"><kbd>${m.key}</kbd>${esc(m.label)}</button>`).join('')}
       </div>
       <div class="qa-line">
-      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add"><kbd class="qa-space" title="Leertaste, dann die Art">␣</kbd><span class="qa-idle-then">dann</span>${QA_MODES.map(m => `<button type="button" class="qa-key" onclick="openQuickAdd('${m.id}')" title="${esc(m.label)} erfassen (Leertaste, dann ${m.key})"><kbd>${m.key}</kbd></button>`).join('')}<span class="qa-idle-label">erfassen</span></span></span>` : ''}
+      ${onReviews ? `<span class="qa-idle">${renderSheetMenu()}<span class="qa-idle-add" title="Leertaste, dann ${QA_MODES.map(m => `${m.key} ${m.label}`).join(' · ')}"><kbd class="qa-space">␣</kbd><span class="qa-idle-label">erfassen</span></span></span>` : ''}
       <input class="qa-input" id="qaInput" autocomplete="off" spellcheck="false" value="${esc(qaState.draft)}"
         placeholder="${qaState.focus || qaState.draft ? esc(mode.placeholder) : ''}" data-placeholder="${esc(mode.placeholder)}" aria-label="Schnellerfassung: ${esc(mode.label)}"
         oninput="qaState.draft=this.value;updateQuickAddPreview()" onkeydown="onQuickAddKey(event)"
