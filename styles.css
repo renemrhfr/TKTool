@@ -5295,6 +5295,12 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-handled { color: var(--success); font-weight: 600; margin-right: 6px; }
 .ov-right { color: var(--text-muted); font-size: 12px; white-space: nowrap; padding-top: 3px; }
+.ov-row { position: relative; }
+.ov-row:has(.ov-del) { padding-right: 40px; }
+/* Loeschen per Maus: erscheint beim Darueberfahren rechts, ueber dem Datum. */
+.ov-del { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.ov-row:hover .ov-del, .ov-del:focus-visible { opacity: 1; pointer-events: auto; }
+.ov-del:hover { border-color: var(--danger); color: var(--danger); }
 
 .ov-team { padding-top: 6px; }
 .ov-person { border-top: 1px solid var(--border); }

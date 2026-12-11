@@ -264,7 +264,7 @@ function saveQuickAdd({ details = false } = {}) {
   if (qaState.sourceRef || qaState.editId) triageAdvanceFrom(qaState.sourceRef || `todo:${qaState.editId}`)();
   resetQuickAdd();
   saveData(data);
-  toast(msg + ' · z macht es rückgängig', 2600);
+  toast(msg + ' · u macht es rückgängig', 2600);
   render();
   if (details && savedId) {
     openEditItem(savedId);

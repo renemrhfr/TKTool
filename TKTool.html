@@ -5379,6 +5379,12 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-handled { color: var(--success); font-weight: 600; margin-right: 6px; }
 .ov-right { color: var(--text-muted); font-size: 12px; white-space: nowrap; padding-top: 3px; }
+.ov-row { position: relative; }
+.ov-row:has(.ov-del) { padding-right: 40px; }
+/* Loeschen per Maus: erscheint beim Darueberfahren rechts, ueber dem Datum. */
+.ov-del { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.ov-row:hover .ov-del, .ov-del:focus-visible { opacity: 1; pointer-events: auto; }
+.ov-del:hover { border-color: var(--danger); color: var(--danger); }
 
 .ov-team { padding-top: 6px; }
 .ov-person { border-top: 1px solid var(--border); }
@@ -7102,7 +7108,7 @@ body[data-theme="matrix"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .o
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.165';
+const APP_VERSION = '1.0.166';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -13313,6 +13319,7 @@ function renderOverviewRow(entry, selected) {
         ${entry.meta || entry.handled ? `<div class="ov-meta">${entry.handled ? `<span class="ov-handled">${esc(entry.handled)}</span>` : ''}${esc(entry.meta || '')}</div>` : ''}
       </div>
       <span class="ov-right ${entry.rightTone ? 'is-' + entry.rightTone : ''}">${esc(entry.right || '')}</span>
+      ${entry.item ? `<button class="ov-del" type="button" onclick="event.stopPropagation();deleteItemUndoable('${entry.item.id}')" title="Löschen (Entf)" aria-label="Löschen">&#x2715;</button>` : ''}
     </div>`;
 }
 
@@ -13527,11 +13534,15 @@ function triageAction(action) {
       return toast('Kein Link für diesen Eintrag');
     }
 
+    case 'delete':
+      if (!item) return toast('Nur Todos lassen sich löschen');
+      return deleteItemUndoable(item.id, advance);
+
     case 'done':
       if (item) {
         triageRememberItem('erledigt', item, ['status']);
         item.status = 'done';
-        return done('Erledigt · z macht es rückgängig');
+        return done('Erledigt · u macht es rückgängig');
       }
       triageRememberSetting('gesehen', 'seen', entry.sourceRef);
       triageSetting().seen = { ...triageSetting().seen, [entry.sourceRef]: { level: triageLevel(entry), at: todayStr() } };
@@ -13602,7 +13613,7 @@ function triageSnoozeTo(until) {
     triageSetting().snoozed = { ...triageSetting().snoozed, [entry.sourceRef]: until };
   }
   saveData(data); advance();
-  toast(`${item ? 'Verschoben auf' : 'Zurückgestellt bis'} ${dayLabel(until)} · z macht es rückgängig`, 2400);
+  toast(`${item ? 'Verschoben auf' : 'Zurückgestellt bis'} ${dayLabel(until)} · u macht es rückgängig`, 2400);
   render();
 }
 
@@ -13657,6 +13668,22 @@ function pickTriageSnooze(iso) {
   triageSnoozeTo(iso);
 }
 
+// Loeschen ohne Rueckfrage: u holt das Todo zurueck (gleiche Id, der Sync
+// ueberstimmt dann den Loeschvermerk).
+function deleteItemUndoable(id, after) {
+  const item = data.items.find(i => i.id === id);
+  if (!item) return;
+  const copy = JSON.parse(JSON.stringify(item));
+  triageRemember('Löschen', () => {
+    if (!data.items.some(i => i.id === copy.id)) data.items.push(copy);
+  });
+  data.items = data.items.filter(i => i.id !== id);
+  saveData(data);
+  if (after) after();
+  toast('Gelöscht · u macht es rückgängig', 3000);
+  render();
+}
+
 function triageUndoLast() {
   if (!triageUndo) return toast('Nichts rückgängig zu machen');
   const { label, restore, ref } = triageUndo;
@@ -13698,6 +13725,7 @@ function openTriageHelp() {
     ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
+    ['Entf / ⌫', 'Todo löschen (ohne Rückfrage, u holt es zurück)'],
     ['u', 'letzte Aktion rückgängig (undo)'],
     ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
@@ -13733,7 +13761,7 @@ function openTriageHelp() {
 }
 
 // --- Tastatur -----------------------------------------------------------------
-const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z'];
+const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z', 'Delete', 'Backspace'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   const inSheet = triageInSheet();
@@ -13754,6 +13782,7 @@ document.addEventListener('keydown', e => {
     p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
     u: () => triageAction('undo'),
+    Delete: () => triageAction('delete'), Backspace: () => triageAction('delete'),
     a: () => toggleTriageHandled(),
     '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),
@@ -14044,7 +14073,7 @@ function saveQuickAdd({ details = false } = {}) {
   if (qaState.sourceRef || qaState.editId) triageAdvanceFrom(qaState.sourceRef || `todo:${qaState.editId}`)();
   resetQuickAdd();
   saveData(data);
-  toast(msg + ' · z macht es rückgängig', 2600);
+  toast(msg + ' · u macht es rückgängig', 2600);
   render();
   if (details && savedId) {
     openEditItem(savedId);
@@ -14385,7 +14414,7 @@ function saveAbsenceLine(raw) {
   data.blocks.push(block);
   triageRemember('Abwesenheit', () => { data.blocks = data.blocks.filter(b => b.id !== block.id); });
   saveData(data);
-  toast(`${p.person.name.split(' ')[0]}: ${p.label} ${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · z macht es rückgängig`, 2600);
+  toast(`${p.person.name.split(' ')[0]}: ${p.label} ${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · u macht es rückgängig`, 2600);
   return block;
 }
 
@@ -14571,7 +14600,7 @@ function renderSheetBody(id) {
             ${g.entries.length ? g.entries.map(e => renderOverviewRow(e, e.sourceRef === sheetSelRef)).join('') : '<div class="ov-empty">Keine offenen Todos.</div>'}
           </div>`).join('')}
       </div>
-      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
+      <div class="sheet-foot"><span class="mf-muted"><kbd>j</kbd><kbd>k</kbd> wählen · <kbd>⏎</kbd> Details · <kbd>e</kbd> erledigt · <kbd>s</kbd> morgen · <kbd>S</kbd> später · <kbd>n</kbd> nachhaken · <kbd>Entf</kbd> löschen · <kbd>u</kbd> rückgängig · <kbd>/</kbd> filtern</span>
         <button class="ov-link" type="button" onclick="openPageTab('overview')">Archiv, Monate, Export →</button></div>`;
   }
   if (id === 'meetings') return renderMeetingSheet();
@@ -16542,7 +16571,10 @@ function openEditItem(id) {
         <label class="form-label">Notizen (optional)</label>
         <textarea class="form-textarea" id="editNotes" placeholder="Zwischenstand, Details, nächste Schritte..." rows="3">${esc(item.notes || '')}</textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%" onclick="saveEditItem('${id}')">Speichern</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-danger" type="button" onclick="closeOverlay();deleteItemUndoable('${id}')">Löschen</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveEditItem('${id}')">Speichern</button>
+      </div>
     </div>
   `;
   openOverlay();

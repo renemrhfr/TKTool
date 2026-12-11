@@ -337,6 +337,7 @@ function renderOverviewRow(entry, selected) {
         ${entry.meta || entry.handled ? `<div class="ov-meta">${entry.handled ? `<span class="ov-handled">${esc(entry.handled)}</span>` : ''}${esc(entry.meta || '')}</div>` : ''}
       </div>
       <span class="ov-right ${entry.rightTone ? 'is-' + entry.rightTone : ''}">${esc(entry.right || '')}</span>
+      ${entry.item ? `<button class="ov-del" type="button" onclick="event.stopPropagation();deleteItemUndoable('${entry.item.id}')" title="Löschen (Entf)" aria-label="Löschen">&#x2715;</button>` : ''}
     </div>`;
 }
 
@@ -551,11 +552,15 @@ function triageAction(action) {
       return toast('Kein Link für diesen Eintrag');
     }
 
+    case 'delete':
+      if (!item) return toast('Nur Todos lassen sich löschen');
+      return deleteItemUndoable(item.id, advance);
+
     case 'done':
       if (item) {
         triageRememberItem('erledigt', item, ['status']);
         item.status = 'done';
-        return done('Erledigt · z macht es rückgängig');
+        return done('Erledigt · u macht es rückgängig');
       }
       triageRememberSetting('gesehen', 'seen', entry.sourceRef);
       triageSetting().seen = { ...triageSetting().seen, [entry.sourceRef]: { level: triageLevel(entry), at: todayStr() } };
@@ -626,7 +631,7 @@ function triageSnoozeTo(until) {
     triageSetting().snoozed = { ...triageSetting().snoozed, [entry.sourceRef]: until };
   }
   saveData(data); advance();
-  toast(`${item ? 'Verschoben auf' : 'Zurückgestellt bis'} ${dayLabel(until)} · z macht es rückgängig`, 2400);
+  toast(`${item ? 'Verschoben auf' : 'Zurückgestellt bis'} ${dayLabel(until)} · u macht es rückgängig`, 2400);
   render();
 }
 
@@ -681,6 +686,22 @@ function pickTriageSnooze(iso) {
   triageSnoozeTo(iso);
 }
 
+// Loeschen ohne Rueckfrage: u holt das Todo zurueck (gleiche Id, der Sync
+// ueberstimmt dann den Loeschvermerk).
+function deleteItemUndoable(id, after) {
+  const item = data.items.find(i => i.id === id);
+  if (!item) return;
+  const copy = JSON.parse(JSON.stringify(item));
+  triageRemember('Löschen', () => {
+    if (!data.items.some(i => i.id === copy.id)) data.items.push(copy);
+  });
+  data.items = data.items.filter(i => i.id !== id);
+  saveData(data);
+  if (after) after();
+  toast('Gelöscht · u macht es rückgängig', 3000);
+  render();
+}
+
 function triageUndoLast() {
   if (!triageUndo) return toast('Nichts rückgängig zu machen');
   const { label, restore, ref } = triageUndo;
@@ -722,6 +743,7 @@ function openTriageHelp() {
     ['t', 'Auswahl (Signal) als eigenes Todo übernehmen'],
     ['p', 'Auswahl als 1:1-Punkt zur Person'],
     ['b', 'Blocker gelöst'],
+    ['Entf / ⌫', 'Todo löschen (ohne Rückfrage, u holt es zurück)'],
     ['u', 'letzte Aktion rückgängig (undo)'],
     ['a', 'Ausgeblendetes zeigen (gesehene / zurückgestellte)'],
     ['+', '„Braucht dich“: alle statt der ersten 5'],
@@ -757,7 +779,7 @@ function openTriageHelp() {
 }
 
 // --- Tastatur -----------------------------------------------------------------
-const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z'];
+const TRIAGE_SHEET_KEYS = ['j', 'k', 'g', 'G', 'ArrowDown', 'ArrowUp', 'Enter', 'e', 's', 'S', 'n', 'u', 'z', 'Delete', 'Backspace'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
   const inSheet = triageInSheet();
@@ -778,6 +800,7 @@ document.addEventListener('keydown', e => {
     p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
     b: () => triageAction('resolve'),
     u: () => triageAction('undo'),
+    Delete: () => triageAction('delete'), Backspace: () => triageAction('delete'),
     a: () => toggleTriageHandled(),
     '+': () => toggleTriageAllSignals(),
     '?': () => openTriageHelp(),

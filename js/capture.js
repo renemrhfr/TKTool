@@ -497,7 +497,10 @@ function openEditItem(id) {
         <label class="form-label">Notizen (optional)</label>
         <textarea class="form-textarea" id="editNotes" placeholder="Zwischenstand, Details, nächste Schritte..." rows="3">${esc(item.notes || '')}</textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%" onclick="saveEditItem('${id}')">Speichern</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-danger" type="button" onclick="closeOverlay();deleteItemUndoable('${id}')">Löschen</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveEditItem('${id}')">Speichern</button>
+      </div>
     </div>
   `;
   openOverlay();

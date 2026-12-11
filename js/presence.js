@@ -262,7 +262,7 @@ function saveAbsenceLine(raw) {
   data.blocks.push(block);
   triageRemember('Abwesenheit', () => { data.blocks = data.blocks.filter(b => b.id !== block.id); });
   saveData(data);
-  toast(`${p.person.name.split(' ')[0]}: ${p.label} ${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · z macht es rückgängig`, 2600);
+  toast(`${p.person.name.split(' ')[0]}: ${p.label} ${dayLabel(p.start)}${p.end !== p.start ? ` – ${dayLabel(p.end)}` : ''} · u macht es rückgängig`, 2600);
   return block;
 }
 
