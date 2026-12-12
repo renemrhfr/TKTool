@@ -1,27 +1,27 @@
 body[data-theme="hyrule"] {
-  --bg: #f4f0df;
-  --bg-elev: #fffdf5;
-  --surface: #fbf8ea;
-  --surface-hover: #dce8cf;
-  --border: #c3c6a8;
-  --text: #344334;
-  --text-secondary: #596a52;
-  --text-muted: #607058;
-  --accent: #3f7752;
-  --accent-hover: #2f6040;
-  --accent-light: #dcebdc;
+  --bg: #e6eddf;
+  --bg-elev: #fcfbf2;
+  --surface: #fffef7;
+  --surface-hover: #e3f2e7;
+  --border: #b8cdbb;
+  --text: #132f2a;
+  --text-secondary: #34544a;
+  --text-muted: #50695d;
+  --accent: #056350;
+  --accent-hover: #074c42;
+  --accent-light: #daf1e3;
   --today-bg: #f1e3b8;
   --today-text: #765812;
   --today-line: #a67c21;
-  --danger: #a5413b;
+  --danger: #a03630;
   --danger-light: #f2dcd6;
-  --success: #3f7752;
+  --success: #086749;
   --success-light: #dcebdc;
-  --warning: #916710;
+  --warning: #815512;
   --warning-light: #f1e3b8;
   --purple: #6d5b86;
   --purple-light: #e9e2ed;
-  --blue: #367782;
+  --blue: #245c98;
   --weekend-bg: #e5e5ce;
   --weekend-bg-strong: #d8dbc0;
   --weekend-border: #b8bd97;
@@ -70,94 +70,56 @@ body[data-theme="hyrule"] {
   --timeline-ticket: #3f7752;
   --timeline-incident: #a5413b;
   --timeline-abwesenheit: #607058;
+  --on-accent: #fff;
+  --panel-tint: #fcfbf1;
+  --panel-edge: #c9c6a9;
+  --paper: #fffdf4;
+  --selected-fill: linear-gradient(100deg, #d0e9dd, #e4f2ee 58%, #e0eff9);
+  --selected-edge: #6fae95;
+  --key-ink: #fff5ce;
+  --key-cap: linear-gradient(#235c49, #123f34);
+  --key-edge: #1d5a4a;
+  --radius-sm: 5px;
+  --radius-md: 12px;
+  --shadow-card: inset 0 1px #fffdf1, 0 2px 6px #18342d12, 0 10px 32px #123c3321;
+  --shadow-float: 0 12px 36px #083a3440;
+  background: #dce6db;
 }
-
-.hyrule-easter-eggs {
-  position: static;
-  pointer-events: none;
-  visibility: hidden;
+body[data-theme="hyrule"] .ov-group-title {
+  color: #134d40; font-family: Charter, Georgia, serif; font-size: 17px;
 }
-
-body[data-theme="hyrule"] .hyrule-easter-eggs {
-  visibility: visible;
+body[data-theme="hyrule"] .ov-group-title::before {
+  content: ""; display: inline-block; vertical-align: 2px; margin: 0 12px 0 4px;
+  width: 7px; height: 7px; transform: rotate(45deg); background: #c8983d;
+  outline: 1px solid #c8983d; outline-offset: 2px;
 }
-
-.hyrule-triforce,
-.hyrule-triforce::after { animation-play-state: paused; }
-
-body[data-theme="hyrule"] .hyrule-triforce,
-body[data-theme="hyrule"] .hyrule-triforce::after { animation-play-state: running; }
-
-body[data-theme="hyrule"] .main {
-  position: relative;
-  z-index: 1;
+body[data-theme="hyrule"] .ov-group-head::after {
+  content: ""; order: 1; flex: 1; align-self: center; height: 1px;
+  background: linear-gradient(90deg, #cbab60a6, transparent);
 }
-
-body[data-theme="hyrule"] {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 22% -6%, rgba(255, 238, 178, 0.72), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 88% 104%, rgba(112, 160, 104, 0.2), transparent 72%),
-    radial-gradient(ellipse 40% 30% at 8% 92%, rgba(74, 150, 158, 0.12), transparent 70%),
-    repeating-linear-gradient(58deg, rgba(150, 132, 82, 0.045) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-58deg, rgba(150, 132, 82, 0.035) 0 1px, transparent 1px 9px),
-    linear-gradient(178deg, #f7f3e4 0%, #f1ecd9 52%, #e9e6cd 100%);
-  background-attachment: scroll;
+body[data-theme="hyrule"] .ov-group-side { order: 2; }
+body[data-theme="hyrule"] .ov-inbox {
+  box-shadow: inset 0 0 0 4px #fffcf2, inset 0 0 0 5px #c5a86180, var(--shadow-card);
 }
-
-.hyrule-triforce {
-  position: fixed;
-  z-index: 0;
-  right: clamp(24px, 4vw, 72px);
-  bottom: clamp(58px, 8vh, 104px);
-  width: 132px;
-  height: 114px;
-  opacity: 0.08;
-  filter: drop-shadow(0 0 7px rgba(166, 124, 33, 0.28));
-  animation: hyrule-triforce-breathe 13s ease-in-out infinite;
+body[data-theme="hyrule"] .btn-primary {
+  color: #fff8d5; background: linear-gradient(115deg, #076556, #15473f);
+  border-color: #977332; box-shadow: inset 0 0 0 1px #ffe79940, 0 2px 5px #073a2817;
 }
-
-/* Chrome */
-
-body[data-theme="hyrule"] .card {
-  box-shadow: 0 1px 2px rgba(112, 92, 42, 0.1), 0 6px 16px rgba(112, 92, 42, 0.06);
+body[data-theme="hyrule"] .ov-chip { border-radius: 22px; }
+/* Okarinablau bleibt den drei Schnellzugriffen und dem Eingabefokus vorbehalten. */
+body[data-theme="hyrule"] .brief-item kbd {
+  color: #fffdf0;
+  background: linear-gradient(150deg, #356eae, #173975);
+  border-color: #a38a50;
+  box-shadow: inset 0 1px #acdfff80, 0 1px 3px #18355324;
+  border-radius: 50%;
+  min-width: 24px;
+  height: 24px;
 }
-
-.hyrule-triforce span {
-  position: absolute;
-  width: 64px;
-  height: 56px;
-  background: linear-gradient(145deg, rgba(255, 244, 183, 0.95), rgba(166, 124, 33, 0.88));
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+body[data-theme="hyrule"] :is(.form-input, .form-textarea, .qa.is-active, .contact-input, .sheet-filter-input):focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #468bd52b;
 }
-
-.hyrule-triforce span:nth-child(1) { top: 0; left: 34px; }
-.hyrule-triforce span:nth-child(2) { left: 0; bottom: 0; }
-.hyrule-triforce span:nth-child(3) { right: 0; bottom: 0; }
-
-.hyrule-triforce::after {
-  content: "";
-  position: absolute;
-  inset: -45%;
-  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 228, 0.9) 48%, transparent 58%);
-  transform: translateX(-75%);
-  animation: hyrule-triforce-sunbeam 13s ease-in-out infinite;
-}
-
-@keyframes hyrule-triforce-breathe {
-  0%, 24%, 100% { opacity: 0.055; transform: translateY(2px) scale(0.98); }
-  48%, 64% { opacity: 0.16; transform: translateY(-2px) scale(1.02); }
-}
-
-@keyframes hyrule-triforce-sunbeam {
-  0%, 28% { transform: translateX(-75%); opacity: 0; }
-  44% { opacity: 0.8; }
-  66%, 100% { transform: translateX(75%); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body[data-theme="hyrule"] .hyrule-triforce,
-  body[data-theme="hyrule"] .hyrule-triforce::after {
-    animation: none;
-  }
+body[data-theme] [data-theme-option="hyrule"] .theme-option-swatch {
+  background: linear-gradient(110deg, #15493e 0 44%, #c2a15c 44% 46%, #fffdf4 46% 77%, #245c98 77%);
 }

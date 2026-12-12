@@ -5342,6 +5342,7 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 
 .ov-inbox { margin: 0; padding-top: 6px; }
 .ov-group + .ov-group { margin-top: 14px; }
+#overviewList .ov-group-head { scroll-margin-top: 16px; }
 .ov-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 10px 6px; }
 .ov-group-title { font-weight: 700; color: var(--text); }
 .ov-count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-hover); color: var(--text-secondary); font-size: 12px; text-align: center; }
@@ -5364,9 +5365,11 @@ a.tb-card-key:hover { color: var(--blue); text-decoration: underline; }
 .ov-row .ov-title, .ov-row .ov-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-more { border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text-muted); cursor: pointer; padding: 4px 10px 2px 4.4em; }
 .ov-more:hover { color: var(--accent); }
-.ov-status { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(6px); font-size: 12.5px; color: var(--text-secondary); box-shadow: 0 -4px 14px rgba(0,0,0,.06); }
-.ov-status-what { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
-.ov-status-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ov-status { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(6px); font-size: 12.5px; color: var(--text-secondary); box-shadow: 0 -4px 14px rgba(0,0,0,.06); }
+.ov-status-what { font-weight: 650; color: var(--text); padding-right: 12px; border-right: 1px solid var(--border); }
+.ov-status-what.is-danger { color: var(--danger); }
+.ov-status-what.is-warn { color: var(--warning); }
+.ov-status-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 4px; }
 .ov-status-acts kbd { margin-right: 3px; }
 .ov-noavatar { width: 24px; }
 .ov-check { width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); color: transparent; cursor: pointer; font-size: 13px; padding: 0; }
@@ -5629,7 +5632,7 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 .qa-idle { display: flex; align-items: center; gap: 2px 10px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
 .qa.is-active .qa-idle, .qa.has-draft .qa-idle { display: none; }
 .qa:not(.is-active):not(.has-draft) .qa-idle ~ .qa-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.qa-idle .ov-menu { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0; flex: 1 1 auto; }
+.qa-idle .ov-menu { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; flex: 1 1 auto; }
 .qa-idle .ov-menu-item { padding: 4px 4px 4px 2px; gap: 4px; }
 .qa-idle-add { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--border); }
 .qa-key { border: 0; background: none; padding: 2px; cursor: pointer; }
@@ -5649,6 +5652,12 @@ body[data-theme] .card.mf .standup-input::placeholder { color: var(--text-muted)
 /* Suche als Overlay (js/spotlight.js) */
 body .overlay:has(.modal-spot), body[data-theme] .overlay:has(.modal-spot) { padding-top: 12vh; background: rgba(8, 10, 14, .55); backdrop-filter: blur(3px); }
 .modal.modal-spot { max-width: 680px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+/* Bei der Theme-Vorschau bleibt die App hinter der Suche gut sichtbar. */
+body[data-theme] .overlay:has(.modal-spot .spot-row.is-sel[data-spot-theme]) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .spot-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .spot-head .nav-icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-muted); }
 .spot-input { flex: 1; border: 0; outline: none; background: none; font: inherit; font-size: 17px; color: var(--text); padding: 4px 0; }
@@ -5711,7 +5720,7 @@ button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
   --ease-spring: var(--ease-out-soft);
   --ease-spring-soft: var(--ease-out-soft);
-  --motion-in: 420ms;
+  --motion-in: 240ms;
   --motion-fade: 150ms;
 }
 @supports (transition-timing-function: linear(0, 1)) {
@@ -5724,26 +5733,26 @@ button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 @keyframes page-enter { from { transform: translateY(14px) scale(.985); } to { transform: none; } }
 @keyframes page-enter-fade { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 @keyframes page-enter-home { from { opacity: .35; filter: blur(4px); transform: scale(.992); } to { opacity: 1; filter: none; transform: none; } }
-@keyframes sheet-rise { from { transform: translateY(22px) scale(.94); } to { transform: none; } }
-@keyframes sheet-fade { from { opacity: 0; filter: blur(10px); } 60% { filter: blur(1px); } to { opacity: 1; filter: none; } }
-@keyframes sheet-leave { to { opacity: 0; transform: translateY(10px) scale(.96); filter: blur(8px); } }
+@keyframes sheet-rise { from { transform: translateY(10px) scale(.988); } to { transform: none; } }
+@keyframes sheet-fade { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+@keyframes sheet-leave { to { opacity: 0; transform: translateY(6px) scale(.99); filter: blur(2px); } }
 @keyframes scrim-in { from { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
 @keyframes scrim-leave { to { opacity: 0; } }
-@keyframes tab-in-r { from { opacity: 0; transform: translateX(18px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes tab-in-l { from { opacity: 0; transform: translateX(-18px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tab-in-r { from { opacity: 0; transform: translateX(9px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tab-in-l { from { opacity: 0; transform: translateX(-9px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes sel-flash { from { background: color-mix(in srgb, var(--accent) 32%, transparent); } }
 @keyframes modal-swap { from { opacity: 0; transform: translateX(28px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 .main.is-entering { animation: page-enter var(--motion-in) var(--ease-spring-soft), page-enter-fade var(--motion-fade) ease-out; }
 .main.is-entering-home { animation: page-enter-home 220ms var(--ease-out-soft); }
-.overlay.open { animation: scrim-in 260ms ease-out; }
-.overlay.open > .modal { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 170ms ease-out; transform-origin: 50% 20%; }
-.ps-card.is-rising { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 170ms ease-out; transform-origin: 50% 20%; }
-.ps-scrim.is-rising { animation: scrim-in 260ms ease-out; }
+.overlay.open { animation: scrim-in 160ms ease-out; }
+.overlay.open > .modal { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 120ms ease-out; transform-origin: 50% 20%; }
+.ps-card.is-rising { animation: sheet-rise var(--motion-in) var(--ease-spring), sheet-fade 120ms ease-out; transform-origin: 50% 20%; }
+.ps-scrim.is-rising { animation: scrim-in 160ms ease-out; }
 .overlay.open > .modal.is-swap { animation: modal-swap 320ms var(--ease-spring-soft); }
 /* Reiterwechsel im Blatt (Tab, Buchstabe): nur der Inhalt gleitet. */
-.is-tab-in-r { animation: tab-in-r 260ms var(--ease-spring-soft); }
-.is-tab-in-l { animation: tab-in-l 260ms var(--ease-spring-soft); }
+.is-tab-in-r { animation: tab-in-r 145ms var(--ease-spring-soft); }
+.is-tab-in-l { animation: tab-in-l 145ms var(--ease-spring-soft); }
 .overlay.open.is-tab-open, .overlay.open.is-tab-open > .modal { animation: none; }
 /* Ausblenden: inerte Kopie, die echte Oberfläche ist schon weg. */
 .motion-ghost { pointer-events: none !important; }
@@ -5751,8 +5760,8 @@ button.spot-more:hover, .spot-foot-btn:hover { color: var(--accent); }
 .motion-ghost.overlay { z-index: 299; }
 .motion-ghost.ps-scrim { z-index: 189; }
 .modal.motion-ghost { z-index: 199; }
-.motion-ghost.overlay, .motion-ghost.ps-scrim { animation: scrim-leave 200ms ease-in forwards; }
-.motion-ghost.overlay > .modal, .modal.motion-ghost { animation: sheet-leave 200ms cubic-bezier(.4, 0, 1, 1) forwards; transform-origin: 50% 20%; }
+.motion-ghost.overlay, .motion-ghost.ps-scrim { animation: scrim-leave 130ms ease-in forwards; }
+.motion-ghost.overlay > .modal, .modal.motion-ghost { animation: sheet-leave 130ms cubic-bezier(.4, 0, 1, 1) forwards; transform-origin: 50% 20%; }
 #modal.modal-sheet .is-kbd-sel.is-flash { animation: sel-flash 220ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .main.is-entering, .main.is-entering-home, .overlay.open, .overlay.open > .modal, .modal.is-swap, .ps-card.is-rising, .ps-scrim.is-rising, .is-tab-in-r, .is-tab-in-l, #modal.modal-sheet .is-kbd-sel.is-flash { animation: none; }
@@ -5827,14 +5836,14 @@ body[data-theme] .main > .modal.ps-card { width: min(1240px, 96vw); max-width: n
 body[data-theme="glass"] .people-switch-btn { border-radius: 999px; }
 body[data-theme="glass"] .people-switch-btn.is-on { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(38, 50, 86, 0.1); }
 /* Übersicht ohne Kopf: Sync und Monatsrückblicke rechts in der Statuszeile */
-.ov-status-sync { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ov-status-sync { margin-left: auto; display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
 .ov-status-sync :is(button, a) { font-size: 12px; padding: 2px 9px; min-height: 0; }
 .ov-menu-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border); }
 #app[data-view="reviews"] { padding-top: 18px; }
 .ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; padding: 2px 6px; font-size: 12px; color: var(--text-secondary); }
 .ov-status-sync .dashboard-sync:hover { background: var(--surface-hover); }
 body[data-theme] .ov-status-sync .dashboard-sync { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ov-status-acts { min-width: 0; }
+.ov-status-acts { min-width: 0; flex: 1 1 380px; }
 .sheet-impact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
 
 /* Blaetter nutzen die Hoehe: wenig Abstand oben (Rene: oben wird Platz verschwendet) */
@@ -5917,32 +5926,179 @@ body[data-theme] :is(.dashboard-link-jira, .dashboard-link-gitlab) .dashboard-li
 .rr-support { padding: 8px 10px 2px; font-size: 12.5px; }
 .rr-empty p { margin: 6px 10px 4px; font-size: 13px; }
 
+/* Die Vorschau folgt der vorhandenen Reihenfolge von Team und Posteingang. */
+body .card.brief {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 12px;
+  padding: 5px;
+}
+.brief-item {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.brief-item + .brief-item { box-shadow: -1px 0 var(--border); }
+.brief-item:hover { background: var(--surface-hover); }
+.brief-item:focus-visible { outline: 2px solid var(--accent); }
+.brief-item span { min-width: 0; }
+.brief-item :is(strong,small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.brief-item strong { font-size: 14px; font-weight: 650; }
+.brief-item small { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+.brief-item .brief-warn { color: var(--warning); }
+@media (max-width: 850px) {
+  body .card.brief { grid-auto-flow: row; }
+  .brief-item + .brief-item { box-shadow: 0 -1px var(--border); }
+  .brief-item span { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+}
+
+.quick-import { display: grid; gap: 12px; }
+.quick-import label { font-size: 16px; font-weight: 600; }
+.quick-import a { color: var(--accent); white-space: nowrap; }
+.quick-import textarea { max-height: 24vh; font: 13px/1.45 ui-monospace, monospace; }
+.quick-import [role="alert"] { color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
+.quick-import-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+@keyframes person-reveal {
+  from { opacity: .45; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ov-person.is-revealing { animation: person-reveal 150ms var(--ease-out-soft); }
+  .brief-item { transition: background-color 120ms ease-out; }
+  .brief-item kbd { transition: transform 110ms ease-out; }
+  .brief-item:active kbd { transform: scale(.93); }
+}
+
+/* Die Menüs liegen über der Liste, damit sich die Auswahl nicht verschiebt. */
+#quickAdd:has(.ov-extra-toggle[aria-expanded="true"]) { position: relative; z-index: 6; }
+.ov-extra { position: relative; display: inline-flex; align-items: center; }
+.ov-extra-toggle::after {
+  content: ""; width: 5px; height: 5px; margin: -3px 4px 0 4px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.ov-extra-toggle[aria-expanded="true"] { color: var(--accent); background: var(--surface-hover); }
+.ov-extra-panel:not([hidden]) {
+  display: grid; position: absolute; z-index: 1; top: calc(100% + 8px);
+  width: min(230px, calc(100vw - 16px)); overflow: auto; padding: 6px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  box-shadow: var(--shadow-float, 0 10px 32px #0002); border-radius: 14px;
+}
+.ov-extra-panel.opens-up:not([hidden]) { top: auto; bottom: calc(100% + 8px); }
+.ov-extra .ov-extra-panel .ov-menu-item { padding: 7px 10px; gap: 10px; color: var(--text); text-align: left; }
+.ov-extra-panel .ov-menu-note { margin-left: auto; }
+.ov-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ov-status-acts .ov-menu-item { font-size: 12.5px; gap: 2px; white-space: nowrap; padding: 3px 4px; }
+.dashboard-sync-quick { --sync-tone: var(--accent); }
+.dashboard-sync-quick .dashboard-sync-icon svg { fill: none; }
+body[data-theme] .ov-status-sync .dashboard-sync-quick {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  width: 32px; height: 32px; justify-content: center; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+}
+body[data-theme] .ov-status-sync .dashboard-sync-quick:hover { background: color-mix(in srgb, var(--accent) 19%, transparent); }
+@media (max-width: 940px) {
+  .ov-status-sync { margin-left: 0; justify-content: flex-start; }
+  .qa-idle .ov-menu { column-gap: 4px; }
+}
+
+/* Die Abschlüsse haben einen festen Platz direkt vor „Mehr“. */
+.ov-timed { display: contents; }
+.qa-idle .ov-timed .ov-menu-item {
+  padding: 3px 8px 3px 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 23%, transparent);
+  color: color-mix(in srgb, var(--accent) 55%, var(--text));
+  font-weight: 600;
+}
+.qa-idle .ov-timed .ov-menu-item:hover { background: var(--accent-light); }
+.ov-timed .ov-menu-note { color: var(--accent); }
+
+/* Dekorative Ebenen liegen hinter der Arbeitsfläche. */
+.theme-scenery { pointer-events: none; user-select: none; }
+.starfox-space, .matrix-rain {
+  display: none; position: fixed; inset: 0; overflow: hidden; z-index: -1;
+}
+
+body:is([data-theme="starfox"], [data-theme="matrix"]) {
+  isolation: isolate;
+  background-attachment: fixed;
+}
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) :is(.qa, .ov-status, .ov-chip, .card.brief, .ov-links) {
+  background: var(--panel-tint);
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) .ov-links { padding: 6px 12px; }
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) :is(.ov-inbox, .ov-person, .modal) {
+  background: var(--paper);
+  border-color: var(--panel-edge);
+}
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel, .ov-chip.is-open) {
+  background: var(--selected-fill);
+  border-left-color: transparent;
+  box-shadow: inset 3px 0 var(--accent), inset 0 0 0 1px var(--selected-edge);
+  outline: none;
+}
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) :is(.sheet-tab.is-on, .page-menu-item.is-on, .qa.is-active) {
+  border-color: var(--selected-edge);
+  background: var(--accent-light);
+  color: var(--text);
+}
+body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) :is(.card kbd, .qa kbd, .modal kbd, .ov-person-key, kbd) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 19px; height: 19px; padding: 0 4px;
+  font: 600 11px/1 var(--font-mono);
+  border-radius: var(--radius-sm);
+  color: var(--key-ink); background: var(--key-cap);
+  border: 1px solid var(--key-edge);
+  box-shadow: inset 0 1px #ffffff12, 0 1px 2px #0001;
+}
+@media (prefers-reduced-transparency: reduce) {
+  body:is([data-theme="hyrule"], [data-theme="starfox"], [data-theme="matrix"]) {
+    --panel-tint: var(--bg-elev) !important;
+    --paper: var(--surface) !important;
+  }
+}
+
 </style>
 <style data-source="./themes/hyrule.css">
 body[data-theme="hyrule"] {
-  --bg: #f4f0df;
-  --bg-elev: #fffdf5;
-  --surface: #fbf8ea;
-  --surface-hover: #dce8cf;
-  --border: #c3c6a8;
-  --text: #344334;
-  --text-secondary: #596a52;
-  --text-muted: #607058;
-  --accent: #3f7752;
-  --accent-hover: #2f6040;
-  --accent-light: #dcebdc;
+  --bg: #e6eddf;
+  --bg-elev: #fcfbf2;
+  --surface: #fffef7;
+  --surface-hover: #e3f2e7;
+  --border: #b8cdbb;
+  --text: #132f2a;
+  --text-secondary: #34544a;
+  --text-muted: #50695d;
+  --accent: #056350;
+  --accent-hover: #074c42;
+  --accent-light: #daf1e3;
   --today-bg: #f1e3b8;
   --today-text: #765812;
   --today-line: #a67c21;
-  --danger: #a5413b;
+  --danger: #a03630;
   --danger-light: #f2dcd6;
-  --success: #3f7752;
+  --success: #086749;
   --success-light: #dcebdc;
-  --warning: #916710;
+  --warning: #815512;
   --warning-light: #f1e3b8;
   --purple: #6d5b86;
   --purple-light: #e9e2ed;
-  --blue: #367782;
+  --blue: #245c98;
   --weekend-bg: #e5e5ce;
   --weekend-bg-strong: #d8dbc0;
   --weekend-border: #b8bd97;
@@ -5991,262 +6147,234 @@ body[data-theme="hyrule"] {
   --timeline-ticket: #3f7752;
   --timeline-incident: #a5413b;
   --timeline-abwesenheit: #607058;
+  --on-accent: #fff;
+  --panel-tint: #fcfbf1;
+  --panel-edge: #c9c6a9;
+  --paper: #fffdf4;
+  --selected-fill: linear-gradient(100deg, #d0e9dd, #e4f2ee 58%, #e0eff9);
+  --selected-edge: #6fae95;
+  --key-ink: #fff5ce;
+  --key-cap: linear-gradient(#235c49, #123f34);
+  --key-edge: #1d5a4a;
+  --radius-sm: 5px;
+  --radius-md: 12px;
+  --shadow-card: inset 0 1px #fffdf1, 0 2px 6px #18342d12, 0 10px 32px #123c3321;
+  --shadow-float: 0 12px 36px #083a3440;
+  background: #dce6db;
 }
-
-.hyrule-easter-eggs {
-  position: static;
-  pointer-events: none;
-  visibility: hidden;
+body[data-theme="hyrule"] .ov-group-title {
+  color: #134d40; font-family: Charter, Georgia, serif; font-size: 17px;
 }
-
-body[data-theme="hyrule"] .hyrule-easter-eggs {
-  visibility: visible;
+body[data-theme="hyrule"] .ov-group-title::before {
+  content: ""; display: inline-block; vertical-align: 2px; margin: 0 12px 0 4px;
+  width: 7px; height: 7px; transform: rotate(45deg); background: #c8983d;
+  outline: 1px solid #c8983d; outline-offset: 2px;
 }
-
-.hyrule-triforce,
-.hyrule-triforce::after { animation-play-state: paused; }
-
-body[data-theme="hyrule"] .hyrule-triforce,
-body[data-theme="hyrule"] .hyrule-triforce::after { animation-play-state: running; }
-
-body[data-theme="hyrule"] .main {
-  position: relative;
-  z-index: 1;
+body[data-theme="hyrule"] .ov-group-head::after {
+  content: ""; order: 1; flex: 1; align-self: center; height: 1px;
+  background: linear-gradient(90deg, #cbab60a6, transparent);
 }
-
-body[data-theme="hyrule"] {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 22% -6%, rgba(255, 238, 178, 0.72), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 88% 104%, rgba(112, 160, 104, 0.2), transparent 72%),
-    radial-gradient(ellipse 40% 30% at 8% 92%, rgba(74, 150, 158, 0.12), transparent 70%),
-    repeating-linear-gradient(58deg, rgba(150, 132, 82, 0.045) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-58deg, rgba(150, 132, 82, 0.035) 0 1px, transparent 1px 9px),
-    linear-gradient(178deg, #f7f3e4 0%, #f1ecd9 52%, #e9e6cd 100%);
-  background-attachment: scroll;
+body[data-theme="hyrule"] .ov-group-side { order: 2; }
+body[data-theme="hyrule"] .ov-inbox {
+  box-shadow: inset 0 0 0 4px #fffcf2, inset 0 0 0 5px #c5a86180, var(--shadow-card);
 }
-
-.hyrule-triforce {
-  position: fixed;
-  z-index: 0;
-  right: clamp(24px, 4vw, 72px);
-  bottom: clamp(58px, 8vh, 104px);
-  width: 132px;
-  height: 114px;
-  opacity: 0.08;
-  filter: drop-shadow(0 0 7px rgba(166, 124, 33, 0.28));
-  animation: hyrule-triforce-breathe 13s ease-in-out infinite;
+body[data-theme="hyrule"] .btn-primary {
+  color: #fff8d5; background: linear-gradient(115deg, #076556, #15473f);
+  border-color: #977332; box-shadow: inset 0 0 0 1px #ffe79940, 0 2px 5px #073a2817;
 }
-
-/* Chrome */
-
-body[data-theme="hyrule"] .card {
-  box-shadow: 0 1px 2px rgba(112, 92, 42, 0.1), 0 6px 16px rgba(112, 92, 42, 0.06);
+body[data-theme="hyrule"] .ov-chip { border-radius: 22px; }
+/* Okarinablau bleibt den drei Schnellzugriffen und dem Eingabefokus vorbehalten. */
+body[data-theme="hyrule"] .brief-item kbd {
+  color: #fffdf0;
+  background: linear-gradient(150deg, #356eae, #173975);
+  border-color: #a38a50;
+  box-shadow: inset 0 1px #acdfff80, 0 1px 3px #18355324;
+  border-radius: 50%;
+  min-width: 24px;
+  height: 24px;
 }
-
-.hyrule-triforce span {
-  position: absolute;
-  width: 64px;
-  height: 56px;
-  background: linear-gradient(145deg, rgba(255, 244, 183, 0.95), rgba(166, 124, 33, 0.88));
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+body[data-theme="hyrule"] :is(.form-input, .form-textarea, .qa.is-active, .contact-input, .sheet-filter-input):focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #468bd52b;
 }
-
-.hyrule-triforce span:nth-child(1) { top: 0; left: 34px; }
-.hyrule-triforce span:nth-child(2) { left: 0; bottom: 0; }
-.hyrule-triforce span:nth-child(3) { right: 0; bottom: 0; }
-
-.hyrule-triforce::after {
-  content: "";
-  position: absolute;
-  inset: -45%;
-  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 228, 0.9) 48%, transparent 58%);
-  transform: translateX(-75%);
-  animation: hyrule-triforce-sunbeam 13s ease-in-out infinite;
-}
-
-@keyframes hyrule-triforce-breathe {
-  0%, 24%, 100% { opacity: 0.055; transform: translateY(2px) scale(0.98); }
-  48%, 64% { opacity: 0.16; transform: translateY(-2px) scale(1.02); }
-}
-
-@keyframes hyrule-triforce-sunbeam {
-  0%, 28% { transform: translateX(-75%); opacity: 0; }
-  44% { opacity: 0.8; }
-  66%, 100% { transform: translateX(75%); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body[data-theme="hyrule"] .hyrule-triforce,
-  body[data-theme="hyrule"] .hyrule-triforce::after {
-    animation: none;
-  }
+body[data-theme] [data-theme-option="hyrule"] .theme-option-swatch {
+  background: linear-gradient(110deg, #15493e 0 44%, #c2a15c 44% 46%, #fffdf4 46% 77%, #245c98 77%);
 }
 
 </style>
-<style data-source="./themes/blackberry.css">
-body[data-theme="blackberry"] {
-  --bg: #e9edf1;
-  --bg-elev: #f4f6f8;
-  --surface: #ffffff;
-  --surface-hover: #eef2f6;
-  --border: #c9d0d8;
-  --text: #15191e;
-  --text-secondary: #46505c;
-  --text-muted: #6d7782;
-  --accent: #1f74c9;
-  --accent-hover: #165fa8;
-  --accent-light: #dcebfa;
-  --today-bg: #dcebfa;
-  --today-text: #165fa8;
-  --today-line: #1f74c9;
-  --danger: #d92d20;
-  --danger-light: #fde5e3;
-  --success: #1f9d45;
-  --success-light: #def5e5;
-  --warning: #c47a00;
-  --warning-light: #fdf0d6;
-  --purple: #7a4fd6;
-  --purple-light: #ece4fb;
-  --blue: #1f74c9;
-  --weekend-bg: #e2e7ec;
-  --weekend-bg-strong: #d7dde4;
-  --weekend-border: #c1c9d2;
-  --weekend-text: #5c6672;
-  --weekend-support-bg: #f6ecd2;
-  --weekend-support-bg-strong: #f0e1ba;
-  --weekend-support-border: #d4b465;
-  --board-todo-bg: #e7f0fa;
-  --board-backlog-bg: #eef1f4;
-  --board-waiting-bg: #fbf3e2;
-  --board-done-bg: #e6f5ea;
-  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.02);
-  --badge-todo-text: #165fa8;
-  --badge-todo-bg: #e7f0fa;
-  --badge-todo-border: #b7d2ee;
-  --badge-backlog-text: #46505c;
-  --badge-backlog-bg: #eef1f4;
-  --badge-backlog-border: #c9d0d8;
-  --badge-waiting-text: #93600a;
-  --badge-waiting-bg: #fbf3e2;
-  --badge-waiting-border: #ead29e;
-  --badge-done-text: #187a37;
-  --badge-done-bg: #e6f5ea;
-  --badge-done-border: #b5e0c1;
-  --badge-win-text: #6a3fc4;
-  --badge-win-bg: #f1ebfc;
-  --badge-win-border: #d3c3f3;
-  --badge-highlight-text: #187a37;
-  --badge-highlight-bg: #e6f5ea;
-  --badge-highlight-border: #b5e0c1;
-  --badge-concern-text: #93600a;
-  --badge-concern-bg: #fbf3e2;
-  --badge-concern-border: #ead29e;
-  --badge-note-text: #6a3fc4;
-  --badge-note-bg: #f1ebfc;
-  --badge-note-border: #d3c3f3;
-  --badge-focus-text: #165fa8;
-  --badge-focus-bg: #e7f0fa;
-  --badge-focus-border: #b7d2ee;
-  --stat-todo-bg: #e7f0fa;
-  --stat-backlog-bg: #eef1f4;
-  --stat-waiting-bg: #fbf3e2;
-  --stat-done-bg: #e6f5ea;
-  --stat-wins-text: #6a3fc4;
-  --stat-wins-bg: #f1ebfc;
-  --timeline-projekt: #1f74c9;
-  --timeline-ticket: #1f9d45;
-  --timeline-incident: #d92d20;
-  --timeline-abwesenheit: #8a939d;
-
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 3px rgba(20, 30, 45, 0.12);
+<style data-source="./themes/mica.css">
+/* Mica · helle Arbeitsflächen über gefalteten blauen Farbbändern.
+   Die Konturen bleiben am Rand, unter der Schrift liegt eine ruhige Fläche. */
+body[data-theme="mica"] {
+  color-scheme: light;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --bg: #edf3fc;
+  --bg-elev: #f7faff;
+  --surface: #fff;
+  --surface-hover: #e6effc;
+  --border: #cbd6e6;
+  --text: #15243b;
+  --text-secondary: #384e69;
+  --text-muted: #526882;
+  --accent: #005eb8;
+  --accent-hover: #004d9a;
+  --accent-light: #dceeff;
   --on-accent: #fff;
-  --bb-select: linear-gradient(180deg, #3a9bf0 0%, #1f74c9 52%, #165fa8 100%);
-  --bb-chrome: linear-gradient(180deg, #ffffff 0%, #e4e8ed 100%);
-  --bb-key: linear-gradient(180deg, #4a5059 0%, #2c3137 55%, #1f2328 100%);
+  --today-bg: #dceeff;
+  --today-text: #004789;
+  --today-line: #0078d4;
+  --danger: #bb253d;
+  --danger-light: #ffe8ec;
+  --warning: #925000;
+  --warning-light: #fff1d2;
+  --success: #087248;
+  --success-light: #dcf6e8;
+  --purple: #6540a8;
+  --purple-light: #eee8ff;
+  --blue: #0067c0;
+  --weekend-bg: #eaf0f9;
+  --weekend-bg-strong: #dde7f4;
+  --weekend-border: #b7c8df;
+  --weekend-text: #425975;
+  --weekend-support-bg: var(--warning-light);
+  --weekend-support-bg-strong: #ffe5ad;
+  --weekend-support-border: #edbe62;
+  --board-todo-bg: #e6f3ff;
+  --board-backlog-bg: #edf2f9;
+  --board-waiting-bg: var(--warning-light);
+  --board-done-bg: var(--success-light);
+  --task-done-shadow: inset 0 6px 0 #1746760a;
+  --badge-todo-text: #004f99;
+  --badge-todo-bg: var(--board-todo-bg);
+  --badge-todo-border: #a7cff7;
+  --badge-backlog-text: var(--text-secondary);
+  --badge-backlog-bg: var(--board-backlog-bg);
+  --badge-backlog-border: var(--border);
+  --badge-waiting-text: var(--warning);
+  --badge-waiting-bg: var(--warning-light);
+  --badge-waiting-border: #f1ce86;
+  --badge-done-text: var(--success);
+  --badge-done-bg: var(--success-light);
+  --badge-done-border: #9edbbc;
+  --badge-win-text: var(--purple);
+  --badge-win-bg: var(--purple-light);
+  --badge-win-border: #cfbdf5;
+  --badge-highlight-text: var(--badge-done-text);
+  --badge-highlight-bg: var(--badge-done-bg);
+  --badge-highlight-border: var(--badge-done-border);
+  --badge-concern-text: var(--badge-waiting-text);
+  --badge-concern-bg: var(--badge-waiting-bg);
+  --badge-concern-border: var(--badge-waiting-border);
+  --badge-note-text: var(--badge-win-text);
+  --badge-note-bg: var(--badge-win-bg);
+  --badge-note-border: var(--badge-win-border);
+  --badge-focus-text: var(--badge-todo-text);
+  --badge-focus-bg: var(--badge-todo-bg);
+  --badge-focus-border: var(--badge-todo-border);
+  --stat-todo-bg: var(--board-todo-bg);
+  --stat-backlog-bg: var(--board-backlog-bg);
+  --stat-waiting-bg: var(--board-waiting-bg);
+  --stat-done-bg: var(--board-done-bg);
+  --stat-wins-text: var(--purple);
+  --stat-wins-bg: var(--purple-light);
+  --timeline-projekt: var(--accent);
+  --timeline-ticket: var(--success);
+  --timeline-incident: var(--danger);
+  --timeline-abwesenheit: #7a8ea8;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --control-radius: 5px;
+  --shadow-card: inset 0 1px #ffffffdb, 0 1px 3px #0e34601a, 0 7px 22px #14366f0d;
+  --shadow-float: 0 3px 7px #06265218, 0 15px 34px #06265222;
+  --shadow-popover: 0 3px 8px #082c5717, 0 25px 70px #082c5738;
+
+  background-color: #cee3ff;
+  background-image:
+    radial-gradient(ellipse 75% 74% at 50% 34%, #f5f9ff 9%, #e1eeffbd 52%, transparent 85%),
+    radial-gradient(ellipse 54% 60% at 40% 114%, #163baf 54%, #2069e8 74%, #73dcff 92%, #d2faff 93%, transparent 93.3%),
+    radial-gradient(ellipse 56% 74% at 48% 107%, #072f91 58%, #1858d6 76%, #459eff 92%, #a9eaff 96%, transparent 96.3%),
+    radial-gradient(ellipse 68% 58% at 97% 98%, #2734a9 48%, #415bed 72%, #8ab8ff 89%, #dbefff 90%, transparent 90.3%),
+    radial-gradient(ellipse 58% 64% at 8% 85%, #1345bc 30%, #358ef9 65%, #a0e8ff 88%, transparent 88.4%),
+    linear-gradient(125deg, #bce7ff, #dcecff 46%, #b9c9ff);
+  background-attachment: fixed;
 }
 
-/* ------------------------------------------------------------
-   BlackBerry (hell): silbernes Gehaeuse wie die hellen Modelle,
-   die Tasten bleiben dunkle Keycaps, Signale als LEDs, Auswahl als
-   blauer Balken. Dunkle Variante: themes/blackberry-night.css.
-   ------------------------------------------------------------ */
-body[data-theme="blackberry"] {
-  background-color: var(--bg);
-  background-image: linear-gradient(180deg, #f3f5f8 0%, #e9edf1 260px);
-  background-attachment: scroll;
+body[data-theme="mica"] :is(.qa, .ov-status, .ov-chip, .card.brief, .card.ov-inbox, .card.ov-person) {
+  background: #f8fbfff2;
+  border: 1px solid #ffffffd9;
+  border-radius: 9px;
+  box-shadow: var(--shadow-card);
 }
-
-body[data-theme="blackberry"] ::selection { color: #fff; background: #1f74c9; }
-
-body[data-theme="blackberry"] :is(.ov-right, .ov-led, .ov-sig, .dashboard-sync-age, .dashboard-review-count, .ov-menu-note, .pr-date, .pr-count, .pr-kw, time, .badge) {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+body[data-theme="mica"] :is(.qa, .ov-status, .card.brief) {
+  background: #f6faffdf;
+  -webkit-backdrop-filter: blur(25px) saturate(135%);
+  backdrop-filter: blur(25px) saturate(135%);
 }
-
-/* Gehaeuse: Sidebar silbern gebuerstet */
-
-body[data-theme="blackberry"] .card,
-body[data-theme="blackberry"] .modal {
+body[data-theme="mica"] .ov-links {
+  background: #f6faffed;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+body[data-theme="mica"] :is(.overlay, .ps-scrim) { background: #1328494a; }
+body[data-theme="mica"] .modal {
+  background: linear-gradient(150deg, #f8fbff, #edf3fc);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-popover);
+}
+body[data-theme="mica"] :is(.card kbd, .qa kbd, .modal kbd, .ov-person-key, kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font: 600 11px/1 var(--font-sans);
+  color: #274364;
+  background: linear-gradient(#fff, #f3f8ff);
+  border: 1px solid #c8d6e8;
+  border-bottom-color: #a1b5ce;
+  border-radius: 4px;
+  box-shadow: 0 1px 1px #35547814;
+}
+body[data-theme="mica"] :is(.btn-primary, .brief-item kbd) {
+  color: white;
+  background: linear-gradient(#0876cf, #005cb4);
+  border: 1px solid #0056a6;
+  box-shadow: inset 0 1px #ffffff3d, 0 1px 2px #14386f24;
+}
+body[data-theme="mica"] .btn-primary:hover { background: var(--accent-hover); }
+body[data-theme="mica"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel, .ov-chip.is-open) {
+  background: linear-gradient(100deg, #cce6ff, #e1efff);
+  border-left-color: transparent;
+  box-shadow: inset 4px 0 var(--accent), inset 0 0 0 1px #80bdf5;
+  border-radius: 6px;
+  outline: none;
+}
+body[data-theme="mica"] :is(.sheet-tab.is-on, .page-menu-item.is-on, .people-switch-btn.is-on) {
+  background: var(--accent-light);
+  box-shadow: inset 0 -3px var(--accent);
+  color: var(--accent-hover);
+}
+body[data-theme="mica"] :is(.form-input, .form-textarea, .contact-input, .sheet-filter-input):focus,
+body[data-theme="mica"] .qa.is-active {
   background: #fff;
-  border-color: #cfd5dc;
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(20, 30, 45, 0.08), 0 4px 14px rgba(20, 30, 45, 0.06);
+  box-shadow: inset 0 -2px var(--accent);
+  border-color: #b5cbe4;
 }
-
-body[data-theme="blackberry"] .btn-secondary,
-body[data-theme="blackberry"] .dashboard-review-action {
-  background: var(--bb-chrome);
-  border-color: #bcc4cd;
-  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(20, 30, 45, 0.1);
+body[data-theme="mica"] ::selection { background: #005eb8; color: #fff; }
+body[data-theme] [data-theme-option="mica"] .theme-option-swatch {
+  background: radial-gradient(ellipse at 38% 135%, #1345bc 38%, #4ca9ff 59%, #bcefff 62%, transparent 63%),
+    linear-gradient(125deg, #c3ecff, #eaf6ff 55%, #93a6ff);
 }
-body[data-theme="blackberry"] .btn-primary {
-  background: var(--bb-select);
-  border-color: #145a9e;
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(20, 30, 45, 0.2);
+@media (prefers-reduced-transparency: reduce) {
+  body[data-theme="mica"] :is(.qa, .ov-status, .ov-chip, .card.brief, .card.ov-inbox, .card.ov-person, .ov-links) {
+    background: #f8fbff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
-
-/* Tasten: dunkle Keycaps, auch auf hellem Grund */
-body[data-theme="blackberry"] :is(.card kbd, .qa kbd, .modal kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: #f4f6f8;
-  background: var(--bb-key);
-  border: 1px solid #0d0f12;
-  border-radius: 5px 5px 6px 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 #0d0f12, 0 2px 3px rgba(20, 30, 45, 0.3);
-  text-shadow: 0 1px 0 #000;
-  opacity: 1;
-}
-
-/* LEDs */
-body[data-theme="blackberry"] .ov-led.is-danger,
-body[data-theme="blackberry"] .ov-row.is-danger .ov-glyph { color: #e0281c; text-shadow: 0 0 5px rgba(255, 59, 48, 0.45); }
-body[data-theme="blackberry"] .ov-led.is-warn,
-body[data-theme="blackberry"] .ov-row.is-warn .ov-glyph { color: #c47a00; text-shadow: 0 0 5px rgba(255, 176, 32, 0.45); }
-body[data-theme="blackberry"] .ov-led.is-ok { color: #1fae4b; text-shadow: 0 0 4px rgba(52, 199, 89, 0.55); opacity: 1; }
-
-/* Auswahl: blauer Balken */
-body[data-theme="blackberry"] .ov-row.is-sel {
-  background: var(--bb-select);
-  border-left-color: #0d4a87;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(22, 95, 168, 0.3);
-}
-body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-title, .ov-subject, .ov-meta, .ov-right, .ov-sig, .ov-glyph, .ov-code) { color: #fff; text-shadow: none; }
-body[data-theme="blackberry"] .ov-row.is-sel :is(.ov-meta, .ov-subject) { color: rgba(255, 255, 255, 0.88); }
-body[data-theme="blackberry"] .ov-row.is-sel :is(.ny-key, .mt-chip) { color: #fff; background: rgba(0, 0, 0, 0.2); }
-body[data-theme="blackberry"] .ov-row.is-sel .ov-sig { text-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
-body[data-theme="blackberry"] .ov-row:not(.is-sel):hover { background: #eef3f8; }
-
-body[data-theme="blackberry"] .ov-chip { background: var(--bb-chrome); border-color: #c3cad3; box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(20, 30, 45, 0.08); }
-body[data-theme="blackberry"] .ov-chip.is-open { background: var(--bb-select); border-color: #145a9e; }
-body[data-theme="blackberry"] .ov-chip.is-open :is(.ov-chip-name, .ov-chip-away, .ov-chip-soon) { color: #fff; }
-body[data-theme="blackberry"] .ov-chip.is-open .ov-led { text-shadow: 0 0 4px rgba(255, 255, 255, 0.6); }
-body[data-theme="blackberry"] .qa { background: #fff; border-color: #c3cad3; box-shadow: inset 0 1px 3px rgba(20, 30, 45, 0.12); }
-body[data-theme="blackberry"] .qa.is-active { border-color: var(--accent); box-shadow: inset 0 1px 3px rgba(20, 30, 45, 0.12), 0 0 0 3px rgba(31, 116, 201, 0.18); }
-
-body[data-theme="blackberry"] .pr-cell:not(.is-away):not(.is-preview) { background: #e3f1e7; }
 
 </style>
 <style data-source="./themes/glass.css">
@@ -6256,7 +6384,7 @@ body[data-theme="blackberry"] .pr-cell:not(.is-away):not(.is-preview) { backgrou
    Farbverlauf, grosse Radien, Pillen statt Kanten. Auswahl wird nicht
    blau gefuellt, sondern hellt auf und hebt sich ab, wie beim Hinschauen.
    ------------------------------------------------------------ */
-body[data-theme="glass"] {
+body:is([data-theme="glass"], [data-theme="glass-dune"]) {
   --bg: #e8ecf3;
   --bg-elev: rgba(255, 255, 255, 0.62);
   --surface: rgba(255, 255, 255, 0.58);
@@ -6346,7 +6474,7 @@ body[data-theme="glass"] {
   --shadow-popover: 0 30px 80px rgba(38, 50, 86, 0.22);
 }
 
-body:is([data-theme="glass"], [data-theme="glass-night"]) {
+body[data-theme^="glass"] {
   background-color: var(--bg);
   background-image:
     radial-gradient(1100px 700px at 8% -10%, rgba(140, 180, 255, 0.55), transparent 60%),
@@ -6356,37 +6484,37 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) {
   background-attachment: fixed;
 }
 
-body:is([data-theme="glass"], [data-theme="glass-night"]) ::selection { color: #fff; background: #2f7cf6; }
+body[data-theme^="glass"] ::selection { color: #fff; background: #2f7cf6; }
 
 /* Flaechen: Milchglas */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card, .modal, .qa, .ov-status, .ov-chip, .page-menu-item.is-on, .sheet-tab.is-on, .dashboard-review-action, .btn-secondary) {
+body[data-theme^="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip, .page-menu-item.is-on, .sheet-tab.is-on, .dashboard-review-action, .btn-secondary) {
   background: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-card);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .modal { background: rgba(255, 255, 255, 0.66); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-popover); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .modal .card { background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 4px 14px rgba(38, 50, 86, 0.06); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.overlay, .ps-scrim) {
+body[data-theme^="glass"] .modal { background: rgba(255, 255, 255, 0.66); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-popover); }
+body[data-theme^="glass"] .modal .card { background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 4px 14px rgba(38, 50, 86, 0.06); }
+body[data-theme^="glass"] :is(.overlay, .ps-scrim) {
   background: rgba(226, 232, 244, 0.38);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
 }
 
 /* Pillen */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.btn, .ov-chip, .page-menu-item, .sheet-tab, .ov-menu-item, .filter-btn, .dashboard-review-action, .badge) { border-radius: 999px; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .btn-primary {
+body[data-theme^="glass"] :is(.btn, .ov-chip, .page-menu-item, .sheet-tab, .ov-menu-item, .filter-btn, .dashboard-review-action, .badge) { border-radius: 999px; }
+body[data-theme^="glass"] .btn-primary {
   background: linear-gradient(180deg, #4b90ff 0%, #2f7cf6 100%);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 16px rgba(47, 124, 246, 0.32);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .btn-secondary:hover,
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.page-menu-item, .sheet-tab, .ov-menu-item):hover { background: var(--glass-strong); border-color: var(--glass-edge); }
+body[data-theme^="glass"] .btn-secondary:hover,
+body[data-theme^="glass"] :is(.page-menu-item, .sheet-tab, .ov-menu-item):hover { background: var(--glass-strong); border-color: var(--glass-edge); }
 
 /* Tasten: helle Glas-Keycaps */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+body[data-theme^="glass"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
   color: #3a4150;
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(70, 82, 110, 0.14);
@@ -6396,34 +6524,34 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card kbd, .qa kbd
 }
 
 /* Auswahl: aufhellen und abheben statt blau fuellen */
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row { border-radius: 14px; border-left-color: transparent; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row.is-sel,
-body:is([data-theme="glass"], [data-theme="glass-night"]) #modal.modal-sheet .is-kbd-sel {
+body[data-theme^="glass"] .ov-row { border-radius: 14px; border-left-color: transparent; }
+body[data-theme^="glass"] .ov-row.is-sel,
+body[data-theme^="glass"] #modal.modal-sheet .is-kbd-sel {
   background: rgba(255, 255, 255, 0.92);
   border-left-color: transparent;
   outline: none;
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95) inset, 0 8px 24px rgba(38, 50, 86, 0.14), 0 0 0 2px rgba(47, 124, 246, 0.35);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row:not(.is-sel):hover,
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
+body[data-theme^="glass"] .ov-row:not(.is-sel):hover,
+body[data-theme^="glass"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
 /* Glas hell: auf den fast weissen Blaettern/Karten waere Weiss unsichtbar,
    daher ein leichter dunkler Schleier als Hover. */
-body[data-theme="glass"] .ov-row:not(.is-sel):hover,
-body[data-theme="glass"] :is(.mt-row, .contact-row, .sheet-link-row, .review-meeting-row, .review-due-item-main):not(.is-kbd-sel):hover { background: rgba(38, 50, 86, 0.06); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
+body:is([data-theme="glass"], [data-theme="glass-dune"]) .ov-row:not(.is-sel):hover,
+body:is([data-theme="glass"], [data-theme="glass-dune"]) :is(.mt-row, .contact-row, .sheet-link-row, .review-meeting-row, .review-due-item-main):not(.is-kbd-sel):hover { background: rgba(38, 50, 86, 0.06); }
+body[data-theme^="glass"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
 
 /* Signale: kraeftige Punkte statt LED-Glow */
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-led.is-ok { color: #26a957; opacity: 1; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .qa.is-active { border-color: rgba(47, 124, 246, 0.6); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.16), var(--shadow-card); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) {
+body[data-theme^="glass"] .ov-led.is-ok { color: #26a957; opacity: 1; }
+body[data-theme^="glass"] .qa.is-active { border-color: rgba(47, 124, 246, 0.6); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.16), var(--shadow-card); }
+body[data-theme^="glass"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) {
   background: rgba(255, 255, 255, 0.7);
   border-color: rgba(70, 82, 110, 0.14);
   border-radius: 12px;
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .toast { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; }
+body[data-theme^="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; }
 @media (prefers-reduced-transparency: reduce) {
-  body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #f7f8fb; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body[data-theme^="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #f7f8fb; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 </style>
@@ -6432,7 +6560,7 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) .toast { background: r
    Glas Nacht: dunkle Variante von Glas (Form und Regeln aus glass.css),
    fuer abends. Eigene Palette, keine fremden Assets.
    ------------------------------------------------------------ */
-body[data-theme="glass-night"] {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) {
   --bg: #10131a;
   --bg-elev: rgba(255, 255, 255, 0.07);
   --surface: rgba(255, 255, 255, 0.07);
@@ -6515,7 +6643,7 @@ body[data-theme="glass-night"] {
   --shadow-popover: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
 
-body[data-theme="glass-night"] {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) {
   color-scheme: dark;
   background-color: var(--bg);
   background-image:
@@ -6524,195 +6652,133 @@ body[data-theme="glass-night"] {
     radial-gradient(1000px 800px at 85% 110%, rgba(200, 110, 80, 0.22), transparent 60%),
     radial-gradient(900px 700px at 0% 100%, rgba(40, 150, 140, 0.22), transparent 60%);
 }
-body[data-theme="glass-night"] ::selection { color: #fff; background: #3b7be0; }
-body[data-theme="glass-night"] .modal { background: rgba(28, 32, 42, 0.78); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-popover); }
-body[data-theme="glass-night"] .modal .card { background: rgba(255, 255, 255, 0.05); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 14px rgba(0, 0, 0, 0.25); }
-body[data-theme="glass-night"] :is(.overlay, .ps-scrim) { background: rgba(8, 10, 16, 0.5); }
-body[data-theme="glass-night"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) ::selection { color: #fff; background: #3b7be0; }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .modal { background: rgba(28, 32, 42, 0.78); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-popover); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .modal .card { background: rgba(255, 255, 255, 0.05); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 14px rgba(0, 0, 0, 0.25); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.overlay, .ps-scrim) { background: rgba(8, 10, 16, 0.5); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
   color: #e6eaf2;
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
 }
-body[data-theme="glass-night"] .ov-row.is-sel,
-body[data-theme="glass-night"] #modal.modal-sheet .is-kbd-sel {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-row.is-sel,
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) #modal.modal-sheet .is-kbd-sel {
   background: rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(91, 157, 255, 0.5);
 }
-body[data-theme="glass-night"] .ov-row:not(.is-sel):hover,
-body[data-theme="glass-night"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.07); }
-body[data-theme="glass-night"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 2px rgba(91, 157, 255, 0.5), var(--shadow-card); }
-body[data-theme="glass-night"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-row:not(.is-sel):hover,
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.07); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-chip.is-open { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 2px rgba(91, 157, 255, 0.5), var(--shadow-card); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.14);
   color: var(--text);
 }
-body[data-theme="glass-night"] .toast { background: rgba(30, 34, 44, 0.85); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .toast { background: rgba(30, 34, 44, 0.85); }
 @media (prefers-reduced-transparency: reduce) {
-  body[data-theme="glass-night"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #1b1f27; }
+  body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #1b1f27; }
 }
 
 </style>
-<style data-source="./themes/switch2.css">
-/* ------------------------------------------------------------
-   Switch 2: inspiriert von einer hellen Konsolen-Oberflaeche. Weisse
-   Kacheln auf hellem Grau, grosse Rundungen, Tasten als runde Knoepfe,
-   Schwarz als Aktionsfarbe (Rot nur fuer Warnungen), Auswahl als pulsierender Cyan-Rahmen.
-   Eigene Palette, keine Marken-Assets.
-   ------------------------------------------------------------ */
-body[data-theme="switch2"] {
-  --bg: #eceef1;
-  --bg-elev: #ffffff;
-  --surface: #ffffff;
-  --surface-hover: #f1f3f6;
-  --border: #dcdfe4;
-  --text: #1c1d20;
-  --text-secondary: #4b4f57;
-  --text-muted: #8a8f98;
-  --accent: #1f2024;
-  --accent-hover: #3a3c42;
-  --accent-light: #e9eaed;
-  --today-bg: #e3f6fa;
-  --today-text: #007a94;
-  --today-line: #00b4d8;
-  --danger: #e5172f;
-  --danger-light: #fce3e6;
-  --success: #1fa855;
-  --success-light: #e4f5eb;
-  --warning: #e09400;
-  --warning-light: #fbf2e0;
-  --purple: #7a5af0;
-  --purple-light: #efebfd;
-  --blue: #1a8fd6;
-  --weekend-bg: #f3f4f5;
-  --weekend-bg-strong: #eaebec;
-  --weekend-border: #d0d2d6;
-  --weekend-text: #4b4f57;
-  --weekend-support-bg: #fbf2e0;
-  --weekend-support-bg-strong: #f8e5c2;
-  --weekend-support-border: #f4daa6;
-  --board-todo-bg: #e4f2fa;
-  --board-backlog-bg: #f6f6f7;
-  --board-waiting-bg: #fbf2e0;
-  --board-done-bg: #e4f5eb;
-  --task-done-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.04);
-  --badge-todo-text: #146ba0;
-  --badge-todo-bg: #e4f2fa;
-  --badge-todo-border: #afd8f1;
-  --badge-waiting-text: #a86f00;
-  --badge-waiting-bg: #fbf2e0;
-  --badge-waiting-border: #f4daa6;
-  --badge-done-text: #177e40;
-  --badge-done-bg: #e4f5eb;
-  --badge-done-border: #b1e1c4;
-  --badge-win-text: #5c44b4;
-  --badge-win-bg: #efebfd;
-  --badge-win-border: #d0c5fa;
-  --badge-highlight-text: #177e40;
-  --badge-highlight-bg: #e4f5eb;
-  --badge-highlight-border: #b1e1c4;
-  --badge-concern-text: #a86f00;
-  --badge-concern-bg: #fbf2e0;
-  --badge-concern-border: #f4daa6;
-  --badge-note-text: #5c44b4;
-  --badge-note-bg: #efebfd;
-  --badge-note-border: #d0c5fa;
-  --badge-focus-text: #146ba0;
-  --badge-focus-bg: #e4f2fa;
-  --badge-focus-border: #afd8f1;
-  --badge-backlog-text: #4b4f57;
-  --badge-backlog-bg: #f3f4f5;
-  --badge-backlog-border: #d6d8db;
-  --stat-todo-bg: #e4f2fa;
-  --stat-backlog-bg: #f6f6f7;
-  --stat-waiting-bg: #fbf2e0;
-  --stat-done-bg: #e4f5eb;
-  --stat-wins-text: #5c44b4;
-  --stat-wins-bg: #efebfd;
-  --timeline-projekt: #1a8fd6;
-  --timeline-ticket: #1fa855;
-  --timeline-incident: #e5172f;
-  --timeline-abwesenheit: #8a8f98;
-  --on-accent: #fff;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+<style data-source="./themes/glass-variants.css">
+/* Gleiche Glasflächen, ruhigere Hintergründe und eine klare Auswahlkante. */
+body[data-theme="glass-dune"] {
+  --bg: #f2eade;
+  --text: #302821;
+  --text-secondary: #584e46;
+  --text-muted: #71635b;
+  --accent: #ae4827;
+  --accent-hover: #913618;
+  --accent-light: #fae3d6;
+  --warning: #925409;
+  --danger: #bb3036;
+  --success: #227152;
+  --border: #69452c29;
+  --glass: #fffcf5b5;
+  --glass-strong: #fffcf5ed;
+  --glass-edge: #fffdf6de;
+  --shadow-card: inset 0 1px #fff9, 0 5px 22px #62340e0b;
+  --focus-fill: #fff1e5;
+  --key-fill: #fffaf3;
+  background-image:
+    radial-gradient(ellipse at 2% 5%, #ebae8fb8, transparent 48%),
+    radial-gradient(ellipse at 95% 100%, #afc8b7b3, transparent 52%),
+    linear-gradient(128deg, #f8eddb, #eadbce 58%, #edeae2);
 }
-
-body[data-theme="switch2"] { background: var(--bg); }
-body[data-theme="switch2"] ::selection { background: #00b4d8; color: #fff; }
-body[data-theme="switch2"] :is(.card, .modal, .qa, .ov-status) { background: #fff; border-color: #e2e5e9; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06); }
-body[data-theme="switch2"] .modal .card { background: #f7f8fa; box-shadow: none; }
-body[data-theme="switch2"] :is(.overlay, .ps-scrim) { background: rgba(236, 238, 241, 0.7); backdrop-filter: blur(6px); }
-body[data-theme="switch2"] :is(.btn, .ov-chip, .sheet-tab, .ov-menu-item, .page-menu-item, .badge) { border-radius: 999px; }
-body[data-theme="switch2"] .btn-primary { background: #1f2024; border-color: #1f2024; color: #fff; }
-body[data-theme="switch2"] .btn-primary:hover { background: #3a3c42; border-color: #3a3c42; }
-body[data-theme="switch2"] .btn-secondary { background: #f1f3f6; border-color: #dcdfe4; color: var(--text); }
-/* Tasten: runde Konsolen-Knoepfe */
-body[data-theme="switch2"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  font-size: 10.5px;
-  line-height: 1;
-  border-radius: 999px;
-  color: #fff;
-  background: #1f2024;
-  border: 0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 1px 2px rgba(0, 0, 0, 0.3);
-  font-weight: 700;
+body[data-theme="glass-fjord"] {
+  --bg: #081820;
+  --text: #f0fafb;
+  --text-secondary: #c1d5da;
+  --text-muted: #a0b9c1;
+  --accent: #69e4cd;
+  --accent-hover: #94f5df;
+  --accent-light: #174542;
+  --on-accent: #092522;
+  --warning: #ffca79;
+  --danger: #ff9290;
+  --glass: #0e222ed1;
+  --glass-strong: #1b3842;
+  --glass-edge: #b7fffc29;
+  --shadow-card: inset 0 1px #dafaff09, 0 8px 26px #020d1824;
+  --focus-fill: #19444b;
+  --key-fill: #24424e;
+  background-image:
+    radial-gradient(ellipse at 12% -12%, #217774, transparent 53%),
+    radial-gradient(ellipse at 99% 88%, #29436d, transparent 55%),
+    linear-gradient(125deg, #08151c, #112637);
 }
-/* Auswahl: pulsierender Cyan-Rahmen */
-@keyframes switch2-glow { 0%, 100% { box-shadow: 0 0 0 2px #00b4d8, 0 0 0 5px rgba(0, 180, 216, 0.15); } 50% { box-shadow: 0 0 0 3px #19d3f0, 0 0 0 7px rgba(25, 211, 240, 0.22); } }
-body[data-theme="switch2"] .ov-row.is-sel,
-body[data-theme="switch2"] #modal.modal-sheet .is-kbd-sel {
-  background: #fff;
-  border-left-color: transparent;
-  outline: none;
-  border-radius: 12px;
-  box-shadow: 0 0 0 2px #00b4d8, 0 0 0 5px rgba(0, 180, 216, 0.15);
-  animation: switch2-glow 1.6s ease-in-out infinite;
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) {
+  --today-bg: var(--accent-light);
+  --today-line: var(--accent);
+  --today-text: var(--accent);
 }
-body[data-theme="switch2"] .ov-row:not(.is-sel):hover,
-body[data-theme="switch2"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: #f4f6f8; }
-body[data-theme="switch2"] .ov-chip { background: #fff; border-color: #e0e3e8; box-shadow: 0 1px 2px rgba(20, 22, 26, 0.06); }
-body[data-theme="switch2"] .ov-chip.is-open { box-shadow: 0 0 0 2px #00b4d8; border-color: transparent; }
-body[data-theme="switch2"] .sheet-tab.is-on { background: #1f2024; border-color: #1f2024; color: #fff; }
-body[data-theme="switch2"] .sheet-tab.is-on kbd { background: #fff; color: #1f2024; }
-body[data-theme="switch2"] .qa.is-active { border-color: #00b4d8; box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.18); }
-body[data-theme="switch2"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) { background: #f4f6f8; border-color: #dcdfe4; }
-body[data-theme="switch2"] .ov-led.is-ok { color: #1fa855; opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  body[data-theme="switch2"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel) { animation: none; }
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.modal, .ov-status) {
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel, .ov-chip.is-open, .qa.is-active) {
+  background: var(--focus-fill);
+  border-color: transparent;
+  box-shadow: inset 3px 0 var(--accent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.card kbd, .qa kbd, .modal kbd, .ov-person-key, kbd) {
+  background: var(--key-fill);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px #0001;
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.brief-item kbd, .btn-primary) {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) .btn-primary:hover { background: var(--accent-hover); }
+@media (prefers-reduced-transparency: reduce) {
+  body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.modal, .ov-status) { background: var(--bg); }
 }
 
 </style>
 <style data-source="./themes/starfox.css">
 body[data-theme="starfox"] {
-  --bg: #07111d;
-  --bg-elev: #0d1a28;
-  --surface: #122536;
-  --surface-hover: #1d3d54;
-  --border: #31536b;
-  --text: #e3f2f7;
-  --text-secondary: #abc5d0;
-  --text-muted: #7896a4;
-  --accent: #2a7ba2;
-  --accent-hover: #236f94;
-  --accent-light: #173e55;
+  --bg: #060e21;
+  --bg-elev: #101c37;
+  --surface: #101f3b;
+  --surface-hover: #1b3656;
+  --border: #365174;
+  --text: #f0f7ff;
+  --text-secondary: #bdd3ee;
+  --text-muted: #96b3d3;
+  --accent: #65e8ff;
+  --accent-hover: #a1f3ff;
+  --accent-light: #163d5a;
   --today-bg: #3e2d19;
   --today-text: #ffc263;
   --today-line: #e99a31;
-  --danger: #df6258;
+  --danger: #ff9087;
   --danger-light: #45231f;
-  --success: #69ad75;
+  --success: #73e4ae;
   --success-light: #1d3d2b;
-  --warning: #e99a31;
+  --warning: #ffbf6b;
   --warning-light: #3e2d19;
   --purple: #a895dc;
   --purple-light: #302b4b;
@@ -6765,54 +6831,83 @@ body[data-theme="starfox"] {
   --timeline-ticket: #e99a31;
   --timeline-incident: #df6258;
   --timeline-abwesenheit: #7896a4;
-}
-
-body[data-theme="starfox"] {
-  background-color: var(--bg);
+  color-scheme: dark;
+  --on-accent: #041728;
+  --panel-tint: #0c1937e8;
+  --panel-edge: #77beff55;
+  --paper: linear-gradient(117deg, #0d1d39fa 0%, #101b37f7 57%, #181d3bfa);
+  --selected-fill: linear-gradient(100deg, #124866, #183859 57%, #232f54);
+  --selected-edge: #5edfff8c;
+  --key-ink: #aff6ff;
+  --key-cap: linear-gradient(#1e4164, #102641);
+  --key-edge: #4077a0;
+  --radius-sm: 4px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --shadow-card: inset 0 1px #b7eeff16, 0 8px 25px #02061f45;
+  --shadow-float: 0 12px 38px #0007;
+  background-color: #05091a;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(65, 112, 165, 0.22), transparent 30%),
-    radial-gradient(circle at 82% 68%, rgba(74, 55, 128, 0.16), transparent 34%),
-    linear-gradient(180deg, #07111d 0%, #050b13 100%);
-  background-attachment: scroll;
+    radial-gradient(ellipse 42% 60% at 96% 12%, #56347d 0%, transparent 78%),
+    radial-gradient(ellipse 65% 58% at 3% 95%, #0d6296 0%, transparent 78%),
+    linear-gradient(148deg, #081435 5%, #060c20 42%, #17285a 67%, #190f36 100%);
 }
-
-.starfox-space {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: none;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 body[data-theme="starfox"] .starfox-space { display: block; }
-body[data-theme="starfox"] .main { position: relative; z-index: 1; }
-
 .starfox-stars {
-  position: absolute;
-  inset: 0;
-  opacity: 0.48;
-  background-repeat: repeat;
-}
-
-.starfox-stars-far {
+  position: absolute; inset: 0;
   background-image:
-    radial-gradient(circle, rgba(222, 244, 255, 0.8) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(116, 197, 232, 0.65) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(255, 194, 99, 0.48) 0 1px, transparent 1.5px);
-  background-size: 131px 149px, 211px 187px, 307px 263px;
-  background-position: 17px 29px, 83px 47px, 121px 163px;
+    radial-gradient(circle at 22% 64%, #fff 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 80% 42%, #91dfff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 19% 23%, #ffffcf 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 70% 31%, #c4daff 0 .6px, transparent 1px);
+  background-size: 101px 127px, 139px 197px, 227px 229px, 59px 71px;
 }
-
-.starfox-stars-near {
-  opacity: 0.32;
-  background-image:
-    radial-gradient(circle, rgba(239, 251, 255, 0.92) 0 1.4px, transparent 2px),
-    radial-gradient(circle, rgba(86, 180, 220, 0.8) 0 1.2px, transparent 1.8px);
-  background-size: 263px 229px, 347px 311px;
-  background-position: 51px 91px, 177px 33px;
+.starfox-stars-far { opacity: .46; transform: rotate(-12deg) scale(1.5); }
+.starfox-stars-near { opacity: .78; }
+.starfox-space::after {
+  content: ""; position: absolute; width: 107vw; aspect-ratio: 1; left: -33vw; top: 64%;
+  border-radius: 50%; transform: rotate(-29deg);
+  background: radial-gradient(circle at 59% 2%, #547acf, #193e89 10%, #071938 25%, #040816 42%);
+  box-shadow: inset 0 3px 4px #e1ffff, inset 0 13px 36px #2cbeff,
+    0 -2px 4px #fff, 0 -6px 20px #5becff, 0 -15px 70px #1268ff;
 }
-
+.starfox-planet {
+  position: absolute; width: clamp(96px, 12vw, 300px); aspect-ratio: 1; right: -2.5vw; top: 11vh;
+  border-radius: 50%; transform: rotate(-26deg);
+  background:
+    radial-gradient(circle at 76% 75%, #120f34 0%, #211844e8 49%, #64387359 73%, transparent 86%),
+    repeating-linear-gradient(5deg, #ffc18d 0%, #fa8062 7%, #ffa26e 10%, #a34a62 15%, #ffa27b 20%);
+  box-shadow: inset 3px 4px 6px #ffe9ad, inset 9px 5px 16px #fc603c, 0 0 45px #f5776a6b;
+}
+.starfox-planet::after {
+  content: ""; position: absolute; inset: 33% -48%;
+  border: 2px solid #ffd29cbd; border-radius: 50%;
+  box-shadow: 0 0 0 4px #ffbd733d, 0 0 0 5px #ffdb8d9c, 0 0 0 9px #ffad7d2b;
+  clip-path: polygon(-10% -40%, 24% -40%, 24% 44%, 76% 44%, 76% -40%, 110% -40%, 110% 140%, -10% 140%);
+}
+body[data-theme="starfox"] .ov-group-title {
+  letter-spacing: .095em; text-transform: uppercase; font-size: 12px; color: #c5eaff;
+}
+body[data-theme="starfox"] .ov-group-title::before {
+  content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 9px;
+  background: repeating-linear-gradient(90deg, #ffaf62 0 3px, transparent 3px 5px); transform: skewX(-23deg);
+}
+body[data-theme="starfox"] .ov-row.is-sel::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--accent) 15px, transparent 15px calc(100% - 15px), var(--accent) 0) top / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--accent) 15px, transparent 15px calc(100% - 15px), var(--accent) 0) bottom / 100% 2px no-repeat;
+}
+body[data-theme="starfox"] :is(.brief-item kbd, .btn-primary) {
+  color: #04182a; background: linear-gradient(110deg, #65efff, #7dbdff);
+  border-color: #9af9ff; box-shadow: 0 0 14px #2ccaff27;
+}
+body[data-theme="starfox"] .ov-inbox {
+  border-top: 2px solid #65e8ff87;
+}
+body[data-theme] [data-theme-option="starfox"] .theme-option-swatch {
+  background: radial-gradient(circle at 80% 38%, #3b224a, #b65b5b 7px, #ffc576 9px, transparent 10px),
+    radial-gradient(ellipse 85% 130% at 10% 155%, #0a49bd 52%, #8befff 57%, transparent 60%), linear-gradient(140deg,#081029,#42306c);
+}
 .starfox-target-burst {
   position: fixed;
   z-index: 280;
@@ -6903,38 +6998,28 @@ body[data-theme="starfox"] .participant-pill.active .person-avatar-badge {
   }
 }
 
-/* Tasten (neue Navigation): Cockpit-Keycaps */
-body[data-theme="starfox"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  color: #cfe9ff;
-  background: #10243a;
-  border: 1px solid #2a5a82;
-  border-radius: 5px;
-  box-shadow: 0 0 6px rgba(42, 123, 162, 0.35), 0 1px 0 #061019;
-  font-weight: 700;
-}
-
 </style>
 <style data-source="./themes/matrix.css">
 body[data-theme="matrix"] {
-  --bg: #030703;
-  --bg-elev: #071107;
-  --surface: #0b1b0b;
-  --surface-hover: #173817;
-  --border: #1f4f1f;
-  --text: #d8ffd8;
-  --text-secondary: #84d884;
-  --text-muted: #5ea65e;
-  --accent: #38b84a;
-  --accent-hover: #58d65f;
-  --accent-light: #0e3518;
+  --bg: #030d0b;
+  --bg-elev: #091b16;
+  --surface: #0b1c18;
+  --surface-hover: #113328;
+  --border: #245842;
+  --text: #e0f9ee;
+  --text-secondary: #aedac3;
+  --text-muted: #89b69f;
+  --accent: #66ffa6;
+  --accent-hover: #a4ffd0;
+  --accent-light: #103d29;
   --today-bg: #0f2e16;
   --today-text: #7cff8d;
   --today-line: #38b84a;
-  --danger: #ff5c7a;
+  --danger: #ff8999;
   --danger-light: #35131b;
-  --success: #38b84a;
+  --success: #60ebae;
   --success-light: #0e3518;
-  --warning: #c6ff5c;
+  --warning: #f1d77d;
   --warning-light: #273513;
   --purple: #7cffd4;
   --purple-light: #12352e;
@@ -6988,88 +7073,75 @@ body[data-theme="matrix"] {
   --timeline-ticket: #38b84a;
   --timeline-incident: #ff5c7a;
   --timeline-abwesenheit: #5ea65e;
-}
-
-body[data-theme="matrix"] {
+  color-scheme: dark;
+  --on-accent: #021b10;
+  --panel-tint: #071b16ed;
+  --panel-edge: #5af5ab40;
+  --paper: linear-gradient(125deg, #091e18fa, #051512fa 58%, #071b17fc);
+  --selected-fill: linear-gradient(90deg, #114331, #0d3429 65%, #0c2e23);
+  --selected-edge: #55e79a96;
+  --key-ink: #92ffbf;
+  --key-cap: #0c2d20;
+  --key-edge: #286741;
+  --radius-sm: 3px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --shadow-card: inset 0 1px #89ffb70d, 0 5px 25px #0005;
+  --shadow-float: 0 12px 40px #0008;
+  background-color: #000805;
   background-image:
-    linear-gradient(rgba(0, 255, 65, 0.035) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(0, 255, 65, 0.08), transparent 34%);
-  background-size: 100% 4px, 100% 100%;
+    radial-gradient(ellipse at 10% -10%, #08553c, transparent 46%),
+    radial-gradient(ellipse at 98% 90%, #063427, transparent 46%),
+    linear-gradient(110deg, #020b08, #021a11 55%, #000604);
 }
-
-body[data-theme="matrix"] .logo {
-  color: var(--accent);
-  text-shadow: 0 0 8px rgba(0, 255, 65, 0.8);
+body[data-theme="matrix"] .matrix-rain {
+  display: block;
+  mask-image: linear-gradient(to right, #000 0%, #0008 10%, transparent 27%, transparent 73%, #0008 90%, #000 100%);
 }
-
-body[data-theme="matrix"] .btn-primary {
-  background: #123d1b;
-  border-color: #2a8f3a;
-  color: #b9f7ba;
-  text-shadow: none;
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 65, 0.08);
+.matrix-rain span {
+  position: absolute; top: 0; white-space: pre; font: 600 13px/18px var(--font-mono);
+  text-align: center;
+  background: linear-gradient(transparent, #0a7e4c 38%, #29e781 84%, #94ffbd 96%, #fff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: matrix-fall linear infinite;
 }
-
-body[data-theme="matrix"] .btn-primary:hover {
-  background: #184d24;
-  border-color: #36a84a;
-  color: #d8ffd8;
+.matrix-rain span::after {
+  content: ""; display: block; width: 7px; height: 10px; margin: 3px auto;
+  background: #d3ffe4; box-shadow: 0 0 10px #2aff82;
 }
-
-body[data-theme="matrix"] .filter-btn.active,
-body[data-theme="matrix"] .view-toggle-btn.active,
-body[data-theme="matrix"] .segmented-toggle-btn.active {
-  background: #0f2e16;
-  border-color: #2a8f3a;
-  color: #b9f7ba;
-  text-shadow: none;
+@keyframes matrix-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
 }
-
-body[data-theme="matrix"] .card {
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 65, 0.08), 0 0 14px rgba(0, 255, 65, 0.055);
+@media (prefers-reduced-motion: reduce) {
+  .matrix-rain span { animation: none; transform: translateY(var(--rest)); }
 }
-
-@keyframes matrix-glitch {
-  0% { transform: translate(0, 0) skewX(0); text-shadow: 0 0 6px rgba(56, 184, 74, 0.36); }
-  12% { transform: translate(-2px, 1px) skewX(-4deg); text-shadow: -2px 0 #34d9ff, 2px 0 #ff5c7a; }
-  24% { transform: translate(2px, -1px) skewX(3deg); text-shadow: 2px 0 #34d9ff, -2px 0 #ff5c7a; }
-  38% { transform: translate(-1px, -1px) skewX(0); text-shadow: -1px 0 #d9ff7a, 1px 0 #34d9ff; }
-  52% { transform: translate(1px, 1px) skewX(5deg); text-shadow: 2px 0 #ff5c7a, -2px 0 #58d65f; }
-  68% { transform: translate(0, -1px) skewX(-2deg); text-shadow: 0 0 10px rgba(56, 184, 74, 0.55); }
-  100% { transform: translate(0, 0) skewX(0); text-shadow: 0 0 6px rgba(56, 184, 74, 0.28); }
-}
-
-body[data-theme="matrix"] .btn,
-body[data-theme="matrix"] .filter-btn,
-body[data-theme="matrix"] .view-toggle-btn,
-body[data-theme="matrix"] .segmented-toggle-btn {
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 120ms ease, text-shadow 120ms ease;
-}
-
-body[data-theme="matrix"] .btn:hover,
-body[data-theme="matrix"] .filter-btn:hover,
-body[data-theme="matrix"] .view-toggle-btn:hover,
-body[data-theme="matrix"] .segmented-toggle-btn:hover {
-  animation: matrix-glitch 360ms steps(2, end);
-  border-color: #58d65f;
-  box-shadow: 0 0 0 1px rgba(56, 184, 74, 0.2), 0 0 16px rgba(56, 184, 74, 0.16);
-  text-shadow: -1px 0 #34d9ff, 1px 0 #ff5c7a, 0 0 8px rgba(56, 184, 74, 0.45);
-}
-body[data-theme="matrix"] input[type="date"]::-webkit-calendar-picker-indicator,
-body[data-theme="matrix"] input[type="month"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  opacity: 0.95;
-}
-
-/* Tasten (neue Navigation): gruene Terminal-Keycaps */
-body[data-theme="matrix"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  color: #b8ffc0;
-  background: #0b1f0b;
-  border: 1px solid #2d632d;
-  border-radius: 4px;
-  box-shadow: 0 0 6px rgba(56, 184, 74, 0.3);
+body[data-theme="matrix"] :is(.ov-group-title, .ov-status-what, .ov-right, .brief-item strong, .ov-menu-note, .spot-group-head) {
   font-family: var(--font-mono);
-  font-weight: 700;
+}
+body[data-theme="matrix"] .ov-group-title {
+  color: #b7ffcf; font-size: 13px; letter-spacing: .025em;
+}
+body[data-theme="matrix"] .ov-group-title::before {
+  content: "//"; color: #47d78b; margin-right: 9px;
+}
+body[data-theme="matrix"] .ov-row { border-radius: 5px; }
+body[data-theme="matrix"] .ov-row.is-sel .ov-code { color: #bcffdb; }
+body[data-theme="matrix"] .ov-row.is-sel .ov-title::before {
+  content: ">"; font-family: var(--font-mono); color: var(--accent); margin-right: 7px;
+}
+body[data-theme="matrix"] .ov-inbox {
+  box-shadow: inset 0 1px #89ffb72b, 0 0 42px #00ff6610, 0 12px 26px #0006;
+}
+body[data-theme="matrix"] :is(.brief-item kbd, .btn-primary) {
+  color: #041912; background: linear-gradient(115deg, #83ffb7, #42e9a1);
+  border-color: #8affa8; box-shadow: 0 0 12px #00ff6421;
+}
+body[data-theme="matrix"] :is(input, textarea) { caret-color: var(--accent); }
+body[data-theme="matrix"] ::selection { background: #7dffae; color: #021808; }
+body[data-theme] [data-theme-option="matrix"] .theme-option-swatch {
+  background: repeating-linear-gradient(90deg, #001c13 0 4px, transparent 4px 6px),
+    linear-gradient(155deg, #092319, #1ed67b, #041911 50%, #69ff91, #032319);
 }
 
 </style>
@@ -7108,7 +7180,7 @@ body[data-theme="matrix"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .o
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.166';
+const APP_VERSION = '1.0.167';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -7147,32 +7219,36 @@ const GRAVE_GRACE_DAYS = 90;
 const DEVICE_ACTIVE_DAYS = 90;
 const DEVICE_TOUCH_HOURS = 6;
 const DEVICES_SETTING_ID = 'devices';
+const DEFAULT_THEME = 'mica';
 const THEMES = [
-  'blackberry',
+  DEFAULT_THEME,
   'glass',
   'glass-night',
-  'switch2',
+  'glass-dune',
+  'glass-fjord',
   'hyrule',
   'starfox',
   'matrix',
 ];
 const THEME_LABELS = {
-  blackberry: 'blackberry',
+  mica: 'mica',
   glass: 'glas',
   'glass-night': 'glas nacht',
-  switch2: 'switch 2',
+  'glass-dune': 'glas düne',
+  'glass-fjord': 'glas fjord',
   hyrule: 'hyrule',
   starfox: 'starfox',
   matrix: 'matrix',
 };
 const THEME_COLORS = {
-  blackberry: ['#e9edf1', '#1f74c9'],
+  mica: ['#e5efff', '#005eb8'],
   glass: ['#dfe7f7', '#2f7cf6'],
   'glass-night': ['#1b1f27', '#5b9dff'],
-  switch2: ['#eef0f3', '#1f2024'],
-  hyrule: ['#f4f0df', '#3f7752'],
-  starfox: ['#07111d', '#2a7ba2'],
-  matrix: ['#030703', '#38b84a'],
+  'glass-dune': ['#f5eadd', '#ae4827'],
+  'glass-fjord': ['#10272f', '#69e4cd'],
+  hyrule: ['#dce6db', '#056350'],
+  starfox: ['#060e21', '#65e8ff'],
+  matrix: ['#030d0b', '#66ffa6'],
 };
 
 // Surface runtime failures in the app as well as in DevTools. This is
@@ -10112,27 +10188,31 @@ function reopenJiraImportKeepingDraft() {
   if (restored && draft) restored.value = draft;
 }
 
+function jiraImportSummary(snapshot) {
+  const count = Object.values(snapshot.assignees || {}).reduce((sum, list) => sum + list.length, 0);
+  const d = snapshot.diff || {};
+  const parts = [];
+  if (d.added) parts.push(`${d.added} neu`);
+  if (d.retitled) parts.push(`${d.retitled} umbenannt`);
+  if (d.restatused) parts.push(`${d.restatused} Status`);
+  if (d.gone) parts.push(`${d.gone} weg`);
+  const summary = d.first
+    ? `${count} Tickets eingespielt`
+    : parts.length
+      ? `${parts.join(', ')} (${count} Tickets)`
+      : `Keine Änderungen (${count} Tickets)`;
+  return snapshot.truncated ? `${summary} — Jira hat mehr, als in eine Antwort passt` : summary;
+}
+
 async function submitJiraImport() {
   const field = document.getElementById('jiraImportText');
   const text = (field ? field.value : '').trim();
   if (!text) return;
   try {
     const snapshot = await importJiraJson(text);
-    const count = Object.values(snapshot.assignees || {}).reduce((sum, list) => sum + list.length, 0);
     closeOverlay();
     render();
-    const d = snapshot.diff || {};
-    const parts = [];
-    if (d.added) parts.push(`${d.added} neu`);
-    if (d.retitled) parts.push(`${d.retitled} umbenannt`);
-    if (d.restatused) parts.push(`${d.restatused} Status`);
-    if (d.gone) parts.push(`${d.gone} weg`);
-    const summary = d.first
-      ? `${count} Tickets eingespielt`
-      : parts.length
-        ? `${parts.join(', ')} (${count} Tickets)`
-        : `Keine Änderungen (${count} Tickets)`;
-    toast(snapshot.truncated ? `${summary} — Jira hat mehr, als in eine Antwort passt` : summary);
+    toast(jiraImportSummary(snapshot));
   } catch (error) {
     toast(error.message || 'Einspielen fehlgeschlagen');
   }
@@ -10854,6 +10934,13 @@ function saveGitlabGroupFromInput() {
   reopenGitlabImportKeepingDraft();
 }
 
+function gitlabImportSummary(snapshot) {
+  const unapproved = gitlabMergedRecently().filter(mr => !gitlabApprovalCount(mr)).length;
+  return `${gitlabOpenVisible().length} offen, ${gitlabMergedRecently().length} gemerged`
+    + (unapproved ? ` · ${unapproved} ohne Approval` : '')
+    + (snapshot.truncated ? ' · GitLab-Antwort unvollständig' : '');
+}
+
 async function submitGitlabImport() {
   const field = document.getElementById('gitlabImportText');
   const text = (field ? field.value : '').trim();
@@ -10862,9 +10949,7 @@ async function submitGitlabImport() {
     const snapshot = await importGitlabJson(text);
     closeOverlay();
     render();
-    const unapproved = gitlabMergedRecently().filter(mr => !gitlabApprovalCount(mr)).length;
-    toast(`${gitlabOpenVisible().length} offen, ${gitlabMergedRecently().length} gemerged`
-      + (unapproved ? ` · ${unapproved} ohne Approval` : ''));
+    toast(gitlabImportSummary(snapshot));
   } catch (error) {
     toast(error.message || 'Einspielen fehlgeschlagen');
   }
@@ -12716,6 +12801,7 @@ function renderDashboardReviewAction() {
 const SYNC_STALE_HOURS = 8;
 
 const SYNC_ICONS = {
+  quick: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 0 0-15-4l-3 3m0-6v6h6M3 14a9 9 0 0 0 15 4l3-3m0 6v-6h-6"/></svg>',
   // Jira: zwei verschraenkte Rauten, angelehnt ans Logo
   jira: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z" opacity=".45"/><path d="M8 4.5 11.5 8 8 11.5 4.5 8z"/></svg>',
   // GitLab: Merge-Symbol, zwei Zweige laufen zusammen
@@ -12726,7 +12812,7 @@ function renderDashboardSyncButton(kind, label, generatedAt, onclick) {
   const ageHours = generatedAt ? (Date.now() - Date.parse(generatedAt)) / 3600000 : Infinity;
   const stale = !(ageHours < SYNC_STALE_HOURS);
   return `
-    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''} · I: Jira und GitLab nacheinander">
+    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''}">
       <span class="dashboard-sync-icon">${SYNC_ICONS[kind]}</span>
       <span>${label}</span>
       <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt).replace(/^vor /, '') : 'nie')}</span>
@@ -12741,7 +12827,12 @@ function renderDashboardSyncButtons() {
   const gitlab = gitlabSyncData || getGitlabGroupUrls().length
     ? renderDashboardSyncButton('gitlab', 'GitLab', gitlabSyncData && gitlabSyncData.generatedAt, 'openGitlabImport()')
     : '';
-  return jira + gitlab;
+  const quick = jira || gitlab
+    ? `<button type="button" class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-quick"
+        onclick="startQuickImport()" title="Schnellimport für Jira und GitLab" aria-label="Schnellimport für Jira und GitLab">
+        <span class="dashboard-sync-icon">${SYNC_ICONS.quick}</span>
+      </button>` : '';
+  return quick + jira + gitlab;
 }
 // ------------------------------------------------------------
 // TEAM — eine Zeile pro Person, Taste 1–9 klappt die Tickets auf
@@ -12768,7 +12859,11 @@ function toggleOverviewPerson(personId) {
   openOverviewPersonId = openOverviewPersonId === personId ? null : personId;
   const card = document.getElementById('overviewTeam');
   if (card) card.outerHTML = renderOverviewTeam();
-  if (openOverviewPersonId) document.querySelector('.ov-person.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const panel = card && document.querySelector('#overviewTeam .ov-person.is-open');
+  if (panel) {
+    panel.scrollIntoView({ block: 'nearest', behavior: motionReduced() ? 'instant' : 'smooth' });
+    if (!motionReduced()) panel.classList.add('is-revealing');
+  }
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -12830,9 +12925,8 @@ function overviewTeamEntries() {
 // Team als Leiste oben: eine Taste pro Person (1–9). Die Details erscheinen
 // erst auf Tastendruck in voller Breite unter der Leiste, so braucht die
 // Uebersicht keine zweite Spalte und passt auch auf schmale Bildschirme.
-function renderOverviewTeam() {
+function renderOverviewTeam(entries = overviewTeamEntries()) {
   const month = currentMonth();
-  const entries = overviewTeamEntries();
   if (openOverviewPersonId && !entries.some(e => e.person.id === openOverviewPersonId)) openOverviewPersonId = null;
   if (!entries.length) return '<div class="ov-team" id="overviewTeam"></div>';
   const chips = entries.map((entry, index) => {
@@ -12886,10 +12980,63 @@ function renderOverviewTeam() {
 // Die Uebersicht zeigt nur, was taeglich abgearbeitet wird: Posteingang
 // und Team. Meetings/Events (m), Merge Requests (r), Impact & Focus (i)
 // und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
+// Nur bekannte Termine und Aufträge. Die Anzahl ist keine Aufwandsschätzung.
+function briefMeeting(team) {
+  return team.map(e => e.nextOneOnOne).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+
+function renderBriefing(team) {
+  const today = todayStr();
+  const version = rrVersions().find(v => v.cutoff >= today);
+  const parts = [];
+  function add(key, action, title, detail, tone = '') {
+    parts.push(`<button type="button" class="brief-item" onclick="${action}" title="${esc(title + ' · ' + detail).replaceAll('"', '&quot;')}">
+      <kbd>${key}</kbd><span><strong>${esc(title)}</strong><small class="${tone}">${esc(detail)}</small></span>
+    </button>`);
+  }
+
+  const next = briefMeeting(team);
+  if (next) {
+    const prep = oneOnOneOpenPrepCount(next);
+    const carry = oneOnOneCarryover(next).openFollowUps.length;
+    add('M', 'openBriefMeeting()', meetingTitleText(next),
+      `${dayLabel(next.date)} · ${prep ? prep + (prep === 1 ? ' Punkt' : ' Punkte') : 'keine Punkte'}${carry ? ' · ' + carry + (carry === 1 ? ' Follow-up' : ' Follow-ups') : ''}`);
+  }
+
+  // Früheste Abwesenheit mit offenen Aufträgen der nächsten Version.
+  const gap = version && rrAbsenceRows([version]).find(r => r.open && r.block.start <= version.cutoff);
+  if (gap) {
+    const days = workdaysBetween(today, dateShift(gap.block.start, -1));
+    const when = gap.block.start <= today ? 'abwesend' : 'ab ' + dayLabel(gap.block.start) + ' weg';
+    add('v', "openSheet('presence')", gap.person.name.split(' ')[0] + ' ' + when,
+      gap.open + (gap.open === 1 ? ' Release-Auftrag' : ' Release-Aufträge') +
+      (gap.block.start > today ? ' · ' + days + ' WT bis dahin' : ' · bis ' + formatDateShort(gap.block.end)), 'brief-warn');
+  } else {
+    const parallel = team.filter(e => e.work?.active.length >= TB_WIP_LIMIT);
+    if (parallel.length) add('B', "navigate('planung')", 'Parallel in Arbeit',
+      parallel.map(e => e.person.name.split(' ')[0] + ' · ' + e.work.active.length).join(', '), 'brief-warn');
+  }
+
+  if (version) {
+    const risks = version.rows.filter(r => r.tone).length;
+    add('z', "openSheet('release')", (version.freeze ? 'Freeze ' : 'Release ') + version.name,
+      dayLabel(version.cutoff) + (jiraSyncData ? ' · ' + version.rows.length + ' offen' + (risks ? ' · ' + risks + ' mit Risiko' : '') : ' · ohne Jira-Daten'));
+  }
+  return parts.length ? `<div class="card brief">${parts.join('')}</div>` : '';
+}
+
+function openBriefMeeting() {
+  const next = briefMeeting(overviewTeamEntries());
+  if (next) openMeetingDetail(next.id);
+  else openSheet('meetings');
+}
+
 function renderReviews() {
+  const team = overviewTeamEntries();
   return `
     ${renderQuickAdd()}
-    ${renderOverviewTeam()}
+    ${renderOverviewTeam(team)}
+    ${renderBriefing(team)}
     <div class="ov-listwrap">${renderOverviewList()}</div>
     ${renderTriageStatus()}
     <div class="ov-links"><button type="button" class="ov-links-label" onclick="openSheet('links')" title="Links per Tastatur öffnen"><kbd>q</kbd> Links</button>${renderDashboardLinks()}</div>
@@ -13006,7 +13153,7 @@ const TRIAGE_RULES = {
 const TRIAGE_SETTING_ID = 'triage';
 const TRIAGE_GLYPH = { danger: '‼', warn: '!' };
 const TRIAGE_LABEL = {
-  BLK: 'blockiert', WIP: 'zu viel parallel', REL: 'Fix Version', FRZ: 'Freeze naht', MR: 'Review fehlt', CI: 'Pipeline rot',
+  BLK: 'blockiert', WIP: 'zu viele parallele Aufträge', REL: 'Freeze oder Release vorbei', FRZ: 'Freeze naht', MR: 'Review fehlt', CI: 'Pipeline rot',
   UNA: 'ohne Approval gemerged', ALT: 'lange in Arbeit', STL: 'ohne Bewegung', FRI: 'harte Frist', WRT: 'wartet / Frist abgelaufen',
 };
 
@@ -13295,7 +13442,7 @@ function triageKeysFor(entry) {
   } else if (entry.kind === 'todo') {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['S', 'später…'], ['d', 'weitergeben']);
   } else {
-    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken (urgiert)'], ['d', 'an jemand anderen']);
+    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken'], ['d', 'an jemand anderen']);
   }
   if (entry.person && entry.person.type !== 'kontakt') keys.push(['p', '1:1-Punkt']);
   // d und p brauchen die Erfassungszeile der Uebersicht.
@@ -13369,25 +13516,52 @@ function triagePersonLed(personId) {
 }
 
 // Nur die Liste neu zeichnen: schneller, und die Seite springt nicht.
-function rerenderTriage() {
+function rerenderTriage({ groupJump = false, repeat = false } = {}) {
   const list = document.getElementById('overviewList');
   if (!list) return render();
   list.outerHTML = renderOverviewList();
   const status = document.getElementById('triageStatus');
   if (status) status.outerHTML = renderTriageStatus();
-  document.querySelector('.ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+  const row = document.querySelector('#overviewList .ov-row.is-sel');
+  if (!row) return;
+  if (groupJump) {
+    const heading = row.closest('.ov-group')?.querySelector('.ov-group-head');
+    (heading || row).scrollIntoView({
+      block: 'start',
+      behavior: repeat || motionReduced() ? 'instant' : 'smooth',
+    });
+    return;
+  }
+  // Die klebende Tastenleiste kann bei schmalen Fenstern mehrzeilig sein.
+  const bar = document.getElementById('triageStatus');
+  row.style.scrollMarginBottom = `${(bar?.offsetHeight || 0) + 10}px`;
+  row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
-// Statuszeile unten (wie in Vim): Tasten fuer den gewaehlten Eintrag. Die
-// Zeilen selbst bleiben dadurch einzeilig und gleich hoch.
+// Gleiche Aktionen für Maus und Tastatur.
+const TRIAGE_ACTION_KEYS = {
+  '⏎': 'open', '⇧⏎': 'external', e: 'done', s: 'snooze', S: 'snoozePick',
+  t: 'todo', d: 'handoff', b: 'resolve', n: 'urge', p: 'point',
+};
+
 function triageKeysHtml(entry) {
-  return entry ? triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('') : '';
+  return triageKeysFor(entry).map(([key, label]) => `<button type="button" class="ov-menu-item"
+    onclick="triageAction('${TRIAGE_ACTION_KEYS[key]}')"><kbd>${esc(key)}</kbd>${esc(label)}</button>`).join('');
+}
+
+function triageStatusLabel(entry) {
+  if (entry.kind === 'waiting') {
+    if (entry.item.deadline && entry.tone === 'danger') return entry.item.date === todayStr() ? 'Frist heute' : 'Frist abgelaufen';
+    return entry.tone === 'warn' ? 'Rückmeldung ausständig' : 'Warte auf Antwort';
+  }
+  const label = TRIAGE_LABEL[entry.code] || (entry.kind === 'todo' ? 'Todo' : 'Hinweis');
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function renderTriageStatus() {
   const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
   return `<div class="ov-status" id="triageStatus">${entry
-    ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
+    ? `<span class="ov-status-what ${entry.tone ? 'is-' + entry.tone : ''}">${esc(triageStatusLabel(entry))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
     : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}
     <span class="ov-status-sync">${renderMonthCloseAction()}${renderDashboardSyncButtons()}</span></div>`;
 }
@@ -13408,7 +13582,7 @@ function setTriageSel(ref) {
   if (triageInSheet()) sheetSelRef = ref; else triageSelRef = ref;
 }
 
-function selectTriage(ref) {
+function selectTriage(ref, options) {
   if (triageInSheet()) {
     sheetSelRef = ref;
     refreshOpenSheet();
@@ -13416,7 +13590,7 @@ function selectTriage(ref) {
     return;
   }
   triageSelRef = ref;
-  rerenderTriage();
+  rerenderTriage(options);
 }
 
 function toggleTriageHandled() {
@@ -13427,6 +13601,14 @@ function toggleTriageHandled() {
 // --- Aktionen ---------------------------------------------------------------
 function triageSelected() {
   return triageList().find(e => e.sourceRef === triageSel()) || null;
+}
+
+function triageMoveGroup(delta, repeat = false) {
+  const groups = overviewGroups().filter(g => g.entries.length);
+  if (!groups.length) return;
+  const index = groups.findIndex(g => g.entries.some(e => e.sourceRef === triageSelRef));
+  const target = index < 0 ? 0 : (index + delta + groups.length) % groups.length;
+  selectTriage(groups[target].entries[0].sourceRef, { groupJump: true, repeat });
 }
 
 function triageMove(delta) {
@@ -13699,6 +13881,8 @@ function triageUndoLast() {
 function openTriageHelp() {
   const nav = [
     ['j / k   ↓ / ↑', 'nächster / vorheriger Eintrag'],
+    ['J / K', 'Übersicht: nächste / vorherige Gruppe'],
+    ['M', 'Übersicht: nächstes geplantes 1:1 öffnen'],
     ['g / G', 'erster / letzter Eintrag'],
     ['⏎', 'öffnen: Todo bzw. Auftrag mit Notizen und Verlauf'],
     ['⇧⏎', 'Jira bzw. GitLab im Browser'],
@@ -13709,7 +13893,6 @@ function openTriageHelp() {
     ['c', 'Team & Kontakte: tippen sucht, ⏎ legt an bzw. öffnet, ←/→ wechselt'],
     [',', 'Einstellungen: Theme, Backup, Import, Updates'],
     ['Tab', 'im Blatt: nächster Reiter'],
-    ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m', 'Meetings: Liste, ⏎ öffnet, / sucht in allen'],
     ['r / i', 'Merge Requests / Impact & Focus'],
     ['z', 'Release-Radar: was vor dem Freeze noch offen ist, wer fehlt'],
@@ -13770,17 +13953,11 @@ document.addEventListener('keydown', e => {
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
   // Erfassen laeuft ueber die Leertaste (quickadd.js): keine Taste hat zwei Bedeutungen.
   const map = {
+    J: () => triageMoveGroup(1, e.repeat), K: () => triageMoveGroup(-1, e.repeat),
+    M: openBriefMeeting,
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
     g: () => triageMove(-Infinity), G: () => triageMove(Infinity),
-    Enter: () => triageAction(e.shiftKey ? 'external' : 'open'),
-    e: () => triageAction('done'),
-    s: () => triageAction('snooze'), S: () => triageAction('snoozePick'),
-    d: () => triageAction('handoff'),
-    n: () => triageAction('urge'),
-    t: () => triageAction('todo'),
-    p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
-    b: () => triageAction('resolve'),
     u: () => triageAction('undo'),
     Delete: () => triageAction('delete'), Backspace: () => triageAction('delete'),
     a: () => toggleTriageHandled(),
@@ -13799,8 +13976,14 @@ document.addEventListener('keydown', e => {
     toggleOverviewPerson(openOverviewPersonId);
     return;
   }
-  if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
   if (e.key === 'Enter' && e.target.closest && e.target.closest('button, a')) return;
+  const action = TRIAGE_ACTION_KEYS[e.key === 'Enter' ? (e.shiftKey ? '⇧⏎' : '⏎') : e.key];
+  if (action) {
+    e.preventDefault();
+    if (action === 'point' && !triageSelected()) return toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p');
+    return triageAction(action);
+  }
+  if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
   e.preventDefault();
   map[e.key]();
 });
@@ -14546,7 +14729,7 @@ function onSheetFilterKey(e) {
 function sheetUpcoming() {
   const today = todayStr();
   return {
-    meetings: data.meetings.filter(m => m.type !== 'oneOnOne' && m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+    meetings: data.meetings.filter(m => m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
     markers: (data.markers || []).filter(m => m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
@@ -14937,7 +15120,85 @@ function moveDashboardLink(id, delta) {
   markSheetRow();
 }
 
-// I: Jira- und GitLab-Import nacheinander. Schliesst der Jira-Dialog (nach
+// Pro Schritt ein eigener Tastendruck für den neuen Browser-Tab.
+// Die Einzeldialoge bleiben für Status, Gruppen und Filter zuständig.
+function startQuickImport() {
+  const steps = [
+    { label: 'Jira', url: jiraQueryUrl(), load: importJiraJson, summary: jiraImportSummary },
+    { label: 'GitLab', url: gitlabQueryUrl(), load: importGitlabJson, summary: gitlabImportSummary },
+  ].filter(step => /^(?:https?:\/\/|blob:)/i.test(step.url));
+  if (!steps.length) return startCombinedImport();
+  showQuickImportStep(steps, 0);
+}
+
+function showQuickImportStep(steps, index) {
+  const step = steps[index];
+  const next = steps[index + 1];
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Schnellimport · ${index + 1} von ${steps.length}</span>
+      <button class="modal-close" aria-label="Schließen" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <form class="modal-body quick-import">
+      <label for="quickImportText">${step.label}-Antwort einfügen</label>
+      <div class="form-hint">Im neuen Tab alles kopieren und hier einfügen.
+        <a target="_blank" rel="noopener">Abfrage erneut öffnen</a>
+      </div>
+      <textarea class="form-textarea" id="quickImportText" rows="4" spellcheck="false"
+        placeholder="JSON aus ${step.label}" required></textarea>
+      <div role="alert" hidden></div>
+      <div class="quick-import-actions">
+        ${next ? '<button type="button" class="btn btn-secondary">Überspringen</button>' : ''}
+        <button type="submit" class="btn btn-primary">${next ? 'Weiter zu ' + next.label : 'Fertig'} · Enter</button>
+      </div>
+    </form>`;
+  const form = modal.querySelector('form');
+  const field = form.querySelector('textarea');
+  const link = form.querySelector('a');
+  const error = form.querySelector('[role="alert"]');
+  link.href = step.url;
+  link.onclick = () => field.focus();
+  field.focus();
+  if (next) form.querySelector('[type="button"]').onclick = () => showQuickImportStep(steps, index + 1);
+  field.onkeydown = e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (!e.repeat) form.requestSubmit();
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (field.readOnly) return;
+    error.hidden = true;
+    field.readOnly = true;
+    const buttons = form.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+      const snapshot = await step.load(field.value.trim());
+      field.value = '';
+      render();
+      toast(step.summary(snapshot));
+      // Während des Schreibens kann Esc den Dialog bereits geschlossen haben.
+      if (!isOverlayOpen() || !modal.contains(form)) return;
+      if (next) showQuickImportStep(steps, index + 1);
+      else closeOverlay();
+    } catch (err) {
+      field.readOnly = false;
+      buttons.forEach(b => b.disabled = false);
+      if (!isOverlayOpen() || !modal.contains(form)) return toast(err.message, 3500, 'error');
+      error.textContent = err.message || 'Einspielen fehlgeschlagen';
+      error.hidden = false;
+      field.focus();
+      field.select();
+    }
+  };
+  openOverlay();
+  modal.scrollTop = 0;
+  if (index) animateTabIn(form, 1);
+  link.click();
+}
+
+// Ohne konfigurierte Abfragen die vollständigen Dialoge öffnen. Schliesst der Jira-Dialog (nach
 // dem Einspielen oder mit Esc zum Ueberspringen), gleitet GitLab herein.
 function startCombinedImport() {
   const modal = document.getElementById('modal');
@@ -15078,8 +15339,88 @@ function refreshOpenSheet() {
   }
 }
 
-// Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
-// Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
+// Weitere Ziele der oberen Leiste. Die direkten Tasten
+// funktionieren auch dann, wenn die zugehörige Aktion im Menü steht.
+function overviewMore(label, content, note = '') {
+  return `<span class="ov-extra">
+    <button type="button" class="ov-menu-item ov-extra-toggle" aria-expanded="false"
+      onclick="toggleOverviewMore(this)">${esc(label)}${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>
+    <span class="ov-extra-panel" hidden>${content}</span>
+  </span>`;
+}
+
+function toggleOverviewMore(button) {
+  const panel = button.nextElementSibling;
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+  if (panel.hidden) return;
+  const rect = button.getBoundingClientRect();
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8));
+  panel.style.left = (left - rect.left) + 'px';
+  const up = rect.top > window.innerHeight - rect.bottom;
+  panel.classList.toggle('opens-up', up);
+  panel.style.maxHeight = Math.max(80, (up ? rect.top : window.innerHeight - rect.bottom) - 18) + 'px';
+}
+
+function closeOverviewMore() {
+  const button = document.querySelector('.ov-extra-toggle[aria-expanded="true"]');
+  if (button) toggleOverviewMore(button);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ov-extra-toggle[aria-expanded="true"]')) closeOverviewMore();
+}, true);
+window.addEventListener('resize', closeOverviewMore);
+window.addEventListener('keydown', e => {
+  const button = document.querySelector('.ov-extra-toggle[aria-expanded="true"]');
+  if (!button || ['Shift', 'Alt', 'Control', 'Meta', 'Tab', 'Enter'].includes(e.key)) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const items = [...button.nextElementSibling.querySelectorAll('button')];
+    const current = items.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? current + 1 : (current <= 0 ? items.length : current) - 1;
+    items[next % items.length].focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    button.focus({ preventScroll: true });
+  }
+  closeOverviewMore();
+}, true);
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.ov-extra')) closeOverviewMore();
+});
+
+function overviewMenuItem(key, label, note, onclick) {
+  return `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
+}
+
+function overviewPageItem(p) {
+  const pending = p.view === 'abschluss' && !shutdownDoneToday();
+  return overviewMenuItem(p.key, p.label, pending ? '•' : '', `navigate('${p.view}')`);
+}
+
+function overviewTimedItems() {
+  return PAGES.filter(p => p.when?.()).map(overviewPageItem).join('');
+}
+
+// Auch bei dauerhaft offenem Tab wechseln die Zeitfenster mittags und
+// um Mitternacht. Nur die beiden Kürzel ändern, damit Entwürfe bleiben.
+function scheduleOverviewTimes() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(now.getHours() < 12 ? 12 : 24, 0, 0, 0);
+  setTimeout(() => {
+    const slot = document.querySelector('#quickAdd .ov-timed');
+    if (slot) slot.innerHTML = overviewTimedItems();
+    scheduleOverviewTimes();
+  }, next - now);
+}
+scheduleOverviewTimes();
+
 function renderSheetMenu() {
   const today = todayStr();
   const { meetings } = sheetUpcoming();
@@ -15087,21 +15428,24 @@ function renderSheetMenu() {
   const away = data.persons.filter(p => p.type !== 'kontakt' && personAbsenceOnDate(p.id, today)).length;
   const team = data.persons.filter(p => p.type !== 'kontakt').length;
   const openMrs = gitlabSyncData ? gitlabOpenVisible().length : 0;
-  const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
+  const more = `
+    ${overviewMenuItem('i', 'Impact', '', "openSheet('impact')")}
+    ${overviewMenuItem('q', 'Links', '', "openSheet('links')")}
+    ${overviewMenuItem('c', 'Kontakte', '', "openSheet('team')")}
+    ${PAGES.filter(p => !p.full && !p.when).map(overviewPageItem).join('')}
+    ${overviewMenuItem(',', 'Einstellungen', window.pendingUpdate ? 'Update' : '', "openSheet('settings')")}
+    ${overviewMenuItem('?', 'Tastenkürzel', '', 'openTriageHelp()')}`;
   return `
     <span class="ov-menu">
-      ${item('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
-      ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
-      ${item('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
-      ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
-      ${item('z', 'Release', releaseRadarMenuNote(), "openSheet('release')")}
-      ${item('i', 'Impact', '', "openSheet('impact')")}
-      ${item('q', 'Links', '', "openSheet('links')")}
-      ${item('c', 'Kontakte', '', "openSheet('team')")}
+      ${overviewMenuItem('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
+      ${overviewMenuItem('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
+      ${overviewMenuItem('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
+      ${overviewMenuItem('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
+      ${overviewMenuItem('z', 'Release', releaseRadarMenuNote(), "openSheet('release')")}
+      ${PAGES.filter(p => p.full).map(overviewPageItem).join('')}
+      <span class="ov-timed">${overviewTimedItems()}</span>
       <span class="ov-menu-sep" aria-hidden="true"></span>
-      ${PAGES.filter(p => !p.when || p.when()).map(p => item(p.key, p.label, p.view === 'abschluss' && !shutdownDoneToday() ? '•' : '', `navigate('${p.view}')`)).join('')}
-      ${item(',', '', window.pendingUpdate ? '•' : '', "openSheet('settings')")}
-      ${item('?', '', '', 'openTriageHelp()')}
+      ${overviewMore('Mehr', more, window.pendingUpdate ? '•' : '')}
     </span>`;
 }
 
@@ -15145,7 +15489,6 @@ document.addEventListener('keydown', e => {
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
     }
   }
-  if (e.key === 'I' && !isOverlayOpen()) { e.preventDefault(); startCombinedImport(); return; }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {
@@ -15862,7 +16205,7 @@ function restoreMeetingSearchFocus() {
 // Shift+Enter zeigt alle Treffer statt der ersten je Gruppe, Esc schliesst.
 
 const SPOT_LIMIT = 6;
-const spotState = { query: '', index: 0, all: false };
+const spotState = { query: '', index: 0, all: false, originalTheme: null };
 
 function spotResults(raw) {
   const query = raw.trim().toLocaleLowerCase('de-AT');
@@ -15870,7 +16213,7 @@ function spotResults(raw) {
   const today = todayStr();
   const groups = [];
   const limit = spotState.all ? Infinity : SPOT_LIMIT;
-  const add = (label, rows) => { if (rows.length) groups.push({ label, rows: rows.slice(0, limit), more: Math.max(0, rows.length - limit) }); };
+  const add = (label, rows, max = limit) => { if (rows.length) groups.push({ label, rows: rows.slice(0, max), more: Math.max(0, rows.length - max) }); };
 
   // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
   const places = [
@@ -15878,6 +16221,11 @@ function spotResults(raw) {
     ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Taste ${k}`, open: () => openSheet(sh.id) })),
   ];
   add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
+
+  if (query.length >= 3) {
+    add('Farbschema', THEMES.filter(id => ('theme ' + THEME_LABELS[id]).includes(query))
+      .map(id => ({ code: 'UI', theme: id, title: THEME_LABELS[id], meta: 'Vorschau · Enter übernimmt · Esc verwirft', open: () => setTheme(id) })), THEMES.length);
+  }
 
   add('Personen', data.persons.filter(p => personMatchesQuery(p, query))
     .sort((a, b) => a.name.localeCompare(b.name, 'de-AT'))
@@ -15980,7 +16328,7 @@ function renderSpotResults() {
         const idx = i++;
         return `
         <div class="ov-row spot-row${idx === spotState.index ? ' is-sel' : ''}${r.tone ? ' is-' + r.tone : ''}${r.done ? ' is-handled' : ''}" data-idx="${idx}"
-          onmousemove="spotHover(${idx})" onclick="spotOpen(${idx})">
+          ${r.theme ? `data-spot-theme="${r.theme}"` : ''} onmousemove="spotHover(${idx})" onclick="spotOpen(${idx})">
           <span class="ov-sig">${esc(r.code)}</span>
           ${r.person ? personAvatar(r.person, 'sm') : '<span class="ov-noavatar"></span>'}
           <div class="ov-main">
@@ -16009,6 +16357,7 @@ function openSpotlight(prefill = '') {
     <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><button type="button" class="spot-foot-btn" onmousedown="event.preventDefault()" onclick="spotShowAll()"><kbd>⇧⏎</kbd> alle Treffer zeigen</button></div>`;
   openOverlay();
   modal.classList.add('modal-spot');
+  previewSpotTheme();
   setTimeout(() => document.getElementById('spotInput')?.focus(), 0);
 }
 
@@ -16016,10 +16365,25 @@ function isSpotlightOpen() {
   return isOverlayOpen() && document.getElementById('modal').classList.contains('modal-spot');
 }
 
+// Das tatsächlich sichtbare Theme merken, auch wenn localStorage gesperrt ist.
+function previewSpotTheme() {
+  const theme = document.querySelector('#spotResults .spot-row.is-sel')?.dataset.spotTheme;
+  if (!theme) return restoreSpotTheme();
+  spotState.originalTheme ??= document.body.getAttribute('data-theme');
+  displayTheme(theme);
+}
+
+function restoreSpotTheme() {
+  if (!spotState.originalTheme) return;
+  displayTheme(spotState.originalTheme);
+  spotState.originalTheme = null;
+}
+
 function spotRefresh() {
   const el = document.getElementById('spotResults');
   if (el) el.innerHTML = renderSpotResults();
-  document.querySelector('.spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+  previewSpotTheme();
+  document.querySelector('#spotResults .spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
 }
 
 function spotShowAll() {
@@ -16032,11 +16396,13 @@ function spotHover(idx) {
   if (spotState.index === idx) return;
   spotState.index = idx;
   document.querySelectorAll('.spot-row').forEach(r => r.classList.toggle('is-sel', Number(r.dataset.idx) === idx));
+  previewSpotTheme();
 }
 
 function spotOpen(idx) {
   const row = spotFlat()[idx];
   if (!row) return;
+  if (row.theme) spotState.originalTheme = null;
   closeOverlay();
   row.open();
 }
@@ -17786,6 +18152,7 @@ function isOverlayOpen() {
 // Schliessen dorthin zurueck.
 let overlayReturn = null;
 function closeOverlay() {
+  if (typeof restoreSpotTheme === 'function') restoreSpotTheme();
   if (!overlayReturn && typeof ghostOverlay === 'function') ghostOverlay();
   else overlayCloseInstant = false;
   document.getElementById('overlay').classList.remove('open', 'overlay-drawer', 'is-tab-open');
@@ -20773,16 +21140,22 @@ function animateTabIn(el, dir) {
 function getSavedTheme() {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return THEMES.includes(t) ? t : 'blackberry';
+    return THEMES.includes(t) ? t : DEFAULT_THEME;
   } catch {
-    return 'blackberry';
+    return DEFAULT_THEME;
   }
 }
 
-function applyTheme(theme) {
-  const next = THEMES.includes(theme) ? theme : 'blackberry';
+function displayTheme(theme) {
+  const next = THEMES.includes(theme) ? theme : DEFAULT_THEME;
+  if (next === 'matrix') initMatrixRain();
   document.body.setAttribute('data-theme', next);
   updateThemeMenuSelection(next);
+  return next;
+}
+
+function applyTheme(theme) {
+  const next = displayTheme(theme);
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {}
@@ -20808,7 +21181,7 @@ function renderThemeMenu() {
 
 function settingsMenuHtml() {
   const themeOptions = THEMES.map(theme => {
-    const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS.light;
+    const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS[DEFAULT_THEME];
     const label = THEME_LABELS[theme] || theme;
     return `
       <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-option="${theme}" onclick="setTheme('${theme}')" style="--theme-swatch-bg:${bg};--theme-swatch-accent:${accent};">
@@ -20930,32 +21303,43 @@ function initThemeEasterEggs() {
   if (themeEasterEggsReady) return;
   themeEasterEggsReady = true;
 
-  const layer = document.createElement('div');
-  layer.className = 'hyrule-easter-eggs';
-  layer.id = 'hyruleEasterEggs';
-  layer.setAttribute('aria-hidden', 'true');
-  layer.innerHTML = `
-    <div class="hyrule-triforce" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
-  `;
-  document.body.appendChild(layer);
-
-  const popLayer = document.createElement('div');
-  popLayer.className = 'pop-theme-easter-eggs';
-  popLayer.setAttribute('aria-hidden', 'true');
-  popLayer.innerHTML = `
+  const scenery = document.createElement('div');
+  scenery.className = 'theme-scenery';
+  scenery.setAttribute('aria-hidden', 'true');
+  scenery.innerHTML = `
     <div class="starfox-space">
       <span class="starfox-stars starfox-stars-far"></span>
       <span class="starfox-stars starfox-stars-near"></span>
+      <span class="starfox-planet"></span>
     </div>
+    <div class="matrix-rain"></div>
     <div class="starfox-target-burst" id="starfoxTargetBurst">
       <span class="starfox-target-ring"></span>
     </div>
   `;
-  document.body.appendChild(popLayer);
+  document.body.appendChild(scenery);
 
   document.addEventListener('click', triggerStarfoxTargetShot, true);
+}
+
+// Einmalig beim ersten Aufruf. CSS bewegt nur die Spalten am Rand.
+function initMatrixRain() {
+  const rain = document.querySelector('.matrix-rain');
+  if (!rain || rain.childElementCount) return;
+  const alphabet = Array.from('0123456789ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎABCDEF');
+  for (let i = 0; i < 48; i++) {
+    const column = document.createElement('span');
+    const speed = 16 + (i * 7) % 17;
+    const edge = i % 2 ? 'right' : 'left';
+    column.style[edge] = (Math.floor(i / 2) * 17 + 3) + 'px';
+    column.style.setProperty('--rest', (i * 37 % 105 - 35) + 'vh');
+    column.style.animationDuration = speed + 's';
+    column.style.animationDelay = -(i * .618 % 1) * speed + 's';
+    column.style.opacity = String(.2 + (i * 11 % 7) * .075);
+    column.textContent = Array.from({ length: 19 + i * 7 % 23 },
+      () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('\n');
+    rain.appendChild(column);
+  }
 }
 
 function triggerStarfoxTargetShot(event) {
@@ -20994,6 +21378,7 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
+    if (isSpotlightOpen()) closeOverlay();
     // Offenes Capture nicht neu aufbauen (Text waere weg), sondern Modus weiterschalten
     if (isCaptureOpen()) cycleCaptureMode();
     else openCapture(e.shiftKey ? { captureMode: 'teammate' } : {});

@@ -2,7 +2,7 @@
    Glas Nacht: dunkle Variante von Glas (Form und Regeln aus glass.css),
    fuer abends. Eigene Palette, keine fremden Assets.
    ------------------------------------------------------------ */
-body[data-theme="glass-night"] {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) {
   --bg: #10131a;
   --bg-elev: rgba(255, 255, 255, 0.07);
   --surface: rgba(255, 255, 255, 0.07);
@@ -85,7 +85,7 @@ body[data-theme="glass-night"] {
   --shadow-popover: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
 
-body[data-theme="glass-night"] {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) {
   color-scheme: dark;
   background-color: var(--bg);
   background-image:
@@ -94,30 +94,30 @@ body[data-theme="glass-night"] {
     radial-gradient(1000px 800px at 85% 110%, rgba(200, 110, 80, 0.22), transparent 60%),
     radial-gradient(900px 700px at 0% 100%, rgba(40, 150, 140, 0.22), transparent 60%);
 }
-body[data-theme="glass-night"] ::selection { color: #fff; background: #3b7be0; }
-body[data-theme="glass-night"] .modal { background: rgba(28, 32, 42, 0.78); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-popover); }
-body[data-theme="glass-night"] .modal .card { background: rgba(255, 255, 255, 0.05); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 14px rgba(0, 0, 0, 0.25); }
-body[data-theme="glass-night"] :is(.overlay, .ps-scrim) { background: rgba(8, 10, 16, 0.5); }
-body[data-theme="glass-night"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) ::selection { color: #fff; background: #3b7be0; }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .modal { background: rgba(28, 32, 42, 0.78); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, var(--shadow-popover); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .modal .card { background: rgba(255, 255, 255, 0.05); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 14px rgba(0, 0, 0, 0.25); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.overlay, .ps-scrim) { background: rgba(8, 10, 16, 0.5); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
   color: #e6eaf2;
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
 }
-body[data-theme="glass-night"] .ov-row.is-sel,
-body[data-theme="glass-night"] #modal.modal-sheet .is-kbd-sel {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-row.is-sel,
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) #modal.modal-sheet .is-kbd-sel {
   background: rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(91, 157, 255, 0.5);
 }
-body[data-theme="glass-night"] .ov-row:not(.is-sel):hover,
-body[data-theme="glass-night"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.07); }
-body[data-theme="glass-night"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 2px rgba(91, 157, 255, 0.5), var(--shadow-card); }
-body[data-theme="glass-night"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) {
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-row:not(.is-sel):hover,
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.07); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .ov-chip.is-open { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 2px rgba(91, 157, 255, 0.5), var(--shadow-card); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"], textarea, select) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.14);
   color: var(--text);
 }
-body[data-theme="glass-night"] .toast { background: rgba(30, 34, 44, 0.85); }
+body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) .toast { background: rgba(30, 34, 44, 0.85); }
 @media (prefers-reduced-transparency: reduce) {
-  body[data-theme="glass-night"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #1b1f27; }
+  body:is([data-theme="glass-night"], [data-theme="glass-fjord"]) :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #1b1f27; }
 }

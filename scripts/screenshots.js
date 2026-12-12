@@ -27,15 +27,15 @@ const files = {
 
 // Jeder Screenshot: Theme, Ansicht, optional Vorbereitung im Browser.
 const shots = [
-  { name: 'dashboard', theme: 'blackberry', view: 'reviews' },
-  { name: 'planner', theme: 'blackberry', view: 'planung', height: 1020 },
-  { name: 'one-on-one', theme: 'blackberry', view: 'reviews', prepare: 'openOneOnOne' },
-  { name: 'standup', theme: 'blackberry', view: 'reviews', prepare: 'openStandup' },
-  { name: 'team', theme: 'blackberry', view: 'team' },
-  { name: 'weekly', theme: 'blackberry', view: 'woche' },
-  { name: 'shutdown', theme: 'blackberry', view: 'abschluss', prepare: 'fillShutdown' },
+  { name: 'dashboard', theme: 'mica', view: 'reviews' },
+  { name: 'planner', theme: 'mica', view: 'planung', height: 1020 },
+  { name: 'one-on-one', theme: 'mica', view: 'reviews', prepare: 'openOneOnOne' },
+  { name: 'standup', theme: 'mica', view: 'reviews', prepare: 'openStandup' },
+  { name: 'team', theme: 'mica', view: 'team' },
+  { name: 'weekly', theme: 'mica', view: 'woche' },
+  { name: 'shutdown', theme: 'mica', view: 'abschluss', prepare: 'fillShutdown' },
 ];
-const THEME_GRID = ['blackberry', 'glass', 'glass-night', 'switch2', 'hyrule', 'starfox', 'matrix'];
+const THEME_GRID = ['mica', 'glass', 'glass-night', 'glass-dune', 'glass-fjord', 'hyrule', 'starfox', 'matrix'];
 
 const prepares = {
   openOneOnOne: () => {

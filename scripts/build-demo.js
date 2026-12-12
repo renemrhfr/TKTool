@@ -50,7 +50,6 @@ function demoBoot() {
     ls.set(KEY, JSON.stringify({ today, build: '__DEMO_BUILD__', files: Object.fromEntries(dir.files) }));
   };
   window.resetDemo = () => { ls.del(KEY); location.reload(); };
-  if (!ls.get('tktool-theme')) ls.set('tktool-theme', 'blackberry');
   if (!ls.get('tktool-jira-base')) ls.set('tktool-jira-base', 'https://jira.example.com');
   if (!ls.get('tktool-gitlab-groups') && !ls.get('tktool-gitlab-group')) {
     ls.set('tktool-gitlab-groups', JSON.stringify(['https://gitlab.example.com/tk', 'https://gitlab.example.com/plattform']));
@@ -84,12 +83,56 @@ function demoHandles() {
   pickDataDirectory = async () => window.__mockDir;
 }
 
+// Lokale Antwort-Tabs für die Demo. Auch der Schnellimport durchläuft damit
+// dieselben Parser und Schreibpfade wie der Import im Datenordner.
+function demoQueries() {
+  const jira = JSON.parse(window.__mockDir.files.get('jira-tickets.json'));
+  const gitlab = JSON.parse(window.__mockDir.files.get('gitlab-mrs.json'));
+  const tab = obj => URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'text/plain;charset=utf-8' }));
+  const status = (name, key) => ({ name, statusCategory: { key } });
+  const issues = new Map();
+  function add(ticket, accountId) {
+    const t = { ...jira.refs[ticket.key], ...ticket };
+    issues.set(t.key, { key: t.key, fields: {
+      summary: t.summary, updated: t.updated, assignee: { accountId },
+      status: status(t.status, t.statusCategory), priority: { name: t.priority },
+      issuetype: { name: t.type, subtask: !!t.subtask }, fixVersions: t.fixVersions,
+      parent: t.parentKey ? { key: t.parentKey, fields: {
+        summary: t.parentSummary, status: status(t.parentStatus, t.parentStatusCategory),
+      } } : null,
+    } });
+  }
+  for (const key of Object.keys(jira.refs)) add({ key }, null);
+  for (const [id, tickets] of Object.entries(jira.assignees)) tickets.forEach(t => add(t, id));
+  const list = rows => ({ nodes: rows.map(m => ({
+    ...m, webUrl: m.url, project: { path: m.project }, mergeUser: m.mergedBy,
+    headPipeline: { status: m.pipeline }, approvedBy: { nodes: m.approvedBy.map(username => ({ username })) },
+  })) });
+  const jiraTab = tab({ issues: [...issues.values()] });
+  const gitlabTab = tab({ data: { g0: { open: list(gitlab.open), merged: list(gitlab.merged) } } });
+  jiraQueryUrl = () => jiraTab;
+  gitlabQueryUrl = () => gitlabTab;
+}
+
 const banner = `
-<div id="demoBanner" style="position:fixed;left:10px;bottom:10px;z-index:250;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0;
-  padding:6px 10px;border-radius:6px;font:12px/1.3 system-ui,sans-serif;background:rgba(20,24,30,.82);color:#e8edf2">
+<style>
+  #demoBanner { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+    padding:6px 12px; font:12px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text-secondary);
+    border-bottom:1px solid var(--border); }
+  #demoBanner button { font:inherit; color:inherit; background:none; border:1px solid var(--border);
+    border-radius:6px; padding:3px 9px; cursor:pointer; }
+  #demoBanner button:hover, #demoBanner button.active { background:var(--accent-light); color:var(--accent); }
+</style>
+<div id="demoBanner">
   <span>Demo-Daten</span>
-  <button type="button" onclick="resetDemo()" style="font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.35);
-    border-radius:4px;padding:2px 8px;cursor:pointer">zur&uuml;cksetzen</button>
+  <button type="button" data-theme-option="hyrule" onclick="setTheme('hyrule')">Hyrule</button>
+  <button type="button" data-theme-option="starfox" onclick="setTheme('starfox')">Starfox</button>
+  <button type="button" data-theme-option="matrix" onclick="setTheme('matrix')">Matrix</button>
+  <button type="button" data-theme-option="mica" onclick="setTheme('mica')">Mica</button>
+  <button type="button" data-theme-option="glass-fjord" onclick="setTheme('glass-fjord')">Glas Fjord</button>
+  <button type="button" data-theme-option="glass-dune" onclick="setTheme('glass-dune')">Glas Düne</button>
+  <span>J / K Gruppen wechseln</span>
+  <button type="button" onclick="resetDemo()">Zurücksetzen</button>
 </div>
 `;
 
@@ -106,9 +149,10 @@ html = html.replace(/<script\s+src=["']([^"']+)["']>\s*<\/script>/g, (_, src) =>
   }
   out += `<script data-source="${src}">\n${read(src)}\n</script>`;
   if (/js\/data\.js$/.test(src)) out += `\n<script data-source="demo">(${demoHandles})();</script>`;
+  if (src.endsWith('/sheets.js')) out += `\n<script data-source="demo">(${demoQueries})();</script>`;
   return out;
 });
-html = html.replace('<title>TKTool</title>', '<title>TKTool Demo</title>').replace(/<\/body>/, `${banner}\n</body>`);
+html = html.replace('<title>TKTool</title>', '<title>TKTool Demo</title>').replace('<main class="main"', `${banner}\n<main class="main"`);
 
 fs.writeFileSync(outputPath, html);
 console.log(`Demo nach ${path.relative(process.cwd(), outputPath)} geschrieben`);

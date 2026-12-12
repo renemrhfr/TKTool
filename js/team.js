@@ -147,27 +147,31 @@ function reopenJiraImportKeepingDraft() {
   if (restored && draft) restored.value = draft;
 }
 
+function jiraImportSummary(snapshot) {
+  const count = Object.values(snapshot.assignees || {}).reduce((sum, list) => sum + list.length, 0);
+  const d = snapshot.diff || {};
+  const parts = [];
+  if (d.added) parts.push(`${d.added} neu`);
+  if (d.retitled) parts.push(`${d.retitled} umbenannt`);
+  if (d.restatused) parts.push(`${d.restatused} Status`);
+  if (d.gone) parts.push(`${d.gone} weg`);
+  const summary = d.first
+    ? `${count} Tickets eingespielt`
+    : parts.length
+      ? `${parts.join(', ')} (${count} Tickets)`
+      : `Keine Änderungen (${count} Tickets)`;
+  return snapshot.truncated ? `${summary} — Jira hat mehr, als in eine Antwort passt` : summary;
+}
+
 async function submitJiraImport() {
   const field = document.getElementById('jiraImportText');
   const text = (field ? field.value : '').trim();
   if (!text) return;
   try {
     const snapshot = await importJiraJson(text);
-    const count = Object.values(snapshot.assignees || {}).reduce((sum, list) => sum + list.length, 0);
     closeOverlay();
     render();
-    const d = snapshot.diff || {};
-    const parts = [];
-    if (d.added) parts.push(`${d.added} neu`);
-    if (d.retitled) parts.push(`${d.retitled} umbenannt`);
-    if (d.restatused) parts.push(`${d.restatused} Status`);
-    if (d.gone) parts.push(`${d.gone} weg`);
-    const summary = d.first
-      ? `${count} Tickets eingespielt`
-      : parts.length
-        ? `${parts.join(', ')} (${count} Tickets)`
-        : `Keine Änderungen (${count} Tickets)`;
-    toast(snapshot.truncated ? `${summary} — Jira hat mehr, als in eine Antwort passt` : summary);
+    toast(jiraImportSummary(snapshot));
   } catch (error) {
     toast(error.message || 'Einspielen fehlgeschlagen');
   }

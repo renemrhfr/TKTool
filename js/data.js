@@ -1,7 +1,7 @@
 // ============================================================
 // DATA LAYER — File System Access API
 // ============================================================
-const APP_VERSION = '1.0.166';
+const APP_VERSION = '1.0.167';
 const DATA_FILENAME = 'tktool-data.json';
 const JIRA_SYNC_FILENAME = 'jira-tickets.json';
 const JIRA_QUERY_MAX_RESULTS = 100;
@@ -40,32 +40,36 @@ const GRAVE_GRACE_DAYS = 90;
 const DEVICE_ACTIVE_DAYS = 90;
 const DEVICE_TOUCH_HOURS = 6;
 const DEVICES_SETTING_ID = 'devices';
+const DEFAULT_THEME = 'mica';
 const THEMES = [
-  'blackberry',
+  DEFAULT_THEME,
   'glass',
   'glass-night',
-  'switch2',
+  'glass-dune',
+  'glass-fjord',
   'hyrule',
   'starfox',
   'matrix',
 ];
 const THEME_LABELS = {
-  blackberry: 'blackberry',
+  mica: 'mica',
   glass: 'glas',
   'glass-night': 'glas nacht',
-  switch2: 'switch 2',
+  'glass-dune': 'glas düne',
+  'glass-fjord': 'glas fjord',
   hyrule: 'hyrule',
   starfox: 'starfox',
   matrix: 'matrix',
 };
 const THEME_COLORS = {
-  blackberry: ['#e9edf1', '#1f74c9'],
+  mica: ['#e5efff', '#005eb8'],
   glass: ['#dfe7f7', '#2f7cf6'],
   'glass-night': ['#1b1f27', '#5b9dff'],
-  switch2: ['#eef0f3', '#1f2024'],
-  hyrule: ['#f4f0df', '#3f7752'],
-  starfox: ['#07111d', '#2a7ba2'],
-  matrix: ['#030703', '#38b84a'],
+  'glass-dune': ['#f5eadd', '#ae4827'],
+  'glass-fjord': ['#10272f', '#69e4cd'],
+  hyrule: ['#dce6db', '#056350'],
+  starfox: ['#060e21', '#65e8ff'],
+  matrix: ['#030d0b', '#66ffa6'],
 };
 
 // Surface runtime failures in the app as well as in DevTools. This is

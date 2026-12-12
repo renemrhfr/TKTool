@@ -148,6 +148,7 @@ function renderDashboardReviewAction() {
 const SYNC_STALE_HOURS = 8;
 
 const SYNC_ICONS = {
+  quick: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 0 0-15-4l-3 3m0-6v6h6M3 14a9 9 0 0 0 15 4l3-3m0 6v-6h-6"/></svg>',
   // Jira: zwei verschraenkte Rauten, angelehnt ans Logo
   jira: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z" opacity=".45"/><path d="M8 4.5 11.5 8 8 11.5 4.5 8z"/></svg>',
   // GitLab: Merge-Symbol, zwei Zweige laufen zusammen
@@ -158,7 +159,7 @@ function renderDashboardSyncButton(kind, label, generatedAt, onclick) {
   const ageHours = generatedAt ? (Date.now() - Date.parse(generatedAt)) / 3600000 : Infinity;
   const stale = !(ageHours < SYNC_STALE_HOURS);
   return `
-    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''} · I: Jira und GitLab nacheinander">
+    <button class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-${kind} ${stale ? 'dashboard-sync-stale' : ''}" onclick="${onclick}" title="${label}-Stand aktualisieren${stale ? ` (älter als ${SYNC_STALE_HOURS} Stunden)` : ''}">
       <span class="dashboard-sync-icon">${SYNC_ICONS[kind]}</span>
       <span>${label}</span>
       <span class="dashboard-sync-age">${esc(generatedAt ? agoLabel(generatedAt).replace(/^vor /, '') : 'nie')}</span>
@@ -173,7 +174,12 @@ function renderDashboardSyncButtons() {
   const gitlab = gitlabSyncData || getGitlabGroupUrls().length
     ? renderDashboardSyncButton('gitlab', 'GitLab', gitlabSyncData && gitlabSyncData.generatedAt, 'openGitlabImport()')
     : '';
-  return jira + gitlab;
+  const quick = jira || gitlab
+    ? `<button type="button" class="btn btn-secondary btn-sm dashboard-review-action dashboard-sync dashboard-sync-quick"
+        onclick="startQuickImport()" title="Schnellimport für Jira und GitLab" aria-label="Schnellimport für Jira und GitLab">
+        <span class="dashboard-sync-icon">${SYNC_ICONS.quick}</span>
+      </button>` : '';
+  return quick + jira + gitlab;
 }
 // ------------------------------------------------------------
 // TEAM — eine Zeile pro Person, Taste 1–9 klappt die Tickets auf
@@ -200,7 +206,11 @@ function toggleOverviewPerson(personId) {
   openOverviewPersonId = openOverviewPersonId === personId ? null : personId;
   const card = document.getElementById('overviewTeam');
   if (card) card.outerHTML = renderOverviewTeam();
-  if (openOverviewPersonId) document.querySelector('.ov-person.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const panel = card && document.querySelector('#overviewTeam .ov-person.is-open');
+  if (panel) {
+    panel.scrollIntoView({ block: 'nearest', behavior: motionReduced() ? 'instant' : 'smooth' });
+    if (!motionReduced()) panel.classList.add('is-revealing');
+  }
 }
 
 // Vorschau statt Rueckschau: bei woechentlichem Rhythmus ist "wann war das
@@ -262,9 +272,8 @@ function overviewTeamEntries() {
 // Team als Leiste oben: eine Taste pro Person (1–9). Die Details erscheinen
 // erst auf Tastendruck in voller Breite unter der Leiste, so braucht die
 // Uebersicht keine zweite Spalte und passt auch auf schmale Bildschirme.
-function renderOverviewTeam() {
+function renderOverviewTeam(entries = overviewTeamEntries()) {
   const month = currentMonth();
-  const entries = overviewTeamEntries();
   if (openOverviewPersonId && !entries.some(e => e.person.id === openOverviewPersonId)) openOverviewPersonId = null;
   if (!entries.length) return '<div class="ov-team" id="overviewTeam"></div>';
   const chips = entries.map((entry, index) => {
@@ -318,10 +327,63 @@ function renderOverviewTeam() {
 // Die Uebersicht zeigt nur, was taeglich abgearbeitet wird: Posteingang
 // und Team. Meetings/Events (m), Merge Requests (r), Impact & Focus (i)
 // und Anwesenheit (v) sind eine Taste weg (js/sheets.js, js/presence.js).
+// Nur bekannte Termine und Aufträge. Die Anzahl ist keine Aufwandsschätzung.
+function briefMeeting(team) {
+  return team.map(e => e.nextOneOnOne).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+
+function renderBriefing(team) {
+  const today = todayStr();
+  const version = rrVersions().find(v => v.cutoff >= today);
+  const parts = [];
+  function add(key, action, title, detail, tone = '') {
+    parts.push(`<button type="button" class="brief-item" onclick="${action}" title="${esc(title + ' · ' + detail).replaceAll('"', '&quot;')}">
+      <kbd>${key}</kbd><span><strong>${esc(title)}</strong><small class="${tone}">${esc(detail)}</small></span>
+    </button>`);
+  }
+
+  const next = briefMeeting(team);
+  if (next) {
+    const prep = oneOnOneOpenPrepCount(next);
+    const carry = oneOnOneCarryover(next).openFollowUps.length;
+    add('M', 'openBriefMeeting()', meetingTitleText(next),
+      `${dayLabel(next.date)} · ${prep ? prep + (prep === 1 ? ' Punkt' : ' Punkte') : 'keine Punkte'}${carry ? ' · ' + carry + (carry === 1 ? ' Follow-up' : ' Follow-ups') : ''}`);
+  }
+
+  // Früheste Abwesenheit mit offenen Aufträgen der nächsten Version.
+  const gap = version && rrAbsenceRows([version]).find(r => r.open && r.block.start <= version.cutoff);
+  if (gap) {
+    const days = workdaysBetween(today, dateShift(gap.block.start, -1));
+    const when = gap.block.start <= today ? 'abwesend' : 'ab ' + dayLabel(gap.block.start) + ' weg';
+    add('v', "openSheet('presence')", gap.person.name.split(' ')[0] + ' ' + when,
+      gap.open + (gap.open === 1 ? ' Release-Auftrag' : ' Release-Aufträge') +
+      (gap.block.start > today ? ' · ' + days + ' WT bis dahin' : ' · bis ' + formatDateShort(gap.block.end)), 'brief-warn');
+  } else {
+    const parallel = team.filter(e => e.work?.active.length >= TB_WIP_LIMIT);
+    if (parallel.length) add('B', "navigate('planung')", 'Parallel in Arbeit',
+      parallel.map(e => e.person.name.split(' ')[0] + ' · ' + e.work.active.length).join(', '), 'brief-warn');
+  }
+
+  if (version) {
+    const risks = version.rows.filter(r => r.tone).length;
+    add('z', "openSheet('release')", (version.freeze ? 'Freeze ' : 'Release ') + version.name,
+      dayLabel(version.cutoff) + (jiraSyncData ? ' · ' + version.rows.length + ' offen' + (risks ? ' · ' + risks + ' mit Risiko' : '') : ' · ohne Jira-Daten'));
+  }
+  return parts.length ? `<div class="card brief">${parts.join('')}</div>` : '';
+}
+
+function openBriefMeeting() {
+  const next = briefMeeting(overviewTeamEntries());
+  if (next) openMeetingDetail(next.id);
+  else openSheet('meetings');
+}
+
 function renderReviews() {
+  const team = overviewTeamEntries();
   return `
     ${renderQuickAdd()}
-    ${renderOverviewTeam()}
+    ${renderOverviewTeam(team)}
+    ${renderBriefing(team)}
     <div class="ov-listwrap">${renderOverviewList()}</div>
     ${renderTriageStatus()}
     <div class="ov-links"><button type="button" class="ov-links-label" onclick="openSheet('links')" title="Links per Tastatur öffnen"><kbd>q</kbd> Links</button>${renderDashboardLinks()}</div>

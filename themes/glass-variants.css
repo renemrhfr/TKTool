@@ -1,0 +1,74 @@
+/* Gleiche Glasflächen, ruhigere Hintergründe und eine klare Auswahlkante. */
+body[data-theme="glass-dune"] {
+  --bg: #f2eade;
+  --text: #302821;
+  --text-secondary: #584e46;
+  --text-muted: #71635b;
+  --accent: #ae4827;
+  --accent-hover: #913618;
+  --accent-light: #fae3d6;
+  --warning: #925409;
+  --danger: #bb3036;
+  --success: #227152;
+  --border: #69452c29;
+  --glass: #fffcf5b5;
+  --glass-strong: #fffcf5ed;
+  --glass-edge: #fffdf6de;
+  --shadow-card: inset 0 1px #fff9, 0 5px 22px #62340e0b;
+  --focus-fill: #fff1e5;
+  --key-fill: #fffaf3;
+  background-image:
+    radial-gradient(ellipse at 2% 5%, #ebae8fb8, transparent 48%),
+    radial-gradient(ellipse at 95% 100%, #afc8b7b3, transparent 52%),
+    linear-gradient(128deg, #f8eddb, #eadbce 58%, #edeae2);
+}
+body[data-theme="glass-fjord"] {
+  --bg: #081820;
+  --text: #f0fafb;
+  --text-secondary: #c1d5da;
+  --text-muted: #a0b9c1;
+  --accent: #69e4cd;
+  --accent-hover: #94f5df;
+  --accent-light: #174542;
+  --on-accent: #092522;
+  --warning: #ffca79;
+  --danger: #ff9290;
+  --glass: #0e222ed1;
+  --glass-strong: #1b3842;
+  --glass-edge: #b7fffc29;
+  --shadow-card: inset 0 1px #dafaff09, 0 8px 26px #020d1824;
+  --focus-fill: #19444b;
+  --key-fill: #24424e;
+  background-image:
+    radial-gradient(ellipse at 12% -12%, #217774, transparent 53%),
+    radial-gradient(ellipse at 99% 88%, #29436d, transparent 55%),
+    linear-gradient(125deg, #08151c, #112637);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) {
+  --today-bg: var(--accent-light);
+  --today-line: var(--accent);
+  --today-text: var(--accent);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.modal, .ov-status) {
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel, .ov-chip.is-open, .qa.is-active) {
+  background: var(--focus-fill);
+  border-color: transparent;
+  box-shadow: inset 3px 0 var(--accent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.card kbd, .qa kbd, .modal kbd, .ov-person-key, kbd) {
+  background: var(--key-fill);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px #0001;
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.brief-item kbd, .btn-primary) {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) .btn-primary:hover { background: var(--accent-hover); }
+@media (prefers-reduced-transparency: reduce) {
+  body:is([data-theme="glass-dune"], [data-theme="glass-fjord"]) :is(.modal, .ov-status) { background: var(--bg); }
+}

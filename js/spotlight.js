@@ -7,7 +7,7 @@
 // Shift+Enter zeigt alle Treffer statt der ersten je Gruppe, Esc schliesst.
 
 const SPOT_LIMIT = 6;
-const spotState = { query: '', index: 0, all: false };
+const spotState = { query: '', index: 0, all: false, originalTheme: null };
 
 function spotResults(raw) {
   const query = raw.trim().toLocaleLowerCase('de-AT');
@@ -15,7 +15,7 @@ function spotResults(raw) {
   const today = todayStr();
   const groups = [];
   const limit = spotState.all ? Infinity : SPOT_LIMIT;
-  const add = (label, rows) => { if (rows.length) groups.push({ label, rows: rows.slice(0, limit), more: Math.max(0, rows.length - limit) }); };
+  const add = (label, rows, max = limit) => { if (rows.length) groups.push({ label, rows: rows.slice(0, max), more: Math.max(0, rows.length - max) }); };
 
   // Wie Raycast: Seiten und Blaetter per Name, mit ihrer Taste daneben.
   const places = [
@@ -23,6 +23,11 @@ function spotResults(raw) {
     ...Object.entries(SHEETS).map(([k, sh]) => ({ code: k, title: sh.label, meta: `Taste ${k}`, open: () => openSheet(sh.id) })),
   ];
   add('Gehe zu', places.filter(pl => pl.title.toLocaleLowerCase('de-AT').includes(query)));
+
+  if (query.length >= 3) {
+    add('Farbschema', THEMES.filter(id => ('theme ' + THEME_LABELS[id]).includes(query))
+      .map(id => ({ code: 'UI', theme: id, title: THEME_LABELS[id], meta: 'Vorschau · Enter übernimmt · Esc verwirft', open: () => setTheme(id) })), THEMES.length);
+  }
 
   add('Personen', data.persons.filter(p => personMatchesQuery(p, query))
     .sort((a, b) => a.name.localeCompare(b.name, 'de-AT'))
@@ -125,7 +130,7 @@ function renderSpotResults() {
         const idx = i++;
         return `
         <div class="ov-row spot-row${idx === spotState.index ? ' is-sel' : ''}${r.tone ? ' is-' + r.tone : ''}${r.done ? ' is-handled' : ''}" data-idx="${idx}"
-          onmousemove="spotHover(${idx})" onclick="spotOpen(${idx})">
+          ${r.theme ? `data-spot-theme="${r.theme}"` : ''} onmousemove="spotHover(${idx})" onclick="spotOpen(${idx})">
           <span class="ov-sig">${esc(r.code)}</span>
           ${r.person ? personAvatar(r.person, 'sm') : '<span class="ov-noavatar"></span>'}
           <div class="ov-main">
@@ -154,6 +159,7 @@ function openSpotlight(prefill = '') {
     <div class="spot-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>⏎</kbd> öffnen</span><button type="button" class="spot-foot-btn" onmousedown="event.preventDefault()" onclick="spotShowAll()"><kbd>⇧⏎</kbd> alle Treffer zeigen</button></div>`;
   openOverlay();
   modal.classList.add('modal-spot');
+  previewSpotTheme();
   setTimeout(() => document.getElementById('spotInput')?.focus(), 0);
 }
 
@@ -161,10 +167,25 @@ function isSpotlightOpen() {
   return isOverlayOpen() && document.getElementById('modal').classList.contains('modal-spot');
 }
 
+// Das tatsächlich sichtbare Theme merken, auch wenn localStorage gesperrt ist.
+function previewSpotTheme() {
+  const theme = document.querySelector('#spotResults .spot-row.is-sel')?.dataset.spotTheme;
+  if (!theme) return restoreSpotTheme();
+  spotState.originalTheme ??= document.body.getAttribute('data-theme');
+  displayTheme(theme);
+}
+
+function restoreSpotTheme() {
+  if (!spotState.originalTheme) return;
+  displayTheme(spotState.originalTheme);
+  spotState.originalTheme = null;
+}
+
 function spotRefresh() {
   const el = document.getElementById('spotResults');
   if (el) el.innerHTML = renderSpotResults();
-  document.querySelector('.spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+  previewSpotTheme();
+  document.querySelector('#spotResults .spot-row.is-sel')?.scrollIntoView({ block: 'nearest' });
 }
 
 function spotShowAll() {
@@ -177,11 +198,13 @@ function spotHover(idx) {
   if (spotState.index === idx) return;
   spotState.index = idx;
   document.querySelectorAll('.spot-row').forEach(r => r.classList.toggle('is-sel', Number(r.dataset.idx) === idx));
+  previewSpotTheme();
 }
 
 function spotOpen(idx) {
   const row = spotFlat()[idx];
   if (!row) return;
+  if (row.theme) spotState.originalTheme = null;
   closeOverlay();
   row.open();
 }

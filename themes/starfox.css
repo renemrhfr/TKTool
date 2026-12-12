@@ -1,23 +1,23 @@
 body[data-theme="starfox"] {
-  --bg: #07111d;
-  --bg-elev: #0d1a28;
-  --surface: #122536;
-  --surface-hover: #1d3d54;
-  --border: #31536b;
-  --text: #e3f2f7;
-  --text-secondary: #abc5d0;
-  --text-muted: #7896a4;
-  --accent: #2a7ba2;
-  --accent-hover: #236f94;
-  --accent-light: #173e55;
+  --bg: #060e21;
+  --bg-elev: #101c37;
+  --surface: #101f3b;
+  --surface-hover: #1b3656;
+  --border: #365174;
+  --text: #f0f7ff;
+  --text-secondary: #bdd3ee;
+  --text-muted: #96b3d3;
+  --accent: #65e8ff;
+  --accent-hover: #a1f3ff;
+  --accent-light: #163d5a;
   --today-bg: #3e2d19;
   --today-text: #ffc263;
   --today-line: #e99a31;
-  --danger: #df6258;
+  --danger: #ff9087;
   --danger-light: #45231f;
-  --success: #69ad75;
+  --success: #73e4ae;
   --success-light: #1d3d2b;
-  --warning: #e99a31;
+  --warning: #ffbf6b;
   --warning-light: #3e2d19;
   --purple: #a895dc;
   --purple-light: #302b4b;
@@ -70,54 +70,83 @@ body[data-theme="starfox"] {
   --timeline-ticket: #e99a31;
   --timeline-incident: #df6258;
   --timeline-abwesenheit: #7896a4;
-}
-
-body[data-theme="starfox"] {
-  background-color: var(--bg);
+  color-scheme: dark;
+  --on-accent: #041728;
+  --panel-tint: #0c1937e8;
+  --panel-edge: #77beff55;
+  --paper: linear-gradient(117deg, #0d1d39fa 0%, #101b37f7 57%, #181d3bfa);
+  --selected-fill: linear-gradient(100deg, #124866, #183859 57%, #232f54);
+  --selected-edge: #5edfff8c;
+  --key-ink: #aff6ff;
+  --key-cap: linear-gradient(#1e4164, #102641);
+  --key-edge: #4077a0;
+  --radius-sm: 4px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --shadow-card: inset 0 1px #b7eeff16, 0 8px 25px #02061f45;
+  --shadow-float: 0 12px 38px #0007;
+  background-color: #05091a;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(65, 112, 165, 0.22), transparent 30%),
-    radial-gradient(circle at 82% 68%, rgba(74, 55, 128, 0.16), transparent 34%),
-    linear-gradient(180deg, #07111d 0%, #050b13 100%);
-  background-attachment: scroll;
+    radial-gradient(ellipse 42% 60% at 96% 12%, #56347d 0%, transparent 78%),
+    radial-gradient(ellipse 65% 58% at 3% 95%, #0d6296 0%, transparent 78%),
+    linear-gradient(148deg, #081435 5%, #060c20 42%, #17285a 67%, #190f36 100%);
 }
-
-.starfox-space {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: none;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 body[data-theme="starfox"] .starfox-space { display: block; }
-body[data-theme="starfox"] .main { position: relative; z-index: 1; }
-
 .starfox-stars {
-  position: absolute;
-  inset: 0;
-  opacity: 0.48;
-  background-repeat: repeat;
-}
-
-.starfox-stars-far {
+  position: absolute; inset: 0;
   background-image:
-    radial-gradient(circle, rgba(222, 244, 255, 0.8) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(116, 197, 232, 0.65) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(255, 194, 99, 0.48) 0 1px, transparent 1.5px);
-  background-size: 131px 149px, 211px 187px, 307px 263px;
-  background-position: 17px 29px, 83px 47px, 121px 163px;
+    radial-gradient(circle at 22% 64%, #fff 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 80% 42%, #91dfff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 19% 23%, #ffffcf 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 70% 31%, #c4daff 0 .6px, transparent 1px);
+  background-size: 101px 127px, 139px 197px, 227px 229px, 59px 71px;
 }
-
-.starfox-stars-near {
-  opacity: 0.32;
-  background-image:
-    radial-gradient(circle, rgba(239, 251, 255, 0.92) 0 1.4px, transparent 2px),
-    radial-gradient(circle, rgba(86, 180, 220, 0.8) 0 1.2px, transparent 1.8px);
-  background-size: 263px 229px, 347px 311px;
-  background-position: 51px 91px, 177px 33px;
+.starfox-stars-far { opacity: .46; transform: rotate(-12deg) scale(1.5); }
+.starfox-stars-near { opacity: .78; }
+.starfox-space::after {
+  content: ""; position: absolute; width: 107vw; aspect-ratio: 1; left: -33vw; top: 64%;
+  border-radius: 50%; transform: rotate(-29deg);
+  background: radial-gradient(circle at 59% 2%, #547acf, #193e89 10%, #071938 25%, #040816 42%);
+  box-shadow: inset 0 3px 4px #e1ffff, inset 0 13px 36px #2cbeff,
+    0 -2px 4px #fff, 0 -6px 20px #5becff, 0 -15px 70px #1268ff;
 }
-
+.starfox-planet {
+  position: absolute; width: clamp(96px, 12vw, 300px); aspect-ratio: 1; right: -2.5vw; top: 11vh;
+  border-radius: 50%; transform: rotate(-26deg);
+  background:
+    radial-gradient(circle at 76% 75%, #120f34 0%, #211844e8 49%, #64387359 73%, transparent 86%),
+    repeating-linear-gradient(5deg, #ffc18d 0%, #fa8062 7%, #ffa26e 10%, #a34a62 15%, #ffa27b 20%);
+  box-shadow: inset 3px 4px 6px #ffe9ad, inset 9px 5px 16px #fc603c, 0 0 45px #f5776a6b;
+}
+.starfox-planet::after {
+  content: ""; position: absolute; inset: 33% -48%;
+  border: 2px solid #ffd29cbd; border-radius: 50%;
+  box-shadow: 0 0 0 4px #ffbd733d, 0 0 0 5px #ffdb8d9c, 0 0 0 9px #ffad7d2b;
+  clip-path: polygon(-10% -40%, 24% -40%, 24% 44%, 76% 44%, 76% -40%, 110% -40%, 110% 140%, -10% 140%);
+}
+body[data-theme="starfox"] .ov-group-title {
+  letter-spacing: .095em; text-transform: uppercase; font-size: 12px; color: #c5eaff;
+}
+body[data-theme="starfox"] .ov-group-title::before {
+  content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 9px;
+  background: repeating-linear-gradient(90deg, #ffaf62 0 3px, transparent 3px 5px); transform: skewX(-23deg);
+}
+body[data-theme="starfox"] .ov-row.is-sel::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--accent) 15px, transparent 15px calc(100% - 15px), var(--accent) 0) top / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--accent) 15px, transparent 15px calc(100% - 15px), var(--accent) 0) bottom / 100% 2px no-repeat;
+}
+body[data-theme="starfox"] :is(.brief-item kbd, .btn-primary) {
+  color: #04182a; background: linear-gradient(110deg, #65efff, #7dbdff);
+  border-color: #9af9ff; box-shadow: 0 0 14px #2ccaff27;
+}
+body[data-theme="starfox"] .ov-inbox {
+  border-top: 2px solid #65e8ff87;
+}
+body[data-theme] [data-theme-option="starfox"] .theme-option-swatch {
+  background: radial-gradient(circle at 80% 38%, #3b224a, #b65b5b 7px, #ffc576 9px, transparent 10px),
+    radial-gradient(ellipse 85% 130% at 10% 155%, #0a49bd 52%, #8befff 57%, transparent 60%), linear-gradient(140deg,#081029,#42306c);
+}
 .starfox-target-burst {
   position: fixed;
   z-index: 280;
@@ -206,14 +235,4 @@ body[data-theme="starfox"] .participant-pill.active .person-avatar-badge {
   body[data-theme="starfox"] .starfox-target-burst {
     display: none;
   }
-}
-
-/* Tasten (neue Navigation): Cockpit-Keycaps */
-body[data-theme="starfox"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
-  color: #cfe9ff;
-  background: #10243a;
-  border: 1px solid #2a5a82;
-  border-radius: 5px;
-  box-shadow: 0 0 6px rgba(42, 123, 162, 0.35), 0 1px 0 #061019;
-  font-weight: 700;
 }

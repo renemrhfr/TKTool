@@ -24,7 +24,7 @@ const TRIAGE_RULES = {
 const TRIAGE_SETTING_ID = 'triage';
 const TRIAGE_GLYPH = { danger: '‼', warn: '!' };
 const TRIAGE_LABEL = {
-  BLK: 'blockiert', WIP: 'zu viel parallel', REL: 'Fix Version', FRZ: 'Freeze naht', MR: 'Review fehlt', CI: 'Pipeline rot',
+  BLK: 'blockiert', WIP: 'zu viele parallele Aufträge', REL: 'Freeze oder Release vorbei', FRZ: 'Freeze naht', MR: 'Review fehlt', CI: 'Pipeline rot',
   UNA: 'ohne Approval gemerged', ALT: 'lange in Arbeit', STL: 'ohne Bewegung', FRI: 'harte Frist', WRT: 'wartet / Frist abgelaufen',
 };
 
@@ -313,7 +313,7 @@ function triageKeysFor(entry) {
   } else if (entry.kind === 'todo') {
     keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['s', 'morgen'], ['S', 'später…'], ['d', 'weitergeben']);
   } else {
-    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken (urgiert)'], ['d', 'an jemand anderen']);
+    keys.push(['⏎', 'bearbeiten'], ['e', 'erledigt'], ['n', 'nachhaken'], ['d', 'an jemand anderen']);
   }
   if (entry.person && entry.person.type !== 'kontakt') keys.push(['p', '1:1-Punkt']);
   // d und p brauchen die Erfassungszeile der Uebersicht.
@@ -387,25 +387,52 @@ function triagePersonLed(personId) {
 }
 
 // Nur die Liste neu zeichnen: schneller, und die Seite springt nicht.
-function rerenderTriage() {
+function rerenderTriage({ groupJump = false, repeat = false } = {}) {
   const list = document.getElementById('overviewList');
   if (!list) return render();
   list.outerHTML = renderOverviewList();
   const status = document.getElementById('triageStatus');
   if (status) status.outerHTML = renderTriageStatus();
-  document.querySelector('.ov-row.is-sel')?.scrollIntoView({ block: 'nearest' });
+  const row = document.querySelector('#overviewList .ov-row.is-sel');
+  if (!row) return;
+  if (groupJump) {
+    const heading = row.closest('.ov-group')?.querySelector('.ov-group-head');
+    (heading || row).scrollIntoView({
+      block: 'start',
+      behavior: repeat || motionReduced() ? 'instant' : 'smooth',
+    });
+    return;
+  }
+  // Die klebende Tastenleiste kann bei schmalen Fenstern mehrzeilig sein.
+  const bar = document.getElementById('triageStatus');
+  row.style.scrollMarginBottom = `${(bar?.offsetHeight || 0) + 10}px`;
+  row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
-// Statuszeile unten (wie in Vim): Tasten fuer den gewaehlten Eintrag. Die
-// Zeilen selbst bleiben dadurch einzeilig und gleich hoch.
+// Gleiche Aktionen für Maus und Tastatur.
+const TRIAGE_ACTION_KEYS = {
+  '⏎': 'open', '⇧⏎': 'external', e: 'done', s: 'snooze', S: 'snoozePick',
+  t: 'todo', d: 'handoff', b: 'resolve', n: 'urge', p: 'point',
+};
+
 function triageKeysHtml(entry) {
-  return entry ? triageKeysFor(entry).map(([k, t]) => `<span><kbd>${esc(k)}</kbd> ${esc(t)}</span>`).join('') : '';
+  return triageKeysFor(entry).map(([key, label]) => `<button type="button" class="ov-menu-item"
+    onclick="triageAction('${TRIAGE_ACTION_KEYS[key]}')"><kbd>${esc(key)}</kbd>${esc(label)}</button>`).join('');
+}
+
+function triageStatusLabel(entry) {
+  if (entry.kind === 'waiting') {
+    if (entry.item.deadline && entry.tone === 'danger') return entry.item.date === todayStr() ? 'Frist heute' : 'Frist abgelaufen';
+    return entry.tone === 'warn' ? 'Rückmeldung ausständig' : 'Warte auf Antwort';
+  }
+  const label = TRIAGE_LABEL[entry.code] || (entry.kind === 'todo' ? 'Todo' : 'Hinweis');
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function renderTriageStatus() {
   const entry = triageInSheet() ? null : overviewEntries().find(e => e.sourceRef === triageSelRef);
   return `<div class="ov-status" id="triageStatus">${entry
-    ? `<span class="ov-status-what">${esc(entry.code || (entry.kind === 'waiting' ? 'WARTET' : 'TODO'))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
+    ? `<span class="ov-status-what ${entry.tone ? 'is-' + entry.tone : ''}">${esc(triageStatusLabel(entry))}</span><span class="ov-status-acts">${triageKeysHtml(entry)}</span>`
     : '<span class="ov-status-acts"><span><kbd>j</kbd><kbd>k</kbd> wählen</span><span><kbd>?</kbd> alle Tasten</span></span>'}
     <span class="ov-status-sync">${renderMonthCloseAction()}${renderDashboardSyncButtons()}</span></div>`;
 }
@@ -426,7 +453,7 @@ function setTriageSel(ref) {
   if (triageInSheet()) sheetSelRef = ref; else triageSelRef = ref;
 }
 
-function selectTriage(ref) {
+function selectTriage(ref, options) {
   if (triageInSheet()) {
     sheetSelRef = ref;
     refreshOpenSheet();
@@ -434,7 +461,7 @@ function selectTriage(ref) {
     return;
   }
   triageSelRef = ref;
-  rerenderTriage();
+  rerenderTriage(options);
 }
 
 function toggleTriageHandled() {
@@ -445,6 +472,14 @@ function toggleTriageHandled() {
 // --- Aktionen ---------------------------------------------------------------
 function triageSelected() {
   return triageList().find(e => e.sourceRef === triageSel()) || null;
+}
+
+function triageMoveGroup(delta, repeat = false) {
+  const groups = overviewGroups().filter(g => g.entries.length);
+  if (!groups.length) return;
+  const index = groups.findIndex(g => g.entries.some(e => e.sourceRef === triageSelRef));
+  const target = index < 0 ? 0 : (index + delta + groups.length) % groups.length;
+  selectTriage(groups[target].entries[0].sourceRef, { groupJump: true, repeat });
 }
 
 function triageMove(delta) {
@@ -717,6 +752,8 @@ function triageUndoLast() {
 function openTriageHelp() {
   const nav = [
     ['j / k   ↓ / ↑', 'nächster / vorheriger Eintrag'],
+    ['J / K', 'Übersicht: nächste / vorherige Gruppe'],
+    ['M', 'Übersicht: nächstes geplantes 1:1 öffnen'],
     ['g / G', 'erster / letzter Eintrag'],
     ['⏎', 'öffnen: Todo bzw. Auftrag mit Notizen und Verlauf'],
     ['⇧⏎', 'Jira bzw. GitLab im Browser'],
@@ -727,7 +764,6 @@ function openTriageHelp() {
     ['c', 'Team & Kontakte: tippen sucht, ⏎ legt an bzw. öffnet, ←/→ wechselt'],
     [',', 'Einstellungen: Theme, Backup, Import, Updates'],
     ['Tab', 'im Blatt: nächster Reiter'],
-    ['I', 'Import: erst Jira, dann GitLab (Esc überspringt)'],
     ['m', 'Meetings: Liste, ⏎ öffnet, / sucht in allen'],
     ['r / i', 'Merge Requests / Impact & Focus'],
     ['z', 'Release-Radar: was vor dem Freeze noch offen ist, wer fehlt'],
@@ -788,17 +824,11 @@ document.addEventListener('keydown', e => {
   } else if (currentView !== 'reviews' || isOverlayOpen()) return;
   // Erfassen laeuft ueber die Leertaste (quickadd.js): keine Taste hat zwei Bedeutungen.
   const map = {
+    J: () => triageMoveGroup(1, e.repeat), K: () => triageMoveGroup(-1, e.repeat),
+    M: openBriefMeeting,
     j: () => triageMove(1), ArrowDown: () => triageMove(1),
     k: () => triageMove(-1), ArrowUp: () => triageMove(-1),
     g: () => triageMove(-Infinity), G: () => triageMove(Infinity),
-    Enter: () => triageAction(e.shiftKey ? 'external' : 'open'),
-    e: () => triageAction('done'),
-    s: () => triageAction('snooze'), S: () => triageAction('snoozePick'),
-    d: () => triageAction('handoff'),
-    n: () => triageAction('urge'),
-    t: () => triageAction('todo'),
-    p: () => (triageSelected() ? triageAction('point') : toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p')),
-    b: () => triageAction('resolve'),
     u: () => triageAction('undo'),
     Delete: () => triageAction('delete'), Backspace: () => triageAction('delete'),
     a: () => toggleTriageHandled(),
@@ -817,8 +847,14 @@ document.addEventListener('keydown', e => {
     toggleOverviewPerson(openOverviewPersonId);
     return;
   }
-  if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
   if (e.key === 'Enter' && e.target.closest && e.target.closest('button, a')) return;
+  const action = TRIAGE_ACTION_KEYS[e.key === 'Enter' ? (e.shiftKey ? '⇧⏎' : '⏎') : e.key];
+  if (action) {
+    e.preventDefault();
+    if (action === 'point' && !triageSelected()) return toast('Nichts gewählt · neuer 1:1-Punkt: Leertaste, dann p');
+    return triageAction(action);
+  }
+  if (!map[e.key] || (e.key.startsWith('Arrow') && !document.querySelector('.ov-row'))) return;
   e.preventDefault();
   map[e.key]();
 });

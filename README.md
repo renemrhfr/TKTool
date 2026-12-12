@@ -365,8 +365,8 @@ header, a sans-serif UI with tabular numbers so dates and counts line up in
 columns. The tool should read like an instrument you operate every day, not
 a SaaS landing page that happens to store data.
 
-There are seven themes (blackberry, glas, glas nacht, switch 2, hyrule,
-starfox, matrix). They borrow a mood, never a logo or an asset: each has its
+There are eight themes (Mica, Glas, Glas Nacht, Glas Düne, Glas Fjord,
+Hyrule, Starfox, Matrix). They borrow a mood, never a logo or an asset: each has its
 own palette. A theme is mostly a palette plus keycaps and the selection
 style. Form, spacing and layout live once in `styles.css`; a theme file sets
 colors and at most a background or an effect. That split keeps themes cheap:

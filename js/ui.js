@@ -4,16 +4,22 @@
 function getSavedTheme() {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return THEMES.includes(t) ? t : 'blackberry';
+    return THEMES.includes(t) ? t : DEFAULT_THEME;
   } catch {
-    return 'blackberry';
+    return DEFAULT_THEME;
   }
 }
 
-function applyTheme(theme) {
-  const next = THEMES.includes(theme) ? theme : 'blackberry';
+function displayTheme(theme) {
+  const next = THEMES.includes(theme) ? theme : DEFAULT_THEME;
+  if (next === 'matrix') initMatrixRain();
   document.body.setAttribute('data-theme', next);
   updateThemeMenuSelection(next);
+  return next;
+}
+
+function applyTheme(theme) {
+  const next = displayTheme(theme);
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {}
@@ -39,7 +45,7 @@ function renderThemeMenu() {
 
 function settingsMenuHtml() {
   const themeOptions = THEMES.map(theme => {
-    const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS.light;
+    const [bg, accent] = THEME_COLORS[theme] || THEME_COLORS[DEFAULT_THEME];
     const label = THEME_LABELS[theme] || theme;
     return `
       <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-option="${theme}" onclick="setTheme('${theme}')" style="--theme-swatch-bg:${bg};--theme-swatch-accent:${accent};">
@@ -161,32 +167,43 @@ function initThemeEasterEggs() {
   if (themeEasterEggsReady) return;
   themeEasterEggsReady = true;
 
-  const layer = document.createElement('div');
-  layer.className = 'hyrule-easter-eggs';
-  layer.id = 'hyruleEasterEggs';
-  layer.setAttribute('aria-hidden', 'true');
-  layer.innerHTML = `
-    <div class="hyrule-triforce" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
-  `;
-  document.body.appendChild(layer);
-
-  const popLayer = document.createElement('div');
-  popLayer.className = 'pop-theme-easter-eggs';
-  popLayer.setAttribute('aria-hidden', 'true');
-  popLayer.innerHTML = `
+  const scenery = document.createElement('div');
+  scenery.className = 'theme-scenery';
+  scenery.setAttribute('aria-hidden', 'true');
+  scenery.innerHTML = `
     <div class="starfox-space">
       <span class="starfox-stars starfox-stars-far"></span>
       <span class="starfox-stars starfox-stars-near"></span>
+      <span class="starfox-planet"></span>
     </div>
+    <div class="matrix-rain"></div>
     <div class="starfox-target-burst" id="starfoxTargetBurst">
       <span class="starfox-target-ring"></span>
     </div>
   `;
-  document.body.appendChild(popLayer);
+  document.body.appendChild(scenery);
 
   document.addEventListener('click', triggerStarfoxTargetShot, true);
+}
+
+// Einmalig beim ersten Aufruf. CSS bewegt nur die Spalten am Rand.
+function initMatrixRain() {
+  const rain = document.querySelector('.matrix-rain');
+  if (!rain || rain.childElementCount) return;
+  const alphabet = Array.from('0123456789ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎABCDEF');
+  for (let i = 0; i < 48; i++) {
+    const column = document.createElement('span');
+    const speed = 16 + (i * 7) % 17;
+    const edge = i % 2 ? 'right' : 'left';
+    column.style[edge] = (Math.floor(i / 2) * 17 + 3) + 'px';
+    column.style.setProperty('--rest', (i * 37 % 105 - 35) + 'vh');
+    column.style.animationDuration = speed + 's';
+    column.style.animationDelay = -(i * .618 % 1) * speed + 's';
+    column.style.opacity = String(.2 + (i * 11 % 7) * .075);
+    column.textContent = Array.from({ length: 19 + i * 7 % 23 },
+      () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('\n');
+    rain.appendChild(column);
+  }
 }
 
 function triggerStarfoxTargetShot(event) {
@@ -225,6 +242,7 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
+    if (isSpotlightOpen()) closeOverlay();
     // Offenes Capture nicht neu aufbauen (Text waere weg), sondern Modus weiterschalten
     if (isCaptureOpen()) cycleCaptureMode();
     else openCapture(e.shiftKey ? { captureMode: 'teammate' } : {});

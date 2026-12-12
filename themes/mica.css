@@ -1,0 +1,172 @@
+/* Mica · helle Arbeitsflächen über gefalteten blauen Farbbändern.
+   Die Konturen bleiben am Rand, unter der Schrift liegt eine ruhige Fläche. */
+body[data-theme="mica"] {
+  color-scheme: light;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --bg: #edf3fc;
+  --bg-elev: #f7faff;
+  --surface: #fff;
+  --surface-hover: #e6effc;
+  --border: #cbd6e6;
+  --text: #15243b;
+  --text-secondary: #384e69;
+  --text-muted: #526882;
+  --accent: #005eb8;
+  --accent-hover: #004d9a;
+  --accent-light: #dceeff;
+  --on-accent: #fff;
+  --today-bg: #dceeff;
+  --today-text: #004789;
+  --today-line: #0078d4;
+  --danger: #bb253d;
+  --danger-light: #ffe8ec;
+  --warning: #925000;
+  --warning-light: #fff1d2;
+  --success: #087248;
+  --success-light: #dcf6e8;
+  --purple: #6540a8;
+  --purple-light: #eee8ff;
+  --blue: #0067c0;
+  --weekend-bg: #eaf0f9;
+  --weekend-bg-strong: #dde7f4;
+  --weekend-border: #b7c8df;
+  --weekend-text: #425975;
+  --weekend-support-bg: var(--warning-light);
+  --weekend-support-bg-strong: #ffe5ad;
+  --weekend-support-border: #edbe62;
+  --board-todo-bg: #e6f3ff;
+  --board-backlog-bg: #edf2f9;
+  --board-waiting-bg: var(--warning-light);
+  --board-done-bg: var(--success-light);
+  --task-done-shadow: inset 0 6px 0 #1746760a;
+  --badge-todo-text: #004f99;
+  --badge-todo-bg: var(--board-todo-bg);
+  --badge-todo-border: #a7cff7;
+  --badge-backlog-text: var(--text-secondary);
+  --badge-backlog-bg: var(--board-backlog-bg);
+  --badge-backlog-border: var(--border);
+  --badge-waiting-text: var(--warning);
+  --badge-waiting-bg: var(--warning-light);
+  --badge-waiting-border: #f1ce86;
+  --badge-done-text: var(--success);
+  --badge-done-bg: var(--success-light);
+  --badge-done-border: #9edbbc;
+  --badge-win-text: var(--purple);
+  --badge-win-bg: var(--purple-light);
+  --badge-win-border: #cfbdf5;
+  --badge-highlight-text: var(--badge-done-text);
+  --badge-highlight-bg: var(--badge-done-bg);
+  --badge-highlight-border: var(--badge-done-border);
+  --badge-concern-text: var(--badge-waiting-text);
+  --badge-concern-bg: var(--badge-waiting-bg);
+  --badge-concern-border: var(--badge-waiting-border);
+  --badge-note-text: var(--badge-win-text);
+  --badge-note-bg: var(--badge-win-bg);
+  --badge-note-border: var(--badge-win-border);
+  --badge-focus-text: var(--badge-todo-text);
+  --badge-focus-bg: var(--badge-todo-bg);
+  --badge-focus-border: var(--badge-todo-border);
+  --stat-todo-bg: var(--board-todo-bg);
+  --stat-backlog-bg: var(--board-backlog-bg);
+  --stat-waiting-bg: var(--board-waiting-bg);
+  --stat-done-bg: var(--board-done-bg);
+  --stat-wins-text: var(--purple);
+  --stat-wins-bg: var(--purple-light);
+  --timeline-projekt: var(--accent);
+  --timeline-ticket: var(--success);
+  --timeline-incident: var(--danger);
+  --timeline-abwesenheit: #7a8ea8;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --control-radius: 5px;
+  --shadow-card: inset 0 1px #ffffffdb, 0 1px 3px #0e34601a, 0 7px 22px #14366f0d;
+  --shadow-float: 0 3px 7px #06265218, 0 15px 34px #06265222;
+  --shadow-popover: 0 3px 8px #082c5717, 0 25px 70px #082c5738;
+
+  background-color: #cee3ff;
+  background-image:
+    radial-gradient(ellipse 75% 74% at 50% 34%, #f5f9ff 9%, #e1eeffbd 52%, transparent 85%),
+    radial-gradient(ellipse 54% 60% at 40% 114%, #163baf 54%, #2069e8 74%, #73dcff 92%, #d2faff 93%, transparent 93.3%),
+    radial-gradient(ellipse 56% 74% at 48% 107%, #072f91 58%, #1858d6 76%, #459eff 92%, #a9eaff 96%, transparent 96.3%),
+    radial-gradient(ellipse 68% 58% at 97% 98%, #2734a9 48%, #415bed 72%, #8ab8ff 89%, #dbefff 90%, transparent 90.3%),
+    radial-gradient(ellipse 58% 64% at 8% 85%, #1345bc 30%, #358ef9 65%, #a0e8ff 88%, transparent 88.4%),
+    linear-gradient(125deg, #bce7ff, #dcecff 46%, #b9c9ff);
+  background-attachment: fixed;
+}
+
+body[data-theme="mica"] :is(.qa, .ov-status, .ov-chip, .card.brief, .card.ov-inbox, .card.ov-person) {
+  background: #f8fbfff2;
+  border: 1px solid #ffffffd9;
+  border-radius: 9px;
+  box-shadow: var(--shadow-card);
+}
+body[data-theme="mica"] :is(.qa, .ov-status, .card.brief) {
+  background: #f6faffdf;
+  -webkit-backdrop-filter: blur(25px) saturate(135%);
+  backdrop-filter: blur(25px) saturate(135%);
+}
+body[data-theme="mica"] .ov-links {
+  background: #f6faffed;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+body[data-theme="mica"] :is(.overlay, .ps-scrim) { background: #1328494a; }
+body[data-theme="mica"] .modal {
+  background: linear-gradient(150deg, #f8fbff, #edf3fc);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-popover);
+}
+body[data-theme="mica"] :is(.card kbd, .qa kbd, .modal kbd, .ov-person-key, kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font: 600 11px/1 var(--font-sans);
+  color: #274364;
+  background: linear-gradient(#fff, #f3f8ff);
+  border: 1px solid #c8d6e8;
+  border-bottom-color: #a1b5ce;
+  border-radius: 4px;
+  box-shadow: 0 1px 1px #35547814;
+}
+body[data-theme="mica"] :is(.btn-primary, .brief-item kbd) {
+  color: white;
+  background: linear-gradient(#0876cf, #005cb4);
+  border: 1px solid #0056a6;
+  box-shadow: inset 0 1px #ffffff3d, 0 1px 2px #14386f24;
+}
+body[data-theme="mica"] .btn-primary:hover { background: var(--accent-hover); }
+body[data-theme="mica"] :is(.ov-row.is-sel, #modal.modal-sheet .is-kbd-sel, .ov-chip.is-open) {
+  background: linear-gradient(100deg, #cce6ff, #e1efff);
+  border-left-color: transparent;
+  box-shadow: inset 4px 0 var(--accent), inset 0 0 0 1px #80bdf5;
+  border-radius: 6px;
+  outline: none;
+}
+body[data-theme="mica"] :is(.sheet-tab.is-on, .page-menu-item.is-on, .people-switch-btn.is-on) {
+  background: var(--accent-light);
+  box-shadow: inset 0 -3px var(--accent);
+  color: var(--accent-hover);
+}
+body[data-theme="mica"] :is(.form-input, .form-textarea, .contact-input, .sheet-filter-input):focus,
+body[data-theme="mica"] .qa.is-active {
+  background: #fff;
+  box-shadow: inset 0 -2px var(--accent);
+  border-color: #b5cbe4;
+}
+body[data-theme="mica"] ::selection { background: #005eb8; color: #fff; }
+body[data-theme] [data-theme-option="mica"] .theme-option-swatch {
+  background: radial-gradient(ellipse at 38% 135%, #1345bc 38%, #4ca9ff 59%, #bcefff 62%, transparent 63%),
+    linear-gradient(125deg, #c3ecff, #eaf6ff 55%, #93a6ff);
+}
+@media (prefers-reduced-transparency: reduce) {
+  body[data-theme="mica"] :is(.qa, .ov-status, .ov-chip, .card.brief, .card.ov-inbox, .card.ov-person, .ov-links) {
+    background: #f8fbff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

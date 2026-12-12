@@ -501,6 +501,13 @@ function saveGitlabGroupFromInput() {
   reopenGitlabImportKeepingDraft();
 }
 
+function gitlabImportSummary(snapshot) {
+  const unapproved = gitlabMergedRecently().filter(mr => !gitlabApprovalCount(mr)).length;
+  return `${gitlabOpenVisible().length} offen, ${gitlabMergedRecently().length} gemerged`
+    + (unapproved ? ` · ${unapproved} ohne Approval` : '')
+    + (snapshot.truncated ? ' · GitLab-Antwort unvollständig' : '');
+}
+
 async function submitGitlabImport() {
   const field = document.getElementById('gitlabImportText');
   const text = (field ? field.value : '').trim();
@@ -509,9 +516,7 @@ async function submitGitlabImport() {
     const snapshot = await importGitlabJson(text);
     closeOverlay();
     render();
-    const unapproved = gitlabMergedRecently().filter(mr => !gitlabApprovalCount(mr)).length;
-    toast(`${gitlabOpenVisible().length} offen, ${gitlabMergedRecently().length} gemerged`
-      + (unapproved ? ` · ${unapproved} ohne Approval` : ''));
+    toast(gitlabImportSummary(snapshot));
   } catch (error) {
     toast(error.message || 'Einspielen fehlgeschlagen');
   }

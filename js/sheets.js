@@ -78,7 +78,7 @@ function onSheetFilterKey(e) {
 function sheetUpcoming() {
   const today = todayStr();
   return {
-    meetings: data.meetings.filter(m => m.type !== 'oneOnOne' && m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+    meetings: data.meetings.filter(m => m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
     markers: (data.markers || []).filter(m => m.date && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
@@ -469,7 +469,85 @@ function moveDashboardLink(id, delta) {
   markSheetRow();
 }
 
-// I: Jira- und GitLab-Import nacheinander. Schliesst der Jira-Dialog (nach
+// Pro Schritt ein eigener Tastendruck für den neuen Browser-Tab.
+// Die Einzeldialoge bleiben für Status, Gruppen und Filter zuständig.
+function startQuickImport() {
+  const steps = [
+    { label: 'Jira', url: jiraQueryUrl(), load: importJiraJson, summary: jiraImportSummary },
+    { label: 'GitLab', url: gitlabQueryUrl(), load: importGitlabJson, summary: gitlabImportSummary },
+  ].filter(step => /^(?:https?:\/\/|blob:)/i.test(step.url));
+  if (!steps.length) return startCombinedImport();
+  showQuickImportStep(steps, 0);
+}
+
+function showQuickImportStep(steps, index) {
+  const step = steps[index];
+  const next = steps[index + 1];
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <span class="modal-title">Schnellimport · ${index + 1} von ${steps.length}</span>
+      <button class="modal-close" aria-label="Schließen" onclick="closeOverlay()">&#x2715;</button>
+    </div>
+    <form class="modal-body quick-import">
+      <label for="quickImportText">${step.label}-Antwort einfügen</label>
+      <div class="form-hint">Im neuen Tab alles kopieren und hier einfügen.
+        <a target="_blank" rel="noopener">Abfrage erneut öffnen</a>
+      </div>
+      <textarea class="form-textarea" id="quickImportText" rows="4" spellcheck="false"
+        placeholder="JSON aus ${step.label}" required></textarea>
+      <div role="alert" hidden></div>
+      <div class="quick-import-actions">
+        ${next ? '<button type="button" class="btn btn-secondary">Überspringen</button>' : ''}
+        <button type="submit" class="btn btn-primary">${next ? 'Weiter zu ' + next.label : 'Fertig'} · Enter</button>
+      </div>
+    </form>`;
+  const form = modal.querySelector('form');
+  const field = form.querySelector('textarea');
+  const link = form.querySelector('a');
+  const error = form.querySelector('[role="alert"]');
+  link.href = step.url;
+  link.onclick = () => field.focus();
+  field.focus();
+  if (next) form.querySelector('[type="button"]').onclick = () => showQuickImportStep(steps, index + 1);
+  field.onkeydown = e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (!e.repeat) form.requestSubmit();
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (field.readOnly) return;
+    error.hidden = true;
+    field.readOnly = true;
+    const buttons = form.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+      const snapshot = await step.load(field.value.trim());
+      field.value = '';
+      render();
+      toast(step.summary(snapshot));
+      // Während des Schreibens kann Esc den Dialog bereits geschlossen haben.
+      if (!isOverlayOpen() || !modal.contains(form)) return;
+      if (next) showQuickImportStep(steps, index + 1);
+      else closeOverlay();
+    } catch (err) {
+      field.readOnly = false;
+      buttons.forEach(b => b.disabled = false);
+      if (!isOverlayOpen() || !modal.contains(form)) return toast(err.message, 3500, 'error');
+      error.textContent = err.message || 'Einspielen fehlgeschlagen';
+      error.hidden = false;
+      field.focus();
+      field.select();
+    }
+  };
+  openOverlay();
+  modal.scrollTop = 0;
+  if (index) animateTabIn(form, 1);
+  link.click();
+}
+
+// Ohne konfigurierte Abfragen die vollständigen Dialoge öffnen. Schliesst der Jira-Dialog (nach
 // dem Einspielen oder mit Esc zum Ueberspringen), gleitet GitLab herein.
 function startCombinedImport() {
   const modal = document.getElementById('modal');
@@ -610,8 +688,88 @@ function refreshOpenSheet() {
   }
 }
 
-// Befehlszeile der Uebersicht im Ruhezustand: was eine Taste weg ist. Die
-// Erfassen-Tasten (n w h c p) stehen rechts daneben (js/quickadd.js).
+// Weitere Ziele der oberen Leiste. Die direkten Tasten
+// funktionieren auch dann, wenn die zugehörige Aktion im Menü steht.
+function overviewMore(label, content, note = '') {
+  return `<span class="ov-extra">
+    <button type="button" class="ov-menu-item ov-extra-toggle" aria-expanded="false"
+      onclick="toggleOverviewMore(this)">${esc(label)}${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>
+    <span class="ov-extra-panel" hidden>${content}</span>
+  </span>`;
+}
+
+function toggleOverviewMore(button) {
+  const panel = button.nextElementSibling;
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+  if (panel.hidden) return;
+  const rect = button.getBoundingClientRect();
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8));
+  panel.style.left = (left - rect.left) + 'px';
+  const up = rect.top > window.innerHeight - rect.bottom;
+  panel.classList.toggle('opens-up', up);
+  panel.style.maxHeight = Math.max(80, (up ? rect.top : window.innerHeight - rect.bottom) - 18) + 'px';
+}
+
+function closeOverviewMore() {
+  const button = document.querySelector('.ov-extra-toggle[aria-expanded="true"]');
+  if (button) toggleOverviewMore(button);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.ov-extra-toggle[aria-expanded="true"]')) closeOverviewMore();
+}, true);
+window.addEventListener('resize', closeOverviewMore);
+window.addEventListener('keydown', e => {
+  const button = document.querySelector('.ov-extra-toggle[aria-expanded="true"]');
+  if (!button || ['Shift', 'Alt', 'Control', 'Meta', 'Tab', 'Enter'].includes(e.key)) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const items = [...button.nextElementSibling.querySelectorAll('button')];
+    const current = items.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? current + 1 : (current <= 0 ? items.length : current) - 1;
+    items[next % items.length].focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    button.focus({ preventScroll: true });
+  }
+  closeOverviewMore();
+}, true);
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.ov-extra')) closeOverviewMore();
+});
+
+function overviewMenuItem(key, label, note, onclick) {
+  return `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
+}
+
+function overviewPageItem(p) {
+  const pending = p.view === 'abschluss' && !shutdownDoneToday();
+  return overviewMenuItem(p.key, p.label, pending ? '•' : '', `navigate('${p.view}')`);
+}
+
+function overviewTimedItems() {
+  return PAGES.filter(p => p.when?.()).map(overviewPageItem).join('');
+}
+
+// Auch bei dauerhaft offenem Tab wechseln die Zeitfenster mittags und
+// um Mitternacht. Nur die beiden Kürzel ändern, damit Entwürfe bleiben.
+function scheduleOverviewTimes() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(now.getHours() < 12 ? 12 : 24, 0, 0, 0);
+  setTimeout(() => {
+    const slot = document.querySelector('#quickAdd .ov-timed');
+    if (slot) slot.innerHTML = overviewTimedItems();
+    scheduleOverviewTimes();
+  }, next - now);
+}
+scheduleOverviewTimes();
+
 function renderSheetMenu() {
   const today = todayStr();
   const { meetings } = sheetUpcoming();
@@ -619,21 +777,24 @@ function renderSheetMenu() {
   const away = data.persons.filter(p => p.type !== 'kontakt' && personAbsenceOnDate(p.id, today)).length;
   const team = data.persons.filter(p => p.type !== 'kontakt').length;
   const openMrs = gitlabSyncData ? gitlabOpenVisible().length : 0;
-  const item = (key, label, note, onclick) => `<button type="button" class="ov-menu-item" onclick="${onclick}"><kbd>${key}</kbd><span>${esc(label)}</span>${note ? `<span class="ov-menu-note">${esc(note)}</span>` : ''}</button>`;
+  const more = `
+    ${overviewMenuItem('i', 'Impact', '', "openSheet('impact')")}
+    ${overviewMenuItem('q', 'Links', '', "openSheet('links')")}
+    ${overviewMenuItem('c', 'Kontakte', '', "openSheet('team')")}
+    ${PAGES.filter(p => !p.full && !p.when).map(overviewPageItem).join('')}
+    ${overviewMenuItem(',', 'Einstellungen', window.pendingUpdate ? 'Update' : '', "openSheet('settings')")}
+    ${overviewMenuItem('?', 'Tastenkürzel', '', 'openTriageHelp()')}`;
   return `
     <span class="ov-menu">
-      ${item('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
-      ${item('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
-      ${item('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
-      ${item('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
-      ${item('z', 'Release', releaseRadarMenuNote(), "openSheet('release')")}
-      ${item('i', 'Impact', '', "openSheet('impact')")}
-      ${item('q', 'Links', '', "openSheet('links')")}
-      ${item('c', 'Kontakte', '', "openSheet('team')")}
+      ${overviewMenuItem('v', 'Anwesend', `${team - away}/${team}`, "openSheet('presence')")}
+      ${overviewMenuItem('o', 'Todos', `${sheetOpenTodos().todo.length}`, "openSheet('todos')")}
+      ${overviewMenuItem('m', 'Meetings', todayMeetings ? `${todayMeetings} heute` : '', "openSheet('meetings')")}
+      ${overviewMenuItem('r', 'MRs', openMrs ? `${openMrs}` : '', "openSheet('mrs')")}
+      ${overviewMenuItem('z', 'Release', releaseRadarMenuNote(), "openSheet('release')")}
+      ${PAGES.filter(p => p.full).map(overviewPageItem).join('')}
+      <span class="ov-timed">${overviewTimedItems()}</span>
       <span class="ov-menu-sep" aria-hidden="true"></span>
-      ${PAGES.filter(p => !p.when || p.when()).map(p => item(p.key, p.label, p.view === 'abschluss' && !shutdownDoneToday() ? '•' : '', `navigate('${p.view}')`)).join('')}
-      ${item(',', '', window.pendingUpdate ? '•' : '', "openSheet('settings')")}
-      ${item('?', '', '', 'openTriageHelp()')}
+      ${overviewMore('Mehr', more, window.pendingUpdate ? '•' : '')}
     </span>`;
 }
 
@@ -677,7 +838,6 @@ document.addEventListener('keydown', e => {
       if (row) { e.preventDefault(); e.stopPropagation(); row.click(); return; }
     }
   }
-  if (e.key === 'I' && !isOverlayOpen()) { e.preventDefault(); startCombinedImport(); return; }
   const sheet = SHEETS[e.key];
   if (!sheet) return;
   if (isSheetOpen()) {

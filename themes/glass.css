@@ -4,7 +4,7 @@
    Farbverlauf, grosse Radien, Pillen statt Kanten. Auswahl wird nicht
    blau gefuellt, sondern hellt auf und hebt sich ab, wie beim Hinschauen.
    ------------------------------------------------------------ */
-body[data-theme="glass"] {
+body:is([data-theme="glass"], [data-theme="glass-dune"]) {
   --bg: #e8ecf3;
   --bg-elev: rgba(255, 255, 255, 0.62);
   --surface: rgba(255, 255, 255, 0.58);
@@ -94,7 +94,7 @@ body[data-theme="glass"] {
   --shadow-popover: 0 30px 80px rgba(38, 50, 86, 0.22);
 }
 
-body:is([data-theme="glass"], [data-theme="glass-night"]) {
+body[data-theme^="glass"] {
   background-color: var(--bg);
   background-image:
     radial-gradient(1100px 700px at 8% -10%, rgba(140, 180, 255, 0.55), transparent 60%),
@@ -104,37 +104,37 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) {
   background-attachment: fixed;
 }
 
-body:is([data-theme="glass"], [data-theme="glass-night"]) ::selection { color: #fff; background: #2f7cf6; }
+body[data-theme^="glass"] ::selection { color: #fff; background: #2f7cf6; }
 
 /* Flaechen: Milchglas */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card, .modal, .qa, .ov-status, .ov-chip, .page-menu-item.is-on, .sheet-tab.is-on, .dashboard-review-action, .btn-secondary) {
+body[data-theme^="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip, .page-menu-item.is-on, .sheet-tab.is-on, .dashboard-review-action, .btn-secondary) {
   background: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-card);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .modal { background: rgba(255, 255, 255, 0.66); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-popover); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .modal .card { background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 4px 14px rgba(38, 50, 86, 0.06); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.overlay, .ps-scrim) {
+body[data-theme^="glass"] .modal { background: rgba(255, 255, 255, 0.66); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-popover); }
+body[data-theme^="glass"] .modal .card { background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 4px 14px rgba(38, 50, 86, 0.06); }
+body[data-theme^="glass"] :is(.overlay, .ps-scrim) {
   background: rgba(226, 232, 244, 0.38);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
 }
 
 /* Pillen */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.btn, .ov-chip, .page-menu-item, .sheet-tab, .ov-menu-item, .filter-btn, .dashboard-review-action, .badge) { border-radius: 999px; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .btn-primary {
+body[data-theme^="glass"] :is(.btn, .ov-chip, .page-menu-item, .sheet-tab, .ov-menu-item, .filter-btn, .dashboard-review-action, .badge) { border-radius: 999px; }
+body[data-theme^="glass"] .btn-primary {
   background: linear-gradient(180deg, #4b90ff 0%, #2f7cf6 100%);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 16px rgba(47, 124, 246, 0.32);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .btn-secondary:hover,
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.page-menu-item, .sheet-tab, .ov-menu-item):hover { background: var(--glass-strong); border-color: var(--glass-edge); }
+body[data-theme^="glass"] .btn-secondary:hover,
+body[data-theme^="glass"] :is(.page-menu-item, .sheet-tab, .ov-menu-item):hover { background: var(--glass-strong); border-color: var(--glass-edge); }
 
 /* Tasten: helle Glas-Keycaps */
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
+body[data-theme^="glass"] :is(.card kbd, .qa kbd, .modal kbd, .page-head kbd, .ov-menu kbd, .ov-person-key, kbd) {
   color: #3a4150;
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(70, 82, 110, 0.14);
@@ -144,32 +144,32 @@ body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card kbd, .qa kbd
 }
 
 /* Auswahl: aufhellen und abheben statt blau fuellen */
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row { border-radius: 14px; border-left-color: transparent; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row.is-sel,
-body:is([data-theme="glass"], [data-theme="glass-night"]) #modal.modal-sheet .is-kbd-sel {
+body[data-theme^="glass"] .ov-row { border-radius: 14px; border-left-color: transparent; }
+body[data-theme^="glass"] .ov-row.is-sel,
+body[data-theme^="glass"] #modal.modal-sheet .is-kbd-sel {
   background: rgba(255, 255, 255, 0.92);
   border-left-color: transparent;
   outline: none;
   border-radius: 14px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95) inset, 0 8px 24px rgba(38, 50, 86, 0.14), 0 0 0 2px rgba(47, 124, 246, 0.35);
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-row:not(.is-sel):hover,
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
+body[data-theme^="glass"] .ov-row:not(.is-sel):hover,
+body[data-theme^="glass"] :is(.mt-row, .contact-row, .sheet-link-row):hover { background: rgba(255, 255, 255, 0.6); }
 /* Glas hell: auf den fast weissen Blaettern/Karten waere Weiss unsichtbar,
    daher ein leichter dunkler Schleier als Hover. */
-body[data-theme="glass"] .ov-row:not(.is-sel):hover,
-body[data-theme="glass"] :is(.mt-row, .contact-row, .sheet-link-row, .review-meeting-row, .review-due-item-main):not(.is-kbd-sel):hover { background: rgba(38, 50, 86, 0.06); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
+body:is([data-theme="glass"], [data-theme="glass-dune"]) .ov-row:not(.is-sel):hover,
+body:is([data-theme="glass"], [data-theme="glass-dune"]) :is(.mt-row, .contact-row, .sheet-link-row, .review-meeting-row, .review-due-item-main):not(.is-kbd-sel):hover { background: rgba(38, 50, 86, 0.06); }
+body[data-theme^="glass"] .ov-chip.is-open { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.35), var(--shadow-card); }
 
 /* Signale: kraeftige Punkte statt LED-Glow */
-body:is([data-theme="glass"], [data-theme="glass-night"]) .ov-led.is-ok { color: #26a957; opacity: 1; }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .qa.is-active { border-color: rgba(47, 124, 246, 0.6); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.16), var(--shadow-card); }
-body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) {
+body[data-theme^="glass"] .ov-led.is-ok { color: #26a957; opacity: 1; }
+body[data-theme^="glass"] .qa.is-active { border-color: rgba(47, 124, 246, 0.6); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.16), var(--shadow-card); }
+body[data-theme^="glass"] :is(.contact-input, .sheet-filter-input, .form-input, input[type="search"]) {
   background: rgba(255, 255, 255, 0.7);
   border-color: rgba(70, 82, 110, 0.14);
   border-radius: 12px;
 }
-body:is([data-theme="glass"], [data-theme="glass-night"]) .toast { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; }
+body[data-theme^="glass"] .toast { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); border: 1px solid var(--glass-edge); border-radius: 999px; }
 @media (prefers-reduced-transparency: reduce) {
-  body:is([data-theme="glass"], [data-theme="glass-night"]) :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #f7f8fb; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body[data-theme^="glass"] :is(.card, .modal, .qa, .ov-status, .ov-chip) { background: #f7f8fb; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

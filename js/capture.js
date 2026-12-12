@@ -1712,6 +1712,7 @@ function isOverlayOpen() {
 // Schliessen dorthin zurueck.
 let overlayReturn = null;
 function closeOverlay() {
+  if (typeof restoreSpotTheme === 'function') restoreSpotTheme();
   if (!overlayReturn && typeof ghostOverlay === 'function') ghostOverlay();
   else overlayCloseInstant = false;
   document.getElementById('overlay').classList.remove('open', 'overlay-drawer', 'is-tab-open');
