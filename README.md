@@ -180,15 +180,19 @@ The Übersicht is a tool, not a dashboard. It is one list to work down to
 zero: first the signals ("Braucht dich"), then your todos due today, then
 what waits on others. Each signal has a short code and a glyph besides its
 colour (`‼ BLK` blocked, `‼ WIP` three or more Aufträge in parallel, `‼ REL`
-Fix Version passed, `! ALT` long in progress, `! STL` tickets without
+freeze or release passed, `! ALT` long in progress, `! STL` tickets without
 movement, `! MR` no review, `! CI` red pipeline, `! UNA` merged without
 approval). Thresholds live in `TRIAGE_RULES` in `js/triage.js`.
 
-Everything works from the keyboard: `j`/`k` move, `Enter` opens the ticket
+Everything works from the keyboard: `j`/`k` move, `J`/`K` jump to the next
+or previous group, `Enter` opens the ticket
 or MR, `e` marks seen (or done), `s`/`S` snoozes to tomorrow/next week, `t`
 turns a signal into a todo, `d` hands it to someone as "Warte auf" with a
 deadline, `n` records that you followed up (urgiert), `b` resolves a blocker,
-`p` notes a point for the next 1:1, `u` undoes, `?` shows all keys. Every key
+`p` notes a point for the next 1:1, `u` undoes, `?` shows all keys. A
+short briefing above the list shows the next 1:1 (`M` opens it), who is away
+before the release and the next freeze. In the status line every key is also
+a button. Every key
 means exactly one thing, whatever is open. A seen
 signal comes back when it gets worse: yellow turns red at twice its
 threshold, a blocker every further week, WIP with every extra Auftrag.
@@ -276,6 +280,8 @@ it back. GraphQL rather than
 REST because the REST list has no approvals — that would be one request per
 MR. GitLab allows `GET /api/graphql` for read-only queries with the session
 cookie. The snapshot lands in `gitlab-mrs.json` next to the data file.
+The round arrow button next to Jira and GitLab is the quick import: it
+opens the Jira query, you paste, `Enter`, and it moves on to GitLab.
 
 ### 1:1 carryover
 
